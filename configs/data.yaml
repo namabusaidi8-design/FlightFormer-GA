@@ -1,0 +1,11 @@
+seed: 42
+dataset_name: Kaggle 2015 Flight Delays and Cancellations
+dataset_url: https://www.kaggle.com/datasets/usdot/flight-delays
+raw_flights: data/raw/flights.csv
+raw_airlines: data/raw/airlines.csv
+raw_airports: data/raw/airports.csv
+numeric_airport_lookup: data/raw/bts_airport_ids.csv
+processed_flights: data/processed/flights.parquet
+split_file: data/processed/splits.parquet
+audit_file: results/metrics/data_audit.md
+

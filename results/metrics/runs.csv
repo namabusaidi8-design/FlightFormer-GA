@@ -1,0 +1,2 @@
+model,config_file,seed,data_size,train_time_seconds,peak_ram_mb,AP,F1,recall,precision,ROC_AUC,accuracy,raw_sha256,predictions_path,feature_columns,raw_data_path
+phase0_smoke_logistic_regression,configs/smoke.yaml,42,10000,4.75525,31.609,0.271634,0.0,0.0,0.0,0.628294,0.814,afa4e42188b113dd69427a3fbd00a4b6979c6235c866f963c2899d18a3403a83,results\predictions\phase0_smoke.csv,DAY|DAY_OF_WEEK|SCHEDULED_DEPARTURE|SCHEDULED_ARRIVAL|SCHEDULED_TIME|DISTANCE,data\raw\flights.csv
