@@ -1,6 +1,6 @@
 # Phase 1 Data Audit
 
-- Generated UTC 2026-12-20T10:04:21.722702+00:00
+- Generated UTC 2026-12-20T10:19:30.180135+00:00
 - Polars 2.2.0
 - Missing scheduled duration after cleaning: 1
 - Both airport fields verified against airports.csv after mapping. Zero null or invalid codes.
@@ -27,8 +27,9 @@
 | `data\raw\airports.csv` | 23,867 | 2026-12-19T21:32:02.368407+00:00 | `23c4cea98c318225bd923b2068ead8af089845071f79fd9ea0037ba6a61cd4e2` |
 | `data\raw\bts_airport_ids.csv` | 3,091 | 2026-12-20T10:04:08.783407+00:00 | `34a23ed7c6e3dcac44c5fddd185ddcf6c347b0b250ae04c3821948e24cfc01ea` |
 | `configs\data.yaml` | 437 | 2026-12-20T07:48:58.243686+00:00 | `f79830b6a85c08c36c09e6c490dbec35eeaa64f42e0d450225f6cbfa80c5964d` |
-| `src\data\pipeline.py` | 21,491 | 2026-12-20T10:04:07.390560+00:00 | `858f2ea468615cb86a96657f4a8424199a3343a6d56089e47a6a31ce32330ecb` |
+| `src\data\pipeline.py` | 21,656 | 2026-12-20T10:18:44.158768+00:00 | `a9a744f7a78dff54bfda0b98be76cff26b2a100c4a29c11a6ea624b29533f6a7` |
 | `src\data\crosswalk.py` | 1,618 | 2026-12-20T10:04:07.396835+00:00 | `2efd91d963357ab053f2b99b9b8c4130c1f3608ba60d79c3fdf0dc287f10afba` |
+| `src\data\policy.py` | 2,153 | 2026-12-20T10:18:44.154808+00:00 | `911e5feb3f711eb7cafe4b84848bc3e159a6e00fd4e5f5803a578b05a17d88c0` |
 
 ## Lookup Tables
 

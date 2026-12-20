@@ -1,6 +1,6 @@
 torch==2.16.0
 xgboost==3.4.1
-scikit-learn==1.10.0
+scikit-learn==1.9.1
 pyspark==4.3.0
 polars==2.2.0
 pyarrow==26.0.1

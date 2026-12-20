@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-20  
-**Project state:** Phases 0 and 1 remain open pending approvals and team review. Airport normalization is verified. Phases 2-8 have not started.
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Team sign-off and cloud GPU verification pending. Phase 2 cutoff policy defined, feature table pending.
 
 ## How to use this tracker
 
@@ -18,9 +18,9 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 
 | Phase | Name | Status | Gate / main blocker |
 |---|---|---|---|
-| 0 | Setup, roles, and ground rules | In progress | Confirm approvals, ownership, runtime and team reproduction |
+| 0 | Setup, roles, and ground rules | In progress | Confirm ownership, runtime and team reproduction |
 | 1 | Data acquisition, audit, and splits | In progress | Team review, provenance and formal split freeze |
-| 2 | Feature engineering | Not started | Confirm forecast timestamp and freeze partitions |
+| 2 | Feature engineering | Not started | Apply cutoff and confirm team acceptance |
 | 3 | Baselines and evaluation harness | Not started | Versioned feature table |
 | 4 | TabTransformer and embeddings | Not started | Feature table and working supported PyTorch environment |
 | 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
@@ -34,18 +34,18 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 
 | Decision | Current proposal | Status / evidence |
 |---|---|---|
-| Submission deadline and late-submission eligibility | Ask the instructor; the brief's stated deadline may be inconsistent or passed | [ ] Confirmed in writing |
-| Instructor approval | Get written approval for dataset, TabTransformer, hybrid method, and evaluation approach | [ ] Received and saved |
-| Dataset | Kaggle "2015 Flight Delays and Cancellations" | [ ] Approved; local files present |
-| Target | Exclude cancelled flights and missing departure delay; `IS_DELAYED = 1` for delay >= 15 minutes | [ ] Approved and implemented |
-| Prediction cutoff | Day-ahead schedule plus completed outcome history through the previous day | [ ] Approved and leakage-tested |
-| Primary metric | Average precision; also report F1, recall, precision, ROC-AUC, and accuracy | [ ] Approved |
-| Main contribution | TabTransformer embeddings -> XGBoost as the complete core hybrid; GA as an extension | [ ] Approved |
+| Submission deadline | December 30, 2026 | [x] Confirmed by project lead |
+| Instructor approval | Dataset, model and evaluation scope | [x] Reported by project lead. Original correspondence is not stored here |
+| Dataset | Kaggle "2015 Flight Delays and Cancellations" | [x] Approved; local files present |
+| Target | Exclude cancelled flights and missing departure delay; `IS_DELAYED = 1` for delay >= 15 minutes | [x] Approved and implemented |
+| Prediction cutoff | 12:00 UTC on D-1, service dates through D-2 and available by issue | [x] Engineering rule and boundary tests. End-to-end feature tests pending |
+| Primary metric | Average precision; also report F1, recall, precision, ROC-AUC, and accuracy | [x] Approved |
+| Main contribution | TabTransformer embeddings -> XGBoost as the complete core hybrid; GA as an extension | [x] Approved |
 
 ## Phase 0 — Setup, roles, and ground rules
 
 **Goal:** A new collaborator can set up the project and run a reproducible small end-to-end job.  
-**Status:** In progress. The 10,000-row smoke now trains a logistic-regression baseline and saves test predictions. PyTorch imports successfully as CPU-only; CUDA is unavailable. SHAP import is blocked by Windows Application Control through a scikit-learn native DLL. Written approvals, team reproduction and roles remain open.
+**Status:** In progress. Real smoke reproduced, CPU PyTorch verified. TreeSHAP and local Spark checks passed. Cloud GPU, roles and team reproduction pending.
 
 ### Tasks
 
@@ -55,7 +55,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - [x] Verify PyTorch imports locally; this is a CPU-only build and CUDA is unavailable. Use a supported Colab/Kaggle GPU environment for TabTransformer training unless the team confirms another option.
 - [x] Record current hardware/runtime facts: Windows 11, Python 3.14.3, 16 logical CPUs, about 23 GB RAM, no local CUDA; XGBoost/GA/data preparation planned for CPU.
 - [ ] Confirm and document the final cloud runtime and its exact GPU/hardware/package details before training.
-- [ ] Confirm the instructor's deadline and approvals listed under "Decisions to confirm and freeze."
+- [x] Confirm the instructor's deadline and approvals listed under "Decisions to confirm and freeze."
 - [ ] Assign owners for data engineering, feature engineering/EDA, classical models/harness, TabTransformer, GA/hybrid, and validation; agree how work is reviewed.
 - [ ] Agree on branches, pull requests, code review, and a second-person notebook run before merge.
 - [x] Create a shared metric log at `results/metrics/`.
@@ -70,7 +70,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite: `31 passed, 1 skipped`; the explicit SHAP check skips because Windows Application Control blocks the native scikit-learn DLL SHAP imports.
+- Full suite on December 20 with the updated lock: 35 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -88,7 +88,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ### Acquisition and provenance
 
 - [x] Place `flights.csv`, `airlines.csv`, and `airports.csv` in `data/raw/`.
-- [ ] Record/verify the actual dataset download date and license/use restrictions; source URL, local timestamps, file sizes, and SHA-256 hashes are in the audit, but the timestamp is not verified as the actual download date and license terms still need review.
+- [x] Kaggle version 1 marked CC0. Re-downloaded on December 20, 2026 and verified all three member hashes. README records provenance. Original download date unknown.
 - [x] Verify raw headers, encodings, row counts, and lookup-file headers/row counts; the exact file-version match still needs independent confirmation.
 - [x] Keep source files excluded from Git and document the source and expected paths.
 
@@ -133,7 +133,8 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - [x] November-December: untouched final test (`test`).
 - [x] Record generated Parquet and row-level split Parquet size and SHA-256 hashes in the audit.
 - [ ] Ensure downstream XGBoost training combines July-September without using October/November/December labels.
-- [ ] Freeze the split after the airport mapping and target audit are approved; do not adjust it based on test results.
+- [x] Technically pin raw and split hashes and verify before publishing.
+- [ ] Record team acceptance of the pinned split in DECISION_LOG.md.
 - [ ] Record and later discuss the single-year seasonal shift between training and winter test months.
 
 ### Phase 1 evidence and gate
@@ -170,11 +171,11 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 
 ### Historical features and leakage controls
 
-- [ ] For a flight on day D, use only completed outcomes from dates strictly before D.
+- [ ] Apply the tested D-2 inclusive boundary and issue-time availability check throughout feature generation.
 - [ ] Compute histories with shifted, expanding, or rolling windows by entity; never use full-dataset group means.
 - [ ] Use smoothed rate `(delayed_count + m * overall_rate) / (flight_count + m)`, starting with `m = 20`; document any tuned value.
 - [ ] Use the overall historical rate for unseen/sparse groups and define the fallback for average delay.
-- [ ] For validation/test months, update histories only with outcomes observed through the previous day, mirroring deployment.
+- [ ] Apply identical D-2 and availability constraints in validation and testing.
 - [ ] Ensure same-day labels never enter same-day feature values.
 - [ ] Fit category vocabularies, encoders, scalers, imputers, and any learned preprocessing on training periods only; reserve unknown-category handling.
 - [ ] Build large aggregations using PySpark window/aggregation logic where practical; document any local Polars stages and avoid claiming distribution where none was used.
@@ -417,8 +418,8 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 
 | Risk | Early signal | Response |
 |---|---|---|
-| Deadline passed or near | No instructor response or deadline within two weeks | Confirm late submission; use compressed schedule; protect core hybrid and required validation first |
-| Hidden leakage | Suspiciously high metrics | Audit blocklist and recompute histories using strict previous-day shift |
+| Submission due December 30 | Ten calendar days from December 20 | Prioritize baseline, core hybrid and validation, draft report alongside |
+| Hidden leakage | Suspiciously high metrics | Audit blocklist and recompute histories using D-2 boundary and availability check |
 | Modest AP | Baseline only slightly above delayed-class prevalence | Report honestly; schedule-only day-ahead prediction is inherently limited |
 | GA too slow | One fitness evaluation takes more than a few minutes | Reduce sample/classifier/population, cache masks; prioritize core hybrid if still too slow |
 | Hybrid does not beat XGBoost | M5/M8 AP equal or below matched baseline | Report result; examine ablation, feature reduction, recall, and cost without test-set tuning |

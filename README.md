@@ -10,16 +10,16 @@ Track phase progress and acceptance gates in [IMPLEMENTATION_TRACKER.md](./IMPLE
 - Python 3.14.3
 - CPU smoke-test environment: 16 logical CPUs, 23 GB RAM
 - PyTorch 2.16.0+cpu imports successfully; CUDA is unavailable on this machine
-- SHAP cannot currently import because Windows Application Control blocks a scikit-learn native DLL it requires
+- SHAP 0.54.1 works with scikit-learn 1.9.1 on this Windows machine. Use the pinned environment.
 - Local hardware: 16 logical CPUs and about 23 GB RAM; use a Colab/Kaggle GPU for TabTransformer training if approved, with XGBoost and GA on CPU
 - Create the virtual environment with `py -m venv .venv`
 - Install dependencies with `.venv\Scripts\python.exe -m pip install -r requirements-lock.txt`
 
-## Decisions pending instructor approval
+## Project scope approved per project lead, due December 30, 2026
 
 - Dataset: Kaggle "2015 Flight Delays and Cancellations"
 - Target: `IS_DELAYED = 1` when departure delay is at least 15 minutes
-- Prediction cutoff: day-ahead schedule plus outcomes completed through the previous day
+- Prediction cutoff: 12:00 UTC on D-1, history through D-2 subject to availability
 - Primary metric: average precision
 - Core model: TabTransformer embeddings followed by XGBoost
 
@@ -53,4 +53,21 @@ The pipeline rejects unresolved airport identifiers and checks the saved Parquet
 
 ## Before engineering features
 
-Confirm the forecast timestamp and outcome availability with the instructor. For a forecast issued during D-1, use completed observations through D-2 at latest and check actual availability. Use only the known schedule for congestion, including flights later cancelled where applicable. Compute historical delay minutes from a separate restricted outcome table and expose only lagged aggregates. Fit duration imputation and category vocabularies on the appropriate training window only. The current source has one missing scheduled duration after cleaning.
+D is the origin-local scheduled departure date. For June 10, issue at 12:00 UTC June 9. A seven-day history spans June 2-8 inclusive. Only use outcomes available by issue time. Use src/data/policy.py for these rules. The archive has no publication timestamps. Exclude unknown availability unless a documented and reviewed simulation is used. A date shift alone cannot guarantee live availability. Use only the known schedule for congestion, including flights later cancelled where applicable. Compute historical delay minutes from a separate restricted outcome table and expose only lagged aggregates. Fit duration imputation and category vocabularies on the appropriate training window only. The current source has one missing scheduled duration after cleaning.
+
+## Provenance verified December 20, 2026
+
+The [Kaggle metadata](https://api.kaggle.com/v1/datasets/view/usdot/flight-delays) identifies usdot/flight-delays version 1 as CC0 public domain. The three local files matched the SHA-256 digests of all three members of the [published version 1 archive](https://api.kaggle.com/v1/datasets/download/usdot/flight-delays?datasetVersionNumber=1). The original download date is unknown. The verification archive SHA-256 is 112a41f4e1a5300f570fb0eec5ba5fd11965bcdf67be9431179bb011f3493c14. See results/metrics/data_audit.md for individual hashes. Credit DOT/BTS and Kaggle in the report. The separate BTS archive is linked above and verified in src/data/crosswalk.py. Do not assume Kaggle's license covers that archive.
+
+The pinned raw and split hashes in src/data/policy.py protect IDs and assignments. Changing Parquet serialization can change the byte hash. Review any mismatch before changing the expected digest.
+
+## Runtime verification
+
+Run these commands from the repository root after Phase 1. For Spark use a full Java 21 runtime with JAVA_HOME configured, or extract the [tested Windows Temurin runtime](https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip) under data/temurin21 after verifying SHA-256 e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1.
+
+    .venv\Scripts\python.exe -m src.verify_runtime shap
+    .venv\Scripts\python.exe -m src.verify_runtime spark
+
+Local checks passed with Python 3.14.3. TreeSHAP reconstructed 40 synthetic XGBoost margins. Spark 4.3.0 with Java 21.0.13.1 and local[2] counted all partitions and checked a lagged range window. Spark warned about missing native Hadoop utilities and pandas 3 compatibility. Windows writes and pandas conversion were not tested. Phase 1 still uses Polars.
+
+For cloud verification open [verify_gpu.ipynb](notebooks/verify_gpu.ipynb) in a GPU-enabled Colab or Kaggle session. Run the cell and preserve its JSON output. It checks a real transformer training step on synthetic tensors. Cloud verification is pending.

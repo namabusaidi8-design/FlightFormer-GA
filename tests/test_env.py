@@ -1,6 +1,3 @@
-import pytest
-
-
 def test_required_environment_imports():
     import deap
     import matplotlib
@@ -32,13 +29,6 @@ def test_required_environment_imports():
     assert yaml.__version__
 
 
-def test_shap_import_or_explicit_application_control_skip():
-    try:
-        import shap
-    except ImportError as error:
-        if "Application Control policy has blocked this file" not in str(error):
-            raise
-        pytest.skip(
-            "Windows Application Control blocks a scikit-learn native DLL required by SHAP"
-        )
-    assert shap.__version__
+def test_tree_shap_additivity():
+    from src.verify_runtime import shap_check
+    assert shap_check()["additive_rows"] == 40

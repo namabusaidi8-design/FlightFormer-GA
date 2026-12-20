@@ -5,6 +5,8 @@ from pathlib import Path
 import polars as pl
 import yaml
 
+from .policy import verify_cohort, verify_split
+
 
 LEAKAGE_COLUMNS = frozenset(
     {
@@ -506,13 +508,15 @@ def run(config_path="configs/data.yaml"):
         raise ValueError("Invalid modeling table schema")
     if clean["FLIGHT_ID"].n_unique() != clean.height or clean["SPLIT"].null_count():
         raise ValueError("Invalid flight identifiers or partitions")
-    audit["source_files"].extend(file_records([config_path, "src/data/pipeline.py", "src/data/crosswalk.py"]))
+    verify_cohort(clean, audit["source_files"][0]["sha256"])
+    audit["source_files"].extend(file_records([config_path, "src/data/pipeline.py", "src/data/crosswalk.py", "src/data/policy.py"]))
     audit["remaining_missing"] = clean["SCHEDULED_TIME"].null_count()
     processed_path = Path(config["processed_flights"])
     processed_path.parent.mkdir(parents=True, exist_ok=True)
     clean.write_parquet(processed_path)
     split_path = Path(config["split_file"])
     write_split_file(split_path, clean)
+    verify_split(split_path)
     for path, expected in ((processed_path, clean), (split_path, clean.select("FLIGHT_ID", "SPLIT"))):
         saved = pl.read_parquet(path)
         if saved.schema != expected.schema or not saved.equals(expected):
