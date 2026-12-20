@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-20  
-**Project state:** Phases 0 and 1 are in progress. Phase 1 has run on the downloaded dataset, but its airport-ID mapping issue is unresolved. Phases 2-8 have not started.
+**Project state:** Phases 0 and 1 remain open pending approvals and team review. Airport normalization is verified. Phases 2-8 have not started.
 
 ## How to use this tracker
 
@@ -18,9 +18,9 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 
 | Phase | Name | Status | Gate / main blocker |
 |---|---|---|---|
-| 0 | Setup, roles, and ground rules | In progress | Smoke run must meet reproducibility rules; written approvals, role ownership, and GPU/CPU decision still need confirmation |
-| 1 | Data acquisition, audit, and splits | In progress | Numeric airport identifiers need an authoritative mapping and audit resolution |
-| 2 | Feature engineering | Not started | Phase 1 airport mapping and frozen split |
+| 0 | Setup, roles, and ground rules | In progress | Confirm approvals, ownership, runtime and team reproduction |
+| 1 | Data acquisition, audit, and splits | In progress | Team review, provenance and formal split freeze |
+| 2 | Feature engineering | Not started | Confirm forecast timestamp and freeze partitions |
 | 3 | Baselines and evaluation harness | Not started | Versioned feature table |
 | 4 | TabTransformer and embeddings | Not started | Feature table and working supported PyTorch environment |
 | 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
@@ -45,13 +45,13 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 0 — Setup, roles, and ground rules
 
 **Goal:** A new collaborator can set up the project and run a reproducible small end-to-end job.  
-**Status:** In progress. The 10,000-row smoke now trains a logistic-regression baseline and saves test predictions. PyTorch imports successfully as CPU-only; CUDA is unavailable. SHAP import is blocked by Windows Application Control through a scikit-learn native DLL. Written approvals, roles, and fresh-clone verification remain open.
+**Status:** In progress. The 10,000-row smoke now trains a logistic-regression baseline and saves test predictions. PyTorch imports successfully as CPU-only; CUDA is unavailable. SHAP import is blocked by Windows Application Control through a scikit-learn native DLL. Written approvals, team reproduction and roles remain open.
 
 ### Tasks
 
 - [x] Create the repository layout: `data/` (raw/processed/embeddings), `src/` (data/features/models/optimization/evaluation/utils), `configs/`, `experiments/` (ablation/sensitivity/scalability/significance), `results/` (figures/tables/metrics/predictions), `notebooks/`, and `tests/`.
 - [x] Add a dependency manifest with exact versions for Python ML, data, plotting, and test packages.
-- [ ] Verify a clean environment install from the manifest, not just the current pre-existing virtual environment.
+- [x] Verify a clean environment install from the manifest, not just the current pre-existing virtual environment.
 - [x] Verify PyTorch imports locally; this is a CPU-only build and CUDA is unavailable. Use a supported Colab/Kaggle GPU environment for TabTransformer training unless the team confirms another option.
 - [x] Record current hardware/runtime facts: Windows 11, Python 3.14.3, 16 logical CPUs, about 23 GB RAM, no local CUDA; XGBoost/GA/data preparation planned for CPU.
 - [ ] Confirm and document the final cloud runtime and its exact GPU/hardware/package details before training.
@@ -61,7 +61,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - [x] Create a shared metric log at `results/metrics/`.
 - [x] Enforce the run rules in the smoke run: it loads YAML, records the seed, and saves test predictions. Apply the same rule to every later experiment.
 - [x] Ensure smoke metrics are computed by an actual baseline model and that the run writes predictions and a complete metrics row; use real train/evaluation code rather than a synthetic score-only placeholder.
-- [ ] Verify the documented smoke command on a fresh clone/environment with no manual code edits.
+- [x] Verify the documented smoke command on a fresh clone/environment with no manual code edits.
 - [ ] Keep this decision log current with date, decision, rationale, and approval status.
 
 ### Phase 0 evidence and gate
@@ -69,11 +69,11 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Current command: `.venv\Scripts\python.exe -m src.run_smoke`
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
-- Latest real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.1759 delayed prevalence, ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite: `18 passed, 1 skipped`; the explicit SHAP check skips because Windows Application Control blocks the native scikit-learn DLL SHAP imports.
-- `python -m pip check`: no broken requirements in the current virtual environment. A fresh requirements install has not been tested.
-- The result log currently contains two runs with the same config and seed; treat them as reruns, not independent-seed results.
-- [ ] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
+- Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
+- Full suite: `31 passed, 1 skipped`; the explicit SHAP check skips because Windows Application Control blocks the native scikit-learn DLL SHAP imports.
+- Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
+- The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
+- [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
 - [ ] All collaborators can reproduce the run and understand the setup.
 - **Gate:** close Phase 0 only after all required items are complete, especially the fresh-clone run and prediction persistence.
 
@@ -83,7 +83,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 1 — Data acquisition, audit, and chronological splits
 
 **Goal:** Produce the cleaned Parquet data, audit evidence, leakage protection, and frozen chronological split file.  
-**Status:** In progress. The 2015 Kaggle files are present locally; Parquet, a row-level split Parquet, source/artifact hashes, and the audit have been regenerated. Every processed row has a stable `FLIGHT_ID`; forbidden outcome columns and `TAIL_NUMBER` are excluded. Numeric airport IDs in October still need an authoritative BTS mapping.
+**Status:** In progress. The 2015 Kaggle files are present locally; Parquet, a row-level split Parquet, source/artifact hashes, and the audit have been regenerated. Every processed row has a stable `FLIGHT_ID`; forbidden outcome columns and `TAIL_NUMBER` are excluded. BTS October airport normalization verified.
 
 ### Acquisition and provenance
 
@@ -102,16 +102,16 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - [x] Compute monthly flight counts.
 - [x] Record processed row count and delayed-class rate in `results/metrics/data_audit.md`.
 - [ ] Review audit totals against dataset documentation or an independent source and investigate discrepancies.
-- [ ] Make audit outputs include enough provenance to reproduce which source files and pipeline/config generated them.
+- [x] Make audit outputs include enough provenance to reproduce which source files and pipeline/config generated them.
 
-### Airport identifier audit — blocking item
+### Airport identifier audit — verified
 
 - [x] Inspect airport values by month and identify numeric identifiers in the source.
-- [ ] Obtain an authoritative BTS airport lookup that maps the numeric airport IDs present in this file version to IATA/airport codes. Preserve the source and citation/date.
-- [ ] Test the mapping against both `ORIGIN_AIRPORT` and `DESTINATION_AIRPORT`, including months with string IATA values and months with numeric values.
-- [ ] Report mapped, unmapped, and null counts separately for each identifier format and each airport field.
-- [ ] List and resolve or explicitly document all unmapped values; do not silently treat numeric IDs as unmapped IATA codes.
-- [ ] Update the audit to state the final interpretation and mapping results.
+- [x] Obtain an authoritative BTS airport lookup that maps the numeric airport IDs present in this file version to IATA/airport codes. Preserve the source and citation/date.
+- [x] Test the mapping against both `ORIGIN_AIRPORT` and `DESTINATION_AIRPORT`, including months with string IATA values and months with numeric values.
+- [x] Report mapped, unmapped, and null counts separately for each identifier format and each airport field.
+- [x] List and resolve or explicitly document all unmapped values; do not silently treat numeric IDs as unmapped IATA codes.
+- [x] Update the audit to state the final interpretation and mapping results.
 
 ### Target and leakage
 
@@ -140,11 +140,11 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 
 - Pipeline: `data/processed/flights.parquet`, `data/processed/splits.parquet`, `results/metrics/data_audit.md`. The audit includes raw and generated-artifact hashes.
 - Command: `.venv\Scripts\python.exe -m src.data`
-- Tests: `.venv\Scripts\python.exe -m pytest -q tests/test_phase1.py tests/test_smoke.py`
+- Tests: `.venv\Scripts\python.exe -m pytest -q -rs` including tests/test_real_data.py on the generated dataset.
 - Last observed run: 5,819,079 raw rows; 5,729,195 processed rows; 89,884 cancelled; 0 duplicate rows; delayed rate 0.184232. Split assignments cover all 5,729,195 processed flights and are keyed by `FLIGHT_ID`.
-- Airport format audit: all 486,165 October origin and destination values are numeric; 306 unique origin IDs and 307 unique destination IDs remain unresolved because the official crosswalk is not present.
-- Current generated artifact SHA-256 values are recorded in the audit: processed flights `70ff30c416d591843f9d691bd02c9f5397c5523fc1e2f0b8be367e3345bd429b`; row-level splits `297ce34368f6a21075c56846f8621242b25f00f9c5522b73fbc2b4234c8ca009`.
-- [x] Pipeline and unit tests pass on the current dataset.
+- October 2015 BTS archive retrieved 2026-12-20 (see README and src/data/crosswalk.py). All 486,165 numeric origins and 486,165 numeric destinations mapped. 306 unique origin IDs and 307 destination IDs. Both fields retained 5,332,914 existing IATA values each, with zero nulls and zero unresolved values. All 483,711 retained October routes match BTS aggregate counts.
+- Current generated artifact SHA-256 values are recorded in the audit: processed flights `6f4c387c98dfed8c9c94886b802be8b895705fddec4dab38cba712df9479dd89`; row-level splits `297ce34368f6a21075c56846f8621242b25f00f9c5522b73fbc2b4234c8ca009`.
+- [x] The full-data integration test checks every saved airport, split and flight ID plus BTS route counts. Unit tests use fixtures.
 - [ ] Numeric ID mapping and audit are complete and reviewed.
 - [ ] Final processed Parquet, audit, leakage tests, and frozen split are accepted by the team and reproducible from the raw CSVs.
 - **Gate:** close Phase 1 only when numeric airport identifiers are authoritatively resolved, the final leakage/split review passes, and the audit is reproducible.
