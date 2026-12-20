@@ -1,4 +1,9 @@
 import argparse
+import platform
+import sys
+from uuid import uuid4
+
+from src.data.pipeline import validate_features
 import csv
 import hashlib
 import math
@@ -31,7 +36,7 @@ def load_config(path):
 
 def ensure_smoke_csv(path, rows, seed):
     if path.exists():
-        return
+        raise FileExistsError("Synthetic input must use a new path")
     if rows < 2:
         raise ValueError("Smoke data must contain at least two rows")
 
@@ -54,6 +59,7 @@ def build_flight_smoke_csv(source_path, output_path, rows, feature_columns):
     if not source_path.exists():
         raise FileNotFoundError(f"Raw flights CSV not found: {source_path}")
 
+    validate_features(feature_columns)
     required = {"CANCELLED", "DEPARTURE_DELAY", *feature_columns}
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -297,8 +303,17 @@ def run(config_path=DEFAULT_CONFIG):
     input_path = Path(config["input_csv"])
     source_path = Path(config.get("source_flights_csv", ""))
     feature_columns = config.get("features")
+    run_id = uuid4().hex
+    synthetic = not config.get("source_flights_csv")
+    if synthetic:
+        if not config.get("allow_synthetic", False):
+            raise ValueError("Synthetic mode requires explicit opt-in")
+        if input_path.exists():
+            input_path = input_path.with_name(f"{input_path.stem}_{run_id}.csv")
+    elif not source_path.is_file():
+        raise FileNotFoundError(source_path)
     hash_path = input_path
-    if source_path and str(source_path) != "." and source_path.exists():
+    if not synthetic:
         if not feature_columns:
             raise ValueError("A feature list is required when using raw flights data")
         build_flight_smoke_csv(
@@ -312,6 +327,7 @@ def run(config_path=DEFAULT_CONFIG):
     )
 
     indices = list(range(len(labels)))
+    validate_features(feature_columns, synthetic=synthetic)
     random.Random(seed).shuffle(indices)
     test_count = max(1, min(len(indices) - 1, round(len(indices) * test_size)))
     test_indices = indices[:test_count]
@@ -336,8 +352,12 @@ def run(config_path=DEFAULT_CONFIG):
     accuracy = sum(label == prediction for label, prediction in zip(y_test, predictions)) / len(y_test)
 
     predictions_path = Path(config["predictions_path"])
+    if predictions_path.exists():
+        predictions_path = predictions_path.with_name(
+            f"{predictions_path.stem}_{run_id}{predictions_path.suffix}"
+        )
     predictions_path.parent.mkdir(parents=True, exist_ok=True)
-    with predictions_path.open("w", newline="", encoding="utf-8") as handle:
+    with predictions_path.open("x", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
             fieldnames=["row_id", "IS_DELAYED", "predicted_probability", "prediction"],
@@ -355,13 +375,27 @@ def run(config_path=DEFAULT_CONFIG):
                 }
             )
 
+    if sys.platform == "win32":
+        peak_mb = psutil.Process().memory_info().peak_wset / 1024**2
+    else:
+        import resource
+        peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (
+            1024**2 if sys.platform == "darwin" else 1024
+        )
     row = {
+        "run_id": run_id,
+        "source": "synthetic" if synthetic else "flights",
+        "config_sha256": sha256_file(Path(config_path)),
+        "platform": platform.platform(),
+        "threshold": threshold,
+        "test_size_rows": test_count,
+        "test_prevalence": sum(y_test) / test_count,
         "model": "phase0_smoke_logistic_regression",
         "config_file": str(config_path),
         "seed": seed,
         "data_size": len(features),
         "train_time_seconds": round(train_time, 6),
-        "peak_ram_mb": round(psutil.Process().memory_info().peak_wset / 1024**2, 3),
+        "peak_ram_mb": round(peak_mb, 3),
         "AP": round(average_precision(y_test, probabilities), 6),
         "F1": round(f1, 6),
         "recall": round(recall, 6),

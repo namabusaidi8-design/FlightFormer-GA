@@ -41,6 +41,21 @@ def assert_no_leakage(columns):
         raise ValueError(f"Leakage-blocked columns reached feature matrix: {', '.join(leaked)}")
 
 
+SCHEDULE = {
+    "YEAR", "MONTH", "DAY", "DAY_OF_WEEK", "AIRLINE", "FLIGHT_NUMBER",
+    "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "SCHEDULED_DEPARTURE",
+    "SCHEDULED_ARRIVAL", "SCHEDULED_TIME", "DISTANCE",
+}
+
+
+def validate_features(columns, *, synthetic=False):
+    assert_no_leakage(columns)
+    allowed = {"x1", "x2"} if synthetic else SCHEDULE
+    invalid = set(columns) - allowed
+    if invalid or not columns or len(set(columns)) != len(columns):
+        raise ValueError(f"Invalid feature selection: {sorted(invalid)}")
+
+
 def month_partition(month):
     if 1 <= month <= 6:
         return "train_transformer"
@@ -65,9 +80,11 @@ def read_numeric_airport_map(path):
         raise ValueError(
             "Numeric airport lookup must contain AIRPORT_ID and IATA_CODE columns"
         )
-    lookup = lookup.filter(
-        pl.col("AIRPORT_ID").is_not_null() & pl.col("IATA_CODE").is_not_null()
-    )
+    if not lookup.height or lookup.filter(
+        ~pl.col("AIRPORT_ID").str.contains(r"^[0-9]+$").fill_null(False)
+        | ~pl.col("IATA_CODE").str.contains(r"^[A-Z]{3}$").fill_null(False)
+    ).height:
+        raise ValueError("Empty or invalid airport mapping")
     lookup = lookup.with_columns(
         pl.col("AIRPORT_ID").cast(pl.String),
         pl.col("IATA_CODE").cast(pl.String),
@@ -100,7 +117,20 @@ def read_flights(path):
         raise FileNotFoundError(
             f"Raw flights file not found: {path}. Place the Kaggle flights.csv at this location."
         )
-    return pl.read_csv(path, ignore_errors=True)
+    strings = {"AIRLINE", "TAIL_NUMBER", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT",
+               "CANCELLATION_REASON"}
+    expected = SCHEDULE | LEAKAGE_COLUMNS | {"TAIL_NUMBER"}
+    headers = pl.read_csv(path, n_rows=0).columns
+    if set(headers) != expected:
+        raise ValueError(f"Unexpected flight schema: {set(headers) ^ expected}")
+    frame = pl.read_csv(path, schema={
+        name: pl.String if name in strings else pl.Int64 for name in headers
+    })
+    if frame.select("MONTH", "CANCELLED", "YEAR").null_count().row(0) != (0, 0, 0):
+        raise ValueError("Missing required flight metadata")
+    if not frame["CANCELLED"].is_in([0, 1]).all() or not (frame["YEAR"] == 2015).all():
+        raise ValueError("Expected 2015 flights with binary cancellation flags")
+    return frame
 
 
 def build_processed_flights(frame, numeric_airport_lookup_path=None):
@@ -300,6 +330,13 @@ def write_audit(path, audit):
     lines = [
         "# Phase 1 Data Audit",
         "",
+        f"- Generated UTC {datetime.now(timezone.utc).isoformat()}",
+        f"- Polars {pl.__version__}",
+        f"- Missing scheduled duration after cleaning: {audit['remaining_missing']}",
+        "- Both airport fields verified against airports.csv after mapping. Zero null or invalid codes.",
+        "- All numeric IDs below mapped. Original IATA values preserved.",
+        "- BTS October 2015 source and pinned archive hash are in src/data/crosswalk.py.",
+        "",
         f"- Raw rows: {audit['raw_row_count']:,}",
         f"- Processed rows: {audit['processed_row_count']:,}",
         f"- Cancelled flights: {audit['cancelled_count']:,}",
@@ -446,6 +483,12 @@ def run(config_path="configs/data.yaml"):
     audit["source_files"] = file_records(source_paths)
     audit["lookup_files"] = lookup_files
     audit["numeric_lookup_file"] = audit_numeric_lookup_file(airport_lookup_path)
+    valid = pl.read_csv(config["raw_airports"])["IATA_CODE"].to_list()
+    normalized = normalize_airport_identifiers(frame.select(
+        "ORIGIN_AIRPORT", "DESTINATION_AIRPORT"), airport_lookup_path) if airport_lookup_path else frame
+    for field in ("ORIGIN_AIRPORT", "DESTINATION_AIRPORT"):
+        if not normalized[field].is_in(valid).fill_null(False).all():
+            raise ValueError(f"Missing or invalid {field} mapping. Run python -m src.data.crosswalk")
     if airport_audit["numeric_lookup_available"]:
         unresolved = (
             airport_audit["unmapped_numeric_origin_airport_ids"]
@@ -458,11 +501,22 @@ def run(config_path="configs/data.yaml"):
                 f"IDs (examples: {', '.join(unresolved[:20])})."
             )
 
+    validate_features([n for n in clean.columns if n not in {"FLIGHT_ID", "IS_DELAYED", "SPLIT"}])
+    if set(clean.columns) != SCHEDULE | {"FLIGHT_ID", "IS_DELAYED", "SPLIT"}:
+        raise ValueError("Invalid modeling table schema")
+    if clean["FLIGHT_ID"].n_unique() != clean.height or clean["SPLIT"].null_count():
+        raise ValueError("Invalid flight identifiers or partitions")
+    audit["source_files"].extend(file_records([config_path, "src/data/pipeline.py", "src/data/crosswalk.py"]))
+    audit["remaining_missing"] = clean["SCHEDULED_TIME"].null_count()
     processed_path = Path(config["processed_flights"])
     processed_path.parent.mkdir(parents=True, exist_ok=True)
     clean.write_parquet(processed_path)
     split_path = Path(config["split_file"])
     write_split_file(split_path, clean)
+    for path, expected in ((processed_path, clean), (split_path, clean.select("FLIGHT_ID", "SPLIT"))):
+        saved = pl.read_parquet(path)
+        if saved.schema != expected.schema or not saved.equals(expected):
+            raise ValueError(f"Parquet read-back mismatch: {path}")
     audit["generated_files"] = file_records([processed_path, split_path])
     write_audit(config["audit_file"], audit)
 

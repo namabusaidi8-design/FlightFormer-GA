@@ -1,3 +1,4 @@
+from pathlib import Path
 import csv
 
 import pytest
@@ -75,6 +76,7 @@ def test_smoke_end_to_end(tmp_path):
             [
                 "seed: 42",
                 "rows: 1000",
+                "allow_synthetic: true",
                 f"input_csv: {raw_path.as_posix()}",
                 f"output_csv: {metrics_path.as_posix()}",
                 f"predictions_path: {predictions_path.as_posix()}",
@@ -103,3 +105,24 @@ def test_smoke_end_to_end(tmp_path):
     with metrics_path.open("r", newline="", encoding="utf-8") as handle:
         metrics = list(csv.DictReader(handle))
     assert metrics[-1]["predictions_path"] == str(predictions_path)
+
+    previous = predictions_path.read_bytes()
+    rerun = run(str(config_path))
+    assert rerun["predictions_path"] != str(predictions_path)
+    assert previous == predictions_path.read_bytes()
+
+
+def test_no_fallback_for_missing_real_source(tmp_path):
+    config = tmp_path / "config.yaml"
+    config.write_text(Path("configs/smoke.yaml").read_text().replace(
+        "data/raw/flights.csv", (tmp_path / "missing.csv").as_posix()))
+    with pytest.raises(FileNotFoundError):
+        run(str(config))
+
+
+@pytest.mark.parametrize("column", ["DEPARTURE_DELAY", "IS_DELAYED", "TAIL_NUMBER",
+                                    "FLIGHT_ID", "SPLIT", "UNKNOWN"])
+def test_no_unsafe_features(column):
+    from src.data.pipeline import validate_features
+    with pytest.raises(ValueError):
+        validate_features(["DAY", column])
