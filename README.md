@@ -73,3 +73,7 @@ Run these commands from the repository root after Phase 1. For Spark use a full 
 Local checks passed with Python 3.14.3. TreeSHAP reconstructed 40 synthetic XGBoost margins. Spark 4.3.0 with Java 21.0.13.1 and local[2] counted all partitions and checked a lagged range window. Spark warned about missing native Hadoop utilities and pandas 3 compatibility. Windows writes and pandas conversion were not tested. Phase 1 still uses Polars.
 
 For cloud verification open [verify_gpu.ipynb](notebooks/verify_gpu.ipynb) in a GPU-enabled Colab or Kaggle session. Run the cell and preserve its JSON output. It checks a real transformer training step on synthetic tensors. The [reported Tesla T4 run](results/metrics/gpu_check_2026-12-21.json) passed on synthetic inputs. Recheck the runtime before full training.
+
+## Phase 3 baseline evaluation
+
+See the [six-model comparison and reproduction commands](PHASE3.md), [results table](results/tables/baselines.csv) and [October decision registry](results/metrics/phase3/frozen.json). Use the saved November-December predictions for downstream comparisons. Run `.venv\Scripts\python.exe -m src.report_baselines` to regenerate the table and figures locally.

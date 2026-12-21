@@ -1,0 +1,55 @@
+{
+  "key": "logistic_extended",
+  "name": "logistic",
+  "window": "extended",
+  "train_rows": 4310944,
+  "period": "2015-01 to 2015-09",
+  "seed": 42,
+  "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+  "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+  "trials": [
+    {
+      "params": {
+        "alpha": 0.0001
+      },
+      "train_rows": 100000,
+      "fit_seconds": 1.7497838999988744,
+      "inference_seconds": 2.558155299993814,
+      "path": "results\\predictions\\phase3\\logistic_extended_trial0.parquet",
+      "threshold": 0.41080906987190247,
+      "validation_ap": 0.193514285085466,
+      "validation_f1": 0.2734945598582722
+    },
+    {
+      "params": {
+        "alpha": 1e-05
+      },
+      "train_rows": 100000,
+      "fit_seconds": 2.1779355999969994,
+      "inference_seconds": 2.5896971999973175,
+      "path": "results\\predictions\\phase3\\logistic_extended_trial1.parquet",
+      "threshold": 0.41081488132476807,
+      "validation_ap": 0.19349680142802,
+      "validation_f1": 0.27351206658580446
+    }
+  ],
+  "selection": "October AP",
+  "params": {
+    "alpha": 0.0001
+  },
+  "negative_positive_ratio": 4.208586607318697,
+  "tuning_seconds": 11.97172010000213,
+  "preprocessing_seconds": 6.65080609999859,
+  "fit_seconds": 70.57277720000275,
+  "validation_seconds": 1.8347702999963076,
+  "peak_mb": 1949.390625,
+  "validation": "results\\predictions\\phase3\\logistic_extended_validation.parquet",
+  "validation_sha256": "a9842bb4aa0d0417d07198b262a5ecdeeca74723556e0a27f806834356c72416",
+  "checkpoint": "data\\phase3\\logistic_extended\\model.joblib",
+  "checkpoint_sha256": "cca4d08e10bf5b23548fd9b4eb9b242db20200527094f9d6a864a382b046a89a",
+  "decision": {
+    "threshold": 0.3936139643192291,
+    "validation_ap": 0.19520517793215805,
+    "validation_f1": 0.27595881834624125
+  }
+}

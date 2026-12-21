@@ -1,0 +1,61 @@
+{
+  "key": "forest_extended",
+  "name": "forest",
+  "window": "extended",
+  "train_rows": 100000,
+  "period": "2015-01 to 2015-09",
+  "seed": 42,
+  "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+  "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+  "trials": [
+    {
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 10
+      },
+      "train_rows": 100000,
+      "fit_seconds": 8.923293599997123,
+      "inference_seconds": 1.4677018000002136,
+      "path": "results\\predictions\\phase3\\forest_extended_trial0.parquet",
+      "threshold": 0.35198814677215884,
+      "validation_ap": 0.19253625057292664,
+      "validation_f1": 0.2742602987346589
+    },
+    {
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 20,
+        "min_samples_leaf": 5
+      },
+      "train_rows": 100000,
+      "fit_seconds": 10.342050899998867,
+      "inference_seconds": 1.7497700999956578,
+      "path": "results\\predictions\\phase3\\forest_extended_trial1.parquet",
+      "threshold": 0.32190327723111223,
+      "validation_ap": 0.18752452420692767,
+      "validation_f1": 0.2701511027074606
+    }
+  ],
+  "selection": "October AP",
+  "params": {
+    "n_estimators": 100,
+    "max_depth": 14,
+    "min_samples_leaf": 10
+  },
+  "negative_positive_ratio": 4.196424859696529,
+  "tuning_seconds": 24.553214800005662,
+  "preprocessing_seconds": 1.1268065999975079,
+  "fit_seconds": 9.16049949999433,
+  "validation_seconds": 1.4653502000001026,
+  "peak_mb": 1148.30859375,
+  "validation": "results\\predictions\\phase3\\forest_extended_validation.parquet",
+  "validation_sha256": "a19b30e3cfa81f70b361c2f3a9fecbb821cdf40c0a339627701aa16af547bf0e",
+  "checkpoint": "data\\phase3\\forest_extended\\model.joblib",
+  "checkpoint_sha256": "1cf43c0603c7559b544c7456b74bede2440cfb038f87568b4cfc027a40caa867",
+  "decision": {
+    "threshold": 0.35198814677215884,
+    "validation_ap": 0.19253625081517597,
+    "validation_f1": 0.2742602987346589
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "primary": "M8 minus July-September XGBoost on test AP. Pair by FLIGHT_ID and resample whole days at least 1000 times. Two-sided alpha 0.05 and 95% interval.",
+  "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+  "models": {
+    "logistic_matched": {
+      "key": "logistic_matched",
+      "name": "logistic",
+      "window": "matched",
+      "train_rows": 1484267,
+      "period": "2015-07 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "alpha": 0.0001
+          },
+          "train_rows": 100000,
+          "fit_seconds": 1.6061706999971648,
+          "inference_seconds": 2.247362599999178,
+          "path": "results\\predictions\\phase3\\logistic_matched_trial0.parquet",
+          "threshold": 0.3913940191268921,
+          "validation_ap": 0.19206190198836093,
+          "validation_f1": 0.2715846862711987
+        },
+        {
+          "params": {
+            "alpha": 1e-05
+          },
+          "train_rows": 100000,
+          "fit_seconds": 1.6412022000004072,
+          "inference_seconds": 2.167508099999395,
+          "path": "results\\predictions\\phase3\\logistic_matched_trial1.parquet",
+          "threshold": 0.39219343662261963,
+          "validation_ap": 0.1920454179449769,
+          "validation_f1": 0.2715900928892512
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "alpha": 0.0001
+      },
+      "negative_positive_ratio": 4.611149965409173,
+      "tuning_seconds": 9.637638000000152,
+      "preprocessing_seconds": 2.137527899998531,
+      "fit_seconds": 25.712343400002283,
+      "validation_seconds": 2.4322594000004756,
+      "peak_mb": 1500.375,
+      "validation": "results\\predictions\\phase3\\logistic_matched_validation.parquet",
+      "validation_sha256": "e822c8168394cc9ab13fd87937118497c3a2287ac802bd4425a92e529559fd68",
+      "checkpoint": "data\\phase3\\logistic_matched\\model.joblib",
+      "checkpoint_sha256": "f52a0e7b78375a21742bac15068ae864eb7a074c87764ff96b07f56a568f61f5",
+      "decision": {
+        "threshold": 0.42139920592308044,
+        "validation_ap": 0.19619431320177913,
+        "validation_f1": 0.2744688621082254
+      }
+    },
+    "logistic_extended": {
+      "key": "logistic_extended",
+      "name": "logistic",
+      "window": "extended",
+      "train_rows": 4310944,
+      "period": "2015-01 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "alpha": 0.0001
+          },
+          "train_rows": 100000,
+          "fit_seconds": 1.7497838999988744,
+          "inference_seconds": 2.558155299993814,
+          "path": "results\\predictions\\phase3\\logistic_extended_trial0.parquet",
+          "threshold": 0.41080906987190247,
+          "validation_ap": 0.193514285085466,
+          "validation_f1": 0.2734945598582722
+        },
+        {
+          "params": {
+            "alpha": 1e-05
+          },
+          "train_rows": 100000,
+          "fit_seconds": 2.1779355999969994,
+          "inference_seconds": 2.5896971999973175,
+          "path": "results\\predictions\\phase3\\logistic_extended_trial1.parquet",
+          "threshold": 0.41081488132476807,
+          "validation_ap": 0.19349680142802,
+          "validation_f1": 0.27351206658580446
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "alpha": 0.0001
+      },
+      "negative_positive_ratio": 4.208586607318697,
+      "tuning_seconds": 11.97172010000213,
+      "preprocessing_seconds": 6.65080609999859,
+      "fit_seconds": 70.57277720000275,
+      "validation_seconds": 1.8347702999963076,
+      "peak_mb": 1949.390625,
+      "validation": "results\\predictions\\phase3\\logistic_extended_validation.parquet",
+      "validation_sha256": "a9842bb4aa0d0417d07198b262a5ecdeeca74723556e0a27f806834356c72416",
+      "checkpoint": "data\\phase3\\logistic_extended\\model.joblib",
+      "checkpoint_sha256": "cca4d08e10bf5b23548fd9b4eb9b242db20200527094f9d6a864a382b046a89a",
+      "decision": {
+        "threshold": 0.3936139643192291,
+        "validation_ap": 0.19520517793215805,
+        "validation_f1": 0.27595881834624125
+      }
+    },
+    "forest_matched": {
+      "key": "forest_matched",
+      "name": "forest",
+      "window": "matched",
+      "train_rows": 100000,
+      "period": "2015-07 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "n_estimators": 100,
+            "max_depth": 14,
+            "min_samples_leaf": 10
+          },
+          "train_rows": 100000,
+          "fit_seconds": 8.367745099996682,
+          "inference_seconds": 1.462601800005359,
+          "path": "results\\predictions\\phase3\\forest_matched_trial0.parquet",
+          "threshold": 0.3588720896712386,
+          "validation_ap": 0.19205597284232478,
+          "validation_f1": 0.27191247026407894
+        },
+        {
+          "params": {
+            "n_estimators": 100,
+            "max_depth": 20,
+            "min_samples_leaf": 5
+          },
+          "train_rows": 100000,
+          "fit_seconds": 9.667990900001314,
+          "inference_seconds": 1.7196840000033262,
+          "path": "results\\predictions\\phase3\\forest_matched_trial1.parquet",
+          "threshold": 0.29918260348667647,
+          "validation_ap": 0.18710561504369141,
+          "validation_f1": 0.2679396917428728
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 10
+      },
+      "negative_positive_ratio": 4.553395901593825,
+      "tuning_seconds": 22.763035700001637,
+      "preprocessing_seconds": 0.4662391000019852,
+      "fit_seconds": 8.53040019999753,
+      "validation_seconds": 1.494614700000966,
+      "peak_mb": 983.76171875,
+      "validation": "results\\predictions\\phase3\\forest_matched_validation.parquet",
+      "validation_sha256": "3e497c8f4d325347e6ea4384071f6ff8379bb06feacaa830df5bf7f57c4d8c74",
+      "checkpoint": "data\\phase3\\forest_matched\\model.joblib",
+      "checkpoint_sha256": "8bf58251b0c6024fcd65513f396add15a4a2eeee3062ea0d2dbb5902dc74e2ee",
+      "decision": {
+        "threshold": 0.3588720896712386,
+        "validation_ap": 0.19205597281230957,
+        "validation_f1": 0.27191247026407894
+      }
+    },
+    "forest_extended": {
+      "key": "forest_extended",
+      "name": "forest",
+      "window": "extended",
+      "train_rows": 100000,
+      "period": "2015-01 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "n_estimators": 100,
+            "max_depth": 14,
+            "min_samples_leaf": 10
+          },
+          "train_rows": 100000,
+          "fit_seconds": 8.923293599997123,
+          "inference_seconds": 1.4677018000002136,
+          "path": "results\\predictions\\phase3\\forest_extended_trial0.parquet",
+          "threshold": 0.35198814677215884,
+          "validation_ap": 0.19253625057292664,
+          "validation_f1": 0.2742602987346589
+        },
+        {
+          "params": {
+            "n_estimators": 100,
+            "max_depth": 20,
+            "min_samples_leaf": 5
+          },
+          "train_rows": 100000,
+          "fit_seconds": 10.342050899998867,
+          "inference_seconds": 1.7497700999956578,
+          "path": "results\\predictions\\phase3\\forest_extended_trial1.parquet",
+          "threshold": 0.32190327723111223,
+          "validation_ap": 0.18752452420692767,
+          "validation_f1": 0.2701511027074606
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 10
+      },
+      "negative_positive_ratio": 4.196424859696529,
+      "tuning_seconds": 24.553214800005662,
+      "preprocessing_seconds": 1.1268065999975079,
+      "fit_seconds": 9.16049949999433,
+      "validation_seconds": 1.4653502000001026,
+      "peak_mb": 1148.30859375,
+      "validation": "results\\predictions\\phase3\\forest_extended_validation.parquet",
+      "validation_sha256": "a19b30e3cfa81f70b361c2f3a9fecbb821cdf40c0a339627701aa16af547bf0e",
+      "checkpoint": "data\\phase3\\forest_extended\\model.joblib",
+      "checkpoint_sha256": "1cf43c0603c7559b544c7456b74bede2440cfb038f87568b4cfc027a40caa867",
+      "decision": {
+        "threshold": 0.35198814677215884,
+        "validation_ap": 0.19253625081517597,
+        "validation_f1": 0.2742602987346589
+      }
+    },
+    "xgboost_matched": {
+      "key": "xgboost_matched",
+      "name": "xgboost",
+      "window": "matched",
+      "train_rows": 1484267,
+      "period": "2015-07 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "rounds": 300,
+            "max_depth": 6,
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "tree_method": "hist"
+          },
+          "train_rows": 100000,
+          "fit_seconds": 3.838486800003011,
+          "inference_seconds": 1.129246399999829,
+          "path": "results\\predictions\\phase3\\xgboost_matched_trial0.parquet",
+          "threshold": 0.3461027145385742,
+          "validation_ap": 0.1860776012623833,
+          "validation_f1": 0.2673987537260571
+        },
+        {
+          "params": {
+            "rounds": 300,
+            "max_depth": 4,
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "tree_method": "hist"
+          },
+          "train_rows": 100000,
+          "fit_seconds": 2.6359890999992786,
+          "inference_seconds": 0.8219726999996055,
+          "path": "results\\predictions\\phase3\\xgboost_matched_trial1.parquet",
+          "threshold": 0.38464468717575073,
+          "validation_ap": 0.19225211223386351,
+          "validation_f1": 0.271143592572164
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "rounds": 300,
+        "max_depth": 4,
+        "eta": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "tree_method": "hist"
+      },
+      "negative_positive_ratio": 4.611149965409173,
+      "tuning_seconds": 10.539866099999927,
+      "preprocessing_seconds": 1.8773839000023145,
+      "fit_seconds": 33.44212450000123,
+      "validation_seconds": 0.8349020999994536,
+      "peak_mb": 1682.3984375,
+      "validation": "results\\predictions\\phase3\\xgboost_matched_validation.parquet",
+      "validation_sha256": "949dbf40432c55bf9f9fd3b6241215969d14ce9253ee7ef9e98733535a3a59cb",
+      "checkpoint": "data\\phase3\\xgboost_matched\\model.joblib",
+      "checkpoint_sha256": "8626cc4401efc8a91596d1f8ccfe22111a695ca4376cc434ff75e3094944c933",
+      "decision": {
+        "threshold": 0.39740461111068726,
+        "validation_ap": 0.19439496140069656,
+        "validation_f1": 0.2755765966652245
+      }
+    },
+    "xgboost_extended": {
+      "key": "xgboost_extended",
+      "name": "xgboost",
+      "window": "extended",
+      "train_rows": 4310944,
+      "period": "2015-01 to 2015-09",
+      "seed": 42,
+      "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+      "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+      "trials": [
+        {
+          "params": {
+            "rounds": 300,
+            "max_depth": 6,
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "tree_method": "hist"
+          },
+          "train_rows": 100000,
+          "fit_seconds": 4.136718599998858,
+          "inference_seconds": 1.1382807000009052,
+          "path": "results\\predictions\\phase3\\xgboost_extended_trial0.parquet",
+          "threshold": 0.35136690735816956,
+          "validation_ap": 0.19114503249872328,
+          "validation_f1": 0.2702590841769969
+        },
+        {
+          "params": {
+            "rounds": 300,
+            "max_depth": 4,
+            "eta": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "tree_method": "hist"
+          },
+          "train_rows": 100000,
+          "fit_seconds": 2.6098893000016687,
+          "inference_seconds": 0.8231374000024516,
+          "path": "results\\predictions\\phase3\\xgboost_extended_trial1.parquet",
+          "threshold": 0.3714662194252014,
+          "validation_ap": 0.19505606817487658,
+          "validation_f1": 0.272704932132998
+        }
+      ],
+      "selection": "October AP",
+      "params": {
+        "rounds": 300,
+        "max_depth": 4,
+        "eta": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "tree_method": "hist"
+      },
+      "negative_positive_ratio": 4.208586607318697,
+      "tuning_seconds": 11.05697119999968,
+      "preprocessing_seconds": 5.967496099998243,
+      "fit_seconds": 92.97174939999968,
+      "validation_seconds": 0.8587821000000986,
+      "peak_mb": 2518.28125,
+      "validation": "results\\predictions\\phase3\\xgboost_extended_validation.parquet",
+      "validation_sha256": "61838bd1fbbf5b2df749d3e5221420bca560294e2b3ae93d94e01a270275d11c",
+      "checkpoint": "data\\phase3\\xgboost_extended\\model.joblib",
+      "checkpoint_sha256": "3071a77164eee1588d36e06a0ff7fb3b7f685ec6d2e0bc94c0030e86ad0e31c2",
+      "decision": {
+        "threshold": 0.40686795115470886,
+        "validation_ap": 0.20249224452757242,
+        "validation_f1": 0.27949285500799187
+      }
+    }
+  }
+}

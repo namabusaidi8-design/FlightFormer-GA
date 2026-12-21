@@ -1,0 +1,61 @@
+{
+  "key": "forest_matched",
+  "name": "forest",
+  "window": "matched",
+  "train_rows": 100000,
+  "period": "2015-07 to 2015-09",
+  "seed": 42,
+  "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+  "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+  "trials": [
+    {
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 10
+      },
+      "train_rows": 100000,
+      "fit_seconds": 8.367745099996682,
+      "inference_seconds": 1.462601800005359,
+      "path": "results\\predictions\\phase3\\forest_matched_trial0.parquet",
+      "threshold": 0.3588720896712386,
+      "validation_ap": 0.19205597284232478,
+      "validation_f1": 0.27191247026407894
+    },
+    {
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 20,
+        "min_samples_leaf": 5
+      },
+      "train_rows": 100000,
+      "fit_seconds": 9.667990900001314,
+      "inference_seconds": 1.7196840000033262,
+      "path": "results\\predictions\\phase3\\forest_matched_trial1.parquet",
+      "threshold": 0.29918260348667647,
+      "validation_ap": 0.18710561504369141,
+      "validation_f1": 0.2679396917428728
+    }
+  ],
+  "selection": "October AP",
+  "params": {
+    "n_estimators": 100,
+    "max_depth": 14,
+    "min_samples_leaf": 10
+  },
+  "negative_positive_ratio": 4.553395901593825,
+  "tuning_seconds": 22.763035700001637,
+  "preprocessing_seconds": 0.4662391000019852,
+  "fit_seconds": 8.53040019999753,
+  "validation_seconds": 1.494614700000966,
+  "peak_mb": 983.76171875,
+  "validation": "results\\predictions\\phase3\\forest_matched_validation.parquet",
+  "validation_sha256": "3e497c8f4d325347e6ea4384071f6ff8379bb06feacaa830df5bf7f57c4d8c74",
+  "checkpoint": "data\\phase3\\forest_matched\\model.joblib",
+  "checkpoint_sha256": "8bf58251b0c6024fcd65513f396add15a4a2eeee3062ea0d2dbb5902dc74e2ee",
+  "decision": {
+    "threshold": 0.3588720896712386,
+    "validation_ap": 0.19205597281230957,
+    "validation_f1": 0.27191247026407894
+  }
+}

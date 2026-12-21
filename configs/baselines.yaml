@@ -1,0 +1,21 @@
+seed: 42
+features: results/metrics/features_v1.json
+feature_sha256: 98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795
+windows:
+  matched: 7
+  extended: 1
+trial_rows: 100000
+forest_rows: 100000
+threads: 6
+batch: 50000
+logistic_epochs: 3
+models:
+  logistic:
+    - {alpha: 0.0001}
+    - {alpha: 0.00001}
+  forest:
+    - {n_estimators: 100, max_depth: 14, min_samples_leaf: 10}
+    - {n_estimators: 100, max_depth: 20, min_samples_leaf: 5}
+  xgboost:
+    - {rounds: 300, max_depth: 6, eta: 0.05, subsample: 0.8, colsample_bytree: 0.8, tree_method: hist}
+    - {rounds: 300, max_depth: 4, eta: 0.05, subsample: 0.8, colsample_bytree: 0.8, tree_method: hist}

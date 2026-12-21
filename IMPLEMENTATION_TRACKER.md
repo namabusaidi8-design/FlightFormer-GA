@@ -2,8 +2,8 @@
 
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
-**Last reviewed:** 2026-12-20  
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 2 feature table verified. Formal baselines pending.
+**Last reviewed:** 2026-12-22
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 3 baselines evaluated and verified. Phase 4 pending.
 
 ## How to use this tracker
 
@@ -21,7 +21,7 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 | 0 | Setup, roles, and ground rules | In progress | Confirm ownership, runtime and team reproduction |
 | 1 | Data acquisition, audit, and splits | In progress | Team review, provenance and formal split freeze |
 | 2 | Feature engineering | Complete | Versioned table and September sanity check passed under documented assumptions |
-| 3 | Baselines and evaluation harness | Not started | Ready for harness implementation |
+| 3 | Baselines and evaluation harness | Complete | Six frozen configurations evaluated on the same 934,540 flights |
 | 4 | TabTransformer and embeddings | Not started | Feature table and working supported PyTorch environment |
 | 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
 | 6 | Scalability experiments | Not started | End-to-end hybrid |
@@ -71,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 20 with the updated lock: 47 passed, zero skips. See README for runtime probes.
+- Full suite on December 22 with the updated lock: 53 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -200,36 +200,36 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 3 — Baselines and evaluation harness
 
 **Goal:** Implement one consistent, reusable evaluation path, then evaluate the classical baselines under matched chronological conditions.  
-**Status:** Not started.
+**Status:** Complete. See [methods, results and reproduction](PHASE3.md).
 
 ### Evaluation harness
 
-- [ ] Implement a common interface that accepts a model, data partitions, and YAML config.
-- [ ] On test predictions, report average precision, ROC-AUC, F1, precision, recall, and accuracy.
-- [ ] Measure training time, inference time, predictions per second, and peak RAM with `psutil`.
-- [ ] For PyTorch models, record peak GPU memory and clearly report if no GPU is used.
-- [ ] Select the F1 decision threshold on October validation data and freeze it before November-December test evaluation.
-- [ ] Save test probabilities and stable flight IDs for every model.
-- [ ] Save confusion matrix and precision-recall curve for every model.
-- [ ] Ensure test labels are accessed only for final evaluation and are never used to tune thresholds/configuration.
-- [ ] Record model, config, seed, data size, periods, timings, peak memory, metrics, threshold, and prediction path in the run log.
-- [ ] Add focused tests for metric calculations, threshold selection/freezing, prediction alignment, and saved-output schema.
+- [x] Implement a common interface that accepts a model, data partitions, and YAML config.
+- [x] On test predictions, report average precision, ROC-AUC, F1, precision, recall, and accuracy.
+- [x] Measure training time, inference time, predictions per second, and peak RAM with `psutil`.
+- All six models ran on CPU. Measure GPU peaks during Phase 4 PyTorch training.
+- [x] Select the F1 decision threshold on October validation data and freeze it before November-December test evaluation.
+- [x] Save test probabilities and stable flight IDs for every model.
+- [x] Save confusion matrix and precision-recall curve for every model.
+- [x] Ensure test labels are accessed only for final evaluation and are never used to tune thresholds/configuration.
+- [x] Record model, config, seed, data size, periods, timings, peak memory, metrics, threshold, and prediction path in the run log.
+- [x] Add focused tests for metric calculations, threshold selection/freezing, prediction alignment, and saved-output schema.
 
 ### Baselines
 
-- [ ] Majority-class optional sanity baseline; report why its accuracy is not informative by itself.
-- [ ] Logistic Regression with one-hot or train-fit target encoding, scaled numerics, and class-balanced weights.
-- [ ] Random Forest with ordinal/frequency categorical encoding; use a documented sample if resource limits require it.
-- [ ] XGBoost baseline with ordinal encoding or native categoricals and `scale_pos_weight` based only on training class ratio.
-- [ ] Start XGBoost at 300 trees, depth 6, learning rate 0.05, subsample 0.8, column sampling 0.8, histogram tree method.
-- [ ] Apply a small, fair tuning budget with the same trial count/budget for every baseline; log every tried config.
-- [ ] Train each baseline once on July-September (matched downstream training) and once on January-September (more-data comparison).
-- [ ] Use October for validation/threshold selection and November-December as the fixed final test in both configurations.
-- [ ] Produce a comparable results table and describe the difficulty of day-ahead prediction without aircraft previous-leg delay.
+- [x] Majority-class optional sanity baseline; report why its accuracy is not informative by itself.
+- [x] Logistic Regression with one-hot or train-fit target encoding, scaled numerics, and class-balanced weights.
+- [x] Random Forest with ordinal/frequency categorical encoding; use a documented sample if resource limits require it.
+- [x] XGBoost baseline with ordinal encoding or native categoricals and `scale_pos_weight` based only on training class ratio.
+- [x] Start XGBoost at 300 trees, depth 6, learning rate 0.05, subsample 0.8, column sampling 0.8, histogram tree method.
+- [x] Apply a small, fair tuning budget with the same trial count/budget for every baseline; log every tried config.
+- [x] Train each baseline once on July-September (matched downstream training) and once on January-September (more-data comparison).
+- [x] Use October for validation/threshold selection and November-December as the fixed final test in both configurations.
+- [x] Produce a comparable results table and describe the difficulty of day-ahead prediction without aircraft previous-leg delay.
 - **Gate:** results table contains Logistic Regression, Random Forest, and XGBoost for both training windows, with saved predictions and consistent metrics.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-22
+**Evidence / notes:** See results/tables/baselines.csv, results/metrics/phase3/frozen.json and results/figures/phase3. Two October trials per model per window. The two forests use 100,000-row samples. Recomputed metrics from saved predictions and verified identical IDs and labels for all six. Extended XGBoost AP 0.307946. Matched July-September XGBoost AP 0.278900 is the primary hybrid reference.
 
 ## Phase 4 — TabTransformer and embedding extraction
 
@@ -334,7 +334,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 7 — Sensitivity, SHAP, ablation, and significance
 
 **Goal:** Provide the validation and statistical evidence needed to assess whether the hybrid helps, why it helps, and at what cost.  
-**Status:** Not started. Pre-register/fix the main comparison before inspecting test results.
+**Status:** Analyses pending. Primary comparison frozen before baseline test scoring.
 
 ### Sensitivity
 
@@ -364,7 +364,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 
 ### Statistical significance
 
-- [ ] Fix the primary comparison as FlightFormer-GA vs matched XGBoost baseline on AP before examining test results.
+- [x] Fix the primary comparison as FlightFormer-GA vs matched XGBoost baseline on AP before examining test results. See results/metrics/phase3/frozen.json.
 - [ ] Use the exact same final test flights and saved probabilities for both models.
 - [ ] Implement paired block bootstrap by whole day, with at least 1,000 resamples.
 - [ ] Report AP difference, 95% confidence interval, p-value, significance level 0.05, effect size, and operational relevance.

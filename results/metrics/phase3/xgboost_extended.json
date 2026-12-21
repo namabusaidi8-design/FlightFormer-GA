@@ -1,0 +1,70 @@
+{
+  "key": "xgboost_extended",
+  "name": "xgboost",
+  "window": "extended",
+  "train_rows": 4310944,
+  "period": "2015-01 to 2015-09",
+  "seed": 42,
+  "config_sha256": "a20ad44a7cd496b774e9b275738f14eb2252ee6d05c0ec5037b3754b3bd1db59",
+  "feature_sha256": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+  "trials": [
+    {
+      "params": {
+        "rounds": 300,
+        "max_depth": 6,
+        "eta": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "tree_method": "hist"
+      },
+      "train_rows": 100000,
+      "fit_seconds": 4.136718599998858,
+      "inference_seconds": 1.1382807000009052,
+      "path": "results\\predictions\\phase3\\xgboost_extended_trial0.parquet",
+      "threshold": 0.35136690735816956,
+      "validation_ap": 0.19114503249872328,
+      "validation_f1": 0.2702590841769969
+    },
+    {
+      "params": {
+        "rounds": 300,
+        "max_depth": 4,
+        "eta": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "tree_method": "hist"
+      },
+      "train_rows": 100000,
+      "fit_seconds": 2.6098893000016687,
+      "inference_seconds": 0.8231374000024516,
+      "path": "results\\predictions\\phase3\\xgboost_extended_trial1.parquet",
+      "threshold": 0.3714662194252014,
+      "validation_ap": 0.19505606817487658,
+      "validation_f1": 0.272704932132998
+    }
+  ],
+  "selection": "October AP",
+  "params": {
+    "rounds": 300,
+    "max_depth": 4,
+    "eta": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "tree_method": "hist"
+  },
+  "negative_positive_ratio": 4.208586607318697,
+  "tuning_seconds": 11.05697119999968,
+  "preprocessing_seconds": 5.967496099998243,
+  "fit_seconds": 92.97174939999968,
+  "validation_seconds": 0.8587821000000986,
+  "peak_mb": 2518.28125,
+  "validation": "results\\predictions\\phase3\\xgboost_extended_validation.parquet",
+  "validation_sha256": "61838bd1fbbf5b2df749d3e5221420bca560294e2b3ae93d94e01a270275d11c",
+  "checkpoint": "data\\phase3\\xgboost_extended\\model.joblib",
+  "checkpoint_sha256": "3071a77164eee1588d36e06a0ff7fb3b7f685ec6d2e0bc94c0030e86ad0e31c2",
+  "decision": {
+    "threshold": 0.40686795115470886,
+    "validation_ap": 0.20249224452757242,
+    "validation_f1": 0.27949285500799187
+  }
+}
