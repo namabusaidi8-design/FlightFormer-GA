@@ -9,7 +9,7 @@ Track phase progress and acceptance gates in [IMPLEMENTATION_TRACKER.md](./IMPLE
 - Windows 11
 - Python 3.14.3
 - CPU smoke-test environment: 16 logical CPUs, 23 GB RAM
-- PyTorch 2.16.0+cpu imports successfully; CUDA is unavailable on this machine
+- PyTorch 2.14.1+cpu imports successfully; CUDA is unavailable on this machine
 - SHAP 0.54.1 works with scikit-learn 1.9.1 on this Windows machine. Use the pinned environment.
 - Local hardware: 16 logical CPUs and about 23 GB RAM; use a Colab/Kaggle GPU for TabTransformer training if approved, with XGBoost and GA on CPU
 - Create the virtual environment with `py -m venv .venv`
@@ -51,7 +51,9 @@ Download the [October 2015 BTS reporting carrier archive](https://www.transtats.
 
 The pipeline rejects unresolved airport identifiers and checks the saved Parquet schema and contents. Keep the CSV ordering fixed because FLIGHT_ID is the zero-based source row index. Compare the source hashes, row counts and split hash with results/metrics/data_audit.md before training. The real-data integration test requires the BTS archive and generated data. Git excludes the root dataset directory and new prediction CSVs. Preserve run-specific predictions with the run log in approved storage.
 
-## Before engineering features
+## Phase 2 feature engineering
+
+[Definitions, availability assumptions, commands and results](PHASE2.md). The versioned table is data/processed/features_v1.parquet. See results/metrics/features_v1.json for the schema and hashes.
 
 D is the origin-local scheduled departure date. For June 10, issue at 12:00 UTC June 9. A seven-day history spans June 2-8 inclusive. Only use outcomes available by issue time. Use src/data/policy.py for these rules. The archive has no publication timestamps. Exclude unknown availability unless a documented and reviewed simulation is used. A date shift alone cannot guarantee live availability. Use only the known schedule for congestion, including flights later cancelled where applicable. Compute historical delay minutes from a separate restricted outcome table and expose only lagged aggregates. Fit duration imputation and category vocabularies on the appropriate training window only. The current source has one missing scheduled duration after cleaning.
 
@@ -70,4 +72,4 @@ Run these commands from the repository root after Phase 1. For Spark use a full 
 
 Local checks passed with Python 3.14.3. TreeSHAP reconstructed 40 synthetic XGBoost margins. Spark 4.3.0 with Java 21.0.13.1 and local[2] counted all partitions and checked a lagged range window. Spark warned about missing native Hadoop utilities and pandas 3 compatibility. Windows writes and pandas conversion were not tested. Phase 1 still uses Polars.
 
-For cloud verification open [verify_gpu.ipynb](notebooks/verify_gpu.ipynb) in a GPU-enabled Colab or Kaggle session. Run the cell and preserve its JSON output. It checks a real transformer training step on synthetic tensors. Cloud verification is pending.
+For cloud verification open [verify_gpu.ipynb](notebooks/verify_gpu.ipynb) in a GPU-enabled Colab or Kaggle session. Run the cell and preserve its JSON output. It checks a real transformer training step on synthetic tensors. The [reported Tesla T4 run](results/metrics/gpu_check_2026-12-21.json) passed on synthetic inputs. Recheck the runtime before full training.

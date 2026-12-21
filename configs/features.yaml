@@ -1,0 +1,17 @@
+version: v1
+seed: 42
+smoothing: 20
+peak_departures: 30
+source: configs/data.yaml
+flights_sha256: 6f4c387c98dfed8c9c94886b802be8b895705fddec4dab38cba712df9479dd89
+lookup_sha256: 34a23ed7c6e3dcac44c5fddd185ddcf6c347b0b250ae04c3821948e24cfc01ea
+train_rows: 100000
+evaluation_rows: 20000
+model:
+  tree_method: hist
+  max_depth: 6
+  eta: 0.08
+  subsample: 0.8
+  colsample_bytree: 0.8
+  nthread: 4
+rounds: 100

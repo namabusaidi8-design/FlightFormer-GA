@@ -42,7 +42,7 @@ shap==0.54.1
 slicer==0.0.8
 sympy==1.14.0
 threadpoolctl==3.8.0
-torch==2.16.0
+torch==2.14.1
 tqdm==4.70.2
 typing_extensions==4.16.0
 tzdata==2026.6

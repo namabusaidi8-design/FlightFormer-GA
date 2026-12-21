@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-20  
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Team sign-off and cloud GPU verification pending. Phase 2 cutoff policy defined, feature table pending.
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 2 feature table verified. Formal baselines pending.
 
 ## How to use this tracker
 
@@ -20,8 +20,8 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 |---|---|---|---|
 | 0 | Setup, roles, and ground rules | In progress | Confirm ownership, runtime and team reproduction |
 | 1 | Data acquisition, audit, and splits | In progress | Team review, provenance and formal split freeze |
-| 2 | Feature engineering | Not started | Apply cutoff and confirm team acceptance |
-| 3 | Baselines and evaluation harness | Not started | Versioned feature table |
+| 2 | Feature engineering | Complete | Versioned table and September sanity check passed under documented assumptions |
+| 3 | Baselines and evaluation harness | Not started | Ready for harness implementation |
 | 4 | TabTransformer and embeddings | Not started | Feature table and working supported PyTorch environment |
 | 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
 | 6 | Scalability experiments | Not started | End-to-end hybrid |
@@ -45,7 +45,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 0 — Setup, roles, and ground rules
 
 **Goal:** A new collaborator can set up the project and run a reproducible small end-to-end job.  
-**Status:** In progress. Real smoke reproduced, CPU PyTorch verified. TreeSHAP and local Spark checks passed. Cloud GPU, roles and team reproduction pending.
+**Status:** In progress. Real smoke reproduced, CPU PyTorch verified. TreeSHAP and local Spark checks passed. Tesla T4 check passed. Roles and team reproduction pending.
 
 ### Tasks
 
@@ -54,7 +54,8 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - [x] Verify a clean environment install from the manifest, not just the current pre-existing virtual environment.
 - [x] Verify PyTorch imports locally; this is a CPU-only build and CUDA is unavailable. Use a supported Colab/Kaggle GPU environment for TabTransformer training unless the team confirms another option.
 - [x] Record current hardware/runtime facts: Windows 11, Python 3.14.3, 16 logical CPUs, about 23 GB RAM, no local CUDA; XGBoost/GA/data preparation planned for CPU.
-- [ ] Confirm and document the final cloud runtime and its exact GPU/hardware/package details before training.
+- [x] Verify a cloud GPU training step. [User-reported notebook output](results/metrics/gpu_check_2026-12-21.json) received December 21, 2026. Tesla T4, Python 3.13.18, PyTorch 2.14.1+cu130, CUDA 13.0.
+- [ ] Record the actual training session hardware and full dependency versions before Phase 4 training.
 - [x] Confirm the instructor's deadline and approvals listed under "Decisions to confirm and freeze."
 - [ ] Assign owners for data engineering, feature engineering/EDA, classical models/harness, TabTransformer, GA/hybrid, and validation; agree how work is reviewed.
 - [ ] Agree on branches, pull requests, code review, and a second-person notebook run before merge.
@@ -70,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 20 with the updated lock: 35 passed, zero skips. See README for runtime probes.
+- Full suite on December 20 with the updated lock: 47 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -156,41 +157,45 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 2 — Feature engineering
 
 **Goal:** Create one leakage-safe, versioned feature table shared by every model.  
-**Status:** Not started.
+**Status:** Phase 2 gate passed under documented schedule and reporting assumptions. See [feature definitions and reproduction](PHASE2.md).
 
 ### Feature specification
 
-- [ ] Define and document the exact feature schema and data types before computing features.
-- [ ] Schedule categorical inputs: airline, origin, destination, flight number, month, day, day of week, scheduled departure, scheduled arrival, scheduled time, and distance, subject to the feature-type treatment below.
-- [ ] Add derived time features: departure hour, arrival hour, weekend flag, US holiday flag, season, part of day, day of year, and sine/cosine encodings for cyclical hour.
-- [ ] Add route features: origin-destination route, airline-route pair, and distance band.
-- [ ] Add schedule-only congestion features: scheduled departures at origin/hour, scheduled arrivals at destination/hour, scheduled daily departures, and peak-hour flag.
-- [ ] Add historical features for airline, origin, destination, and route: past delay rate and average past delay.
-- [ ] Add rolling seven-day and 30-day delay-rate features.
-- [ ] Ensure schedule congestion counts use only schedule information known at the day-ahead prediction cutoff.
+- [x] Define ordered predictors and data types in src/features/pipeline.py and record the persisted schema in results/metrics/features_v1.json.
+- [x] Schedule categorical inputs: airline, origin, destination, flight number, month, day, day of week, scheduled departure, scheduled arrival, scheduled time, and distance, subject to the feature-type treatment below.
+- [x] Add derived time features: departure hour, arrival hour, weekend flag, US holiday flag, season, part of day, day of year, and sine/cosine encodings for cyclical hour.
+- [x] Add route features: origin-destination route, airline-route pair, and distance band.
+- [x] Add schedule-only congestion features: scheduled departures at origin/hour, scheduled arrivals at destination/hour, scheduled daily departures, and peak-hour flag.
+- [x] Add historical features for airline, origin, destination, and route: past delay rate and average past delay.
+- [x] Add rolling seven-day and 30-day delay-rate features.
+- [x] Use only scheduled fields from all raw flights for congestion. Advance timetable availability is assumed because historical schedule snapshots are missing.
 
 ### Historical features and leakage controls
 
-- [ ] Apply the tested D-2 inclusive boundary and issue-time availability check throughout feature generation.
-- [ ] Compute histories with shifted, expanding, or rolling windows by entity; never use full-dataset group means.
-- [ ] Use smoothed rate `(delayed_count + m * overall_rate) / (flight_count + m)`, starting with `m = 20`; document any tuned value.
-- [ ] Use the overall historical rate for unseen/sparse groups and define the fallback for average delay.
-- [ ] Apply identical D-2 and availability constraints in validation and testing.
-- [ ] Ensure same-day labels never enter same-day feature values.
-- [ ] Fit category vocabularies, encoders, scalers, imputers, and any learned preprocessing on training periods only; reserve unknown-category handling.
-- [ ] Build large aggregations using PySpark window/aggregation logic where practical; document any local Polars stages and avoid claiming distribution where none was used.
+- [x] Apply D-2 plus simulated availability at noon UTC. Conservative UTC-11 departure plus one reporting hour.
+- [x] Compute histories with shifted, expanding, or rolling windows by entity; never use full-dataset group means.
+- [x] Use smoothed rate `(delayed_count + m * overall_rate) / (flight_count + m)`, starting with `m = 20`; document any tuned value.
+- [x] Use the overall historical rate for unseen/sparse groups and define the fallback for average delay.
+- [x] Apply identical D-2 and availability constraints in validation and testing.
+- [x] Ensure same-day labels never enter same-day feature values.
+- [x] Fit category vocabularies, encoders, scalers, imputers, and any learned preprocessing on training periods only; reserve unknown-category handling.
+- [x] Build large aggregations using PySpark window/aggregation logic where practical; document any local Polars stages and avoid claiming distribution where none was used.
 
 ### Validation and outputs
 
-- [ ] Write the feature table to Parquet with a version or reproducible config/hash.
-- [ ] Add a hand-calculated historical-feature test for one flight and compare expected vs pipeline output.
-- [ ] Add tests proving feature columns contain no leakage-blocked fields and no same-day/future history.
-- [ ] Run a quick XGBoost model on 100,000 rows as an early feature sanity check, after verifying the local native library works.
-- [ ] Record first average precision and the delayed-flight prevalence reference.
+- [x] Write the feature table to Parquet with a version or reproducible config/hash.
+- [x] Add a hand-calculated historical-feature test for one flight and compare expected vs pipeline output.
+- [x] Add tests proving feature columns contain no leakage-blocked fields and no same-day/future history.
+- [x] Run a quick XGBoost model on 100,000 rows as an early feature sanity check, after verifying the local native library works.
+- [x] Record first average precision and the delayed-flight prevalence reference.
 - **Gate:** one versioned feature table exists, feature/leakage/history checks pass, and the 100,000-row baseline produces a logged AP.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-21
+**Evidence / notes:** 5,729,195 rows, 43 predictors in data/processed/features_v1.parquet. IDs, splits and targets match Phase 1. See tests/test_features.py. Spark local[2] for departure windows, Polars and NumPy for arrival and history aggregates. No distributed training.
+
+- Run 57cac37491dc4f7e91aa50f89b011657 in results/metrics/runs.csv. Seed 42, 100,000 July-August training rows, 20,000 September evaluation rows, AP 0.171447 vs prevalence 0.126850. Threshold 0.5 recall 0.017343. No tuning or formal test evaluation.
+- Prediction file results/predictions/phase2_57cac37491dc4f7e91aa50f89b011657.csv is local. Rebuilding features and sanity training are separate commands.
+- No original schedule snapshots or publication timestamps were supplied. These are simulated day-ahead features. Team review remains pending.
 
 ## Phase 3 — Baselines and evaluation harness
 
@@ -229,7 +234,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 4 — TabTransformer and embedding extraction
 
 **Goal:** Train and evaluate a standalone TabTransformer on January-June, freeze it, and save reproducible embeddings for July-December.  
-**Status:** Not started. Local PyTorch is CPU-only and CUDA is unavailable; use the approved Colab/Kaggle GPU environment if TabTransformer training requires GPU acceleration.
+**Status:** Not started. Local PyTorch is CPU-only and CUDA is unavailable; a Tesla T4 passed the synthetic training check. Recheck the training session before scaling up.
 
 ### Inputs and architecture
 
