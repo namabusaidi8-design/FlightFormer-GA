@@ -6,3 +6,4 @@ __pycache__/
 /results/predictions/*.csv
 !/results/predictions/phase0_smoke.csv
 /results/predictions/phase3/
+/results/predictions/phase4/

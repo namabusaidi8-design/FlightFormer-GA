@@ -21,11 +21,11 @@ TABLE = Path("results/tables/baselines.csv")
 RUNS = Path("results/metrics/runs.csv")
 
 
-def plots(key, frame, row):
+def plots(key, frame, row, directory=FIG):
     p, r, _ = precision_recall_curve(frame["IS_DELAYED"], frame["probability"], drop_intermediate=True)
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4.4), layout="constrained")
     name, window = key.split("_")
-    title = {"forest":"Random Forest", "logistic":"Logistic Regression", "xgboost":"XGBoost"}[name]
+    title = {"forest":"Random Forest", "logistic":"Logistic Regression", "xgboost":"XGBoost", "transformer":"TabTransformer"}[name]
     fig.suptitle(f"{title} ({window})  |  November and December 2015", fontsize=14)
     left.plot(r, p, color="#006565", label=f"AP {row['AP']:.4f}")
     left.axhline(row["prevalence"], color="#667085", ls="--", label="Prevalence")
@@ -42,7 +42,7 @@ def plots(key, frame, row):
     for (i, j), value in np.ndenumerate(cm):
         right.text(j, i, f"{value:,}", ha="center", va="center", fontsize=14,
                    color="white" if value > cm.max()*0.55 else "#153047")
-    fig.savefig(FIG / f"{key}.png", dpi=150)
+    fig.savefig(directory / f"{key}.png", dpi=150)
     plt.close(fig)
 
 

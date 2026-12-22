@@ -1,0 +1,17 @@
+seed: 42
+features: data/processed/features_v1.parquet
+feature_sha256: 98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795
+holdout_day: 24
+pilot_rows: 100000
+pilot_epochs: 3
+epochs: 15
+patience: 3
+batch_size: 1024
+learning_rate: 0.001
+min_frequency: 20
+threads: 4
+architecture:
+  dim: 16
+  heads: 4
+  layers: 2
+  dropout: 0.1

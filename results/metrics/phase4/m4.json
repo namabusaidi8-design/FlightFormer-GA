@@ -1,0 +1,47 @@
+{
+  "model": "m4",
+  "config_sha256": "87d36e1886bfa26800374f7942a8525dcec690ed80080a92c7b00537b2102d62",
+  "seed": 42,
+  "training_rows": 2710755,
+  "validation_rows": 115922,
+  "prevalence": 0.2381860216352375,
+  "best_ap": 0.392946260272497,
+  "best_epoch": 1,
+  "pos_weight": 4.061826705932617,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 1.0046734686295602,
+      "ap": 0.392946260272497,
+      "seconds": 166.23500980000244
+    },
+    {
+      "epoch": 2,
+      "loss": 0.985386940611192,
+      "ap": 0.3897902800918398,
+      "seconds": 186.78168220000225
+    },
+    {
+      "epoch": 3,
+      "loss": 0.9752782030178513,
+      "ap": 0.3893000155860991,
+      "seconds": 480.6640972000023
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9681696046293654,
+      "ap": 0.377972174799812,
+      "seconds": 159.11452049999207
+    }
+  ],
+  "preprocessing_seconds": 6.748097100004088,
+  "training_seconds": 992.8268271999987,
+  "parameter_count": 195505,
+  "checkpoint_sha256": "b142c31aa243e6d7f3dc5b97c471a7c81f2494b6ae67baca1ff6f26c2d1c5e33",
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "peak_mb": 1476.5390625,
+  "gpu_mb": null,
+  "predictions": "data\\phase4\\m4_june.parquet",
+  "passed": true
+}

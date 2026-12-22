@@ -1,0 +1,100 @@
+{
+  "checkpoint_sha256": "b142c31aa243e6d7f3dc5b97c471a7c81f2494b6ae67baca1ff6f26c2d1c5e33",
+  "categorical": [
+    "AIRLINE",
+    "ORIGIN_AIRPORT",
+    "DESTINATION_AIRPORT",
+    "ROUTE",
+    "FLIGHT_NUMBER",
+    "MONTH",
+    "DAY_OF_WEEK",
+    "DEP_HOUR",
+    "PART_OF_DAY"
+  ],
+  "numeric": [
+    "DAY",
+    "SCHEDULED_DEPARTURE",
+    "SCHEDULED_ARRIVAL",
+    "SCHEDULED_TIME",
+    "DISTANCE",
+    "ARR_HOUR",
+    "WEEKEND",
+    "US_HOLIDAY",
+    "HOUR_SIN",
+    "HOUR_COS",
+    "DEPARTURES_HOUR",
+    "ARRIVALS_HOUR",
+    "DEPARTURES_DAY",
+    "PEAK_HOUR",
+    "AIRLINE_RATE",
+    "AIRLINE_MEAN_MINUTES",
+    "AIRLINE_RATE_7D",
+    "AIRLINE_RATE_30D",
+    "ORIGIN_AIRPORT_RATE",
+    "ORIGIN_AIRPORT_MEAN_MINUTES",
+    "ORIGIN_AIRPORT_RATE_7D",
+    "ORIGIN_AIRPORT_RATE_30D",
+    "DESTINATION_AIRPORT_RATE",
+    "DESTINATION_AIRPORT_MEAN_MINUTES",
+    "DESTINATION_AIRPORT_RATE_7D",
+    "DESTINATION_AIRPORT_RATE_30D",
+    "ROUTE_RATE",
+    "ROUTE_MEAN_MINUTES",
+    "ROUTE_RATE_7D",
+    "ROUTE_RATE_30D"
+  ],
+  "contextual_width": 144,
+  "contextual_dtype": "float16",
+  "numeric_dtype": "float32",
+  "files": [
+    {
+      "month": 7,
+      "rows": 515912,
+      "path": "data/embeddings/m4_2015_07.npz",
+      "sha256": "140b0a4e80c69673a4f912e4dd5168546b1882c1ee1f9e485d0cadbb98a0297e",
+      "inference_seconds": 9.551602699997602,
+      "bytes": 212556514
+    },
+    {
+      "month": 8,
+      "rows": 505484,
+      "path": "data/embeddings/m4_2015_08.npz",
+      "sha256": "6d325ec7ea5affe815476f7ad39904ef4a517c41cad2f5b9fe873f25fb95486e",
+      "inference_seconds": 9.339614900003653,
+      "bytes": 208260178
+    },
+    {
+      "month": 9,
+      "rows": 462871,
+      "path": "data/embeddings/m4_2015_09.npz",
+      "sha256": "38861c444b300997f57fb07e46d2b8bc0b2652009a983ea5c1d2e7922a023cb3",
+      "inference_seconds": 8.46670579999045,
+      "bytes": 190703622
+    },
+    {
+      "month": 10,
+      "rows": 483711,
+      "path": "data/embeddings/m4_2015_10.npz",
+      "sha256": "a6a755f628cb04bf83175b3728bed09a65588988c5b4d657b20ab61705907900",
+      "inference_seconds": 8.769912600007956,
+      "bytes": 199289702
+    },
+    {
+      "month": 11,
+      "rows": 463373,
+      "path": "data/embeddings/m4_2015_11.npz",
+      "sha256": "3a69833121125579b81d7478afdc274a28cf3689139902aee7951816e00ea16f",
+      "inference_seconds": 8.56201599999622,
+      "bytes": 190910446
+    },
+    {
+      "month": 12,
+      "rows": 471167,
+      "path": "data/embeddings/m4_2015_12.npz",
+      "sha256": "1c35fff65df2970a76354bfd78c32e9a06743ed7a813fce3ec603af7f7331329",
+      "inference_seconds": 8.2663365000044,
+      "bytes": 194121574
+    }
+  ],
+  "total_seconds": 62.016900300004636
+}

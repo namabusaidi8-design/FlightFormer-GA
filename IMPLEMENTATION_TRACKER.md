@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-22
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 3 baselines evaluated and verified. Phase 4 pending.
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 4 complete. Frozen embeddings verified for Phase 5.
 
 ## How to use this tracker
 
@@ -22,7 +22,7 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 | 1 | Data acquisition, audit, and splits | In progress | Team review, provenance and formal split freeze |
 | 2 | Feature engineering | Complete | Versioned table and September sanity check passed under documented assumptions |
 | 3 | Baselines and evaluation harness | Complete | Six frozen configurations evaluated on the same 934,540 flights |
-| 4 | TabTransformer and embeddings | Not started | Feature table and working supported PyTorch environment |
+| 4 | TabTransformer and embeddings | Complete | M4 scored and all six monthly embedding files verified |
 | 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
 | 6 | Scalability experiments | Not started | End-to-end hybrid |
 | 7 | Sensitivity, SHAP, ablation, and significance | Not started | Predictions from all main models |
@@ -71,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 22 with the updated lock: 53 passed, zero skips. See README for runtime probes.
+- Full suite on December 22 with the updated lock: 57 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -234,40 +234,40 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 4 — TabTransformer and embedding extraction
 
 **Goal:** Train and evaluate a standalone TabTransformer on January-June, freeze it, and save reproducible embeddings for July-December.  
-**Status:** Not started. Local PyTorch is CPU-only and CUDA is unavailable; a Tesla T4 passed the synthetic training check. Recheck the training session before scaling up.
+**Status:** Complete. See [M4 results and protocol](PHASE4.md). Training used CPU PyTorch 2.14.1.
 
 ### Inputs and architecture
 
-- [ ] Select categorical columns: airline, origin, destination, route, flight number, month, day of week, departure hour, and part of day; resolve any plan variation in categorical count before coding.
-- [ ] Select numeric columns: distance, scheduled time, schedule congestion counts, historical rates, and cyclical time terms.
-- [ ] Map rare categories (initially fewer than 20 training occurrences) to an unknown/rare token; test unseen categories.
-- [ ] Fit category vocabularies and numeric normalization using training data only.
-- [ ] Implement or adapt a cited TabTransformer: categorical embeddings of dimension 16, learned column embeddings, transformer encoder with 2 layers, 4 heads, dropout 0.1.
-- [ ] Flatten contextual token outputs, concatenate normalized numeric features, and use an MLP probability head.
-- [ ] Document final architecture, feature dimensions, parameter count, and any departures from this starting design.
+- [x] Select categorical columns: airline, origin, destination, route, flight number, month, day of week, departure hour, and part of day; resolve any plan variation in categorical count before coding.
+- [x] Select numeric columns: distance, scheduled time, schedule congestion counts, historical rates, and cyclical time terms.
+- [x] Map rare categories (initially fewer than 20 training occurrences) to an unknown/rare token; test unseen categories.
+- [x] Fit category vocabularies and numeric normalization using training data only.
+- [x] Implement or adapt a cited TabTransformer: categorical embeddings of dimension 16, learned column embeddings, transformer encoder with 2 layers, 4 heads, dropout 0.1.
+- [x] Flatten contextual token outputs, concatenate normalized numeric features, and use an MLP probability head.
+- [x] Document final architecture, feature dimensions, parameter count, and any departures from this starting design.
 
 ### Training and standalone evaluation (M4)
 
-- [ ] Train only on January-June; reserve the final June slice for early stopping.
-- [ ] Start with a 100,000-row sample and verify decreasing loss and AP above the majority reference before scaling.
-- [ ] Use class-weighted binary cross entropy, batch size 1,024, learning rate 0.001, maximum 15 epochs, early-stopping patience 3.
-- [ ] Set and record seed(s), log epoch losses and validation AP, and retain the best checkpoint.
-- [ ] Evaluate standalone TabTransformer predictions with the common harness and October-derived threshold.
-- [ ] Save M4 probabilities/predictions, confusion matrix, PR curve, and metrics.
+- [x] Train only on January-June; reserve the final June slice for early stopping.
+- [x] Start with a 100,000-row sample and verify decreasing loss and AP above the majority reference before scaling.
+- [x] Use class-weighted binary cross entropy, batch size 1,024, learning rate 0.001, maximum 15 epochs, early-stopping patience 3.
+- [x] Set and record seed(s), log epoch losses and validation AP, and retain the best checkpoint.
+- [x] Evaluate standalone TabTransformer predictions with the common harness and October-derived threshold.
+- [x] Save M4 probabilities/predictions, confusion matrix, PR curve, and metrics.
 
 ### Freeze and embeddings
 
-- [ ] Load the best checkpoint and set evaluation mode before embedding extraction.
-- [ ] Extract the flattened contextual representation immediately before the MLP head for every July-December flight.
-- [ ] Save monthly embedding files in float16 under `data/embeddings/`, joined with stable IDs and required numeric features.
-- [ ] Verify row counts, ID alignment, finite values, dtype, feature dimension, and reproducibility on reload.
-- [ ] Save checkpoint hash, training duration, epochs, peak RAM/GPU memory, parameter count, and config/seed.
-- [ ] Produce the loss curve for the report.
+- [x] Load the best checkpoint and set evaluation mode before embedding extraction.
+- [x] Extract the flattened contextual representation immediately before the MLP head for every July-December flight.
+- [x] Save monthly embedding files in float16 under `data/embeddings/`, joined with stable IDs and required numeric features.
+- [x] Verify row counts, ID alignment, finite values, dtype, feature dimension, and reproducibility on reload.
+- [x] Save checkpoint hash, training duration, epochs, peak RAM/GPU memory, parameter count, and config/seed.
+- [x] Produce the loss curve for the report.
 - [ ] Optional: PCA-reduced embedding comparison with the same final feature count as GA.
 - **Gate:** frozen checkpoint, July-December monthly embeddings, M4 result, and loss curve all exist and are verified.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-22
+**Evidence / notes:** Best epoch 1 of 4. Frozen data/phase4/m4.pt. Six monthly NPZ files with 2,902,518 rows, 144 contextual and 30 numeric values per flight. See results/metrics/phase4/embeddings.json, results/tables/m4.csv and results/figures/phase4. Test AP 0.285773, F1 0.366591.
 
 ## Phase 5 — Core hybrid, genetic algorithm, and controls
 

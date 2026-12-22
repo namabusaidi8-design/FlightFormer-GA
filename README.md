@@ -77,3 +77,7 @@ For cloud verification open [verify_gpu.ipynb](notebooks/verify_gpu.ipynb) in a 
 ## Phase 3 baseline evaluation
 
 See the [six-model comparison and reproduction commands](PHASE3.md), [results table](results/tables/baselines.csv) and [October decision registry](results/metrics/phase3/frozen.json). Use the saved November-December predictions for downstream comparisons. Run `.venv\Scripts\python.exe -m src.report_baselines` to regenerate the table and figures locally.
+
+## Phase 4 standalone TabTransformer
+
+See the [training protocol and reproduction instructions](PHASE4.md), [combined comparison](results/tables/baselines_and_m4.csv) and [July-December embedding manifest](results/metrics/phase4/embeddings.json). Preserve the local checkpoint, embedding files and test predictions for downstream experiments.

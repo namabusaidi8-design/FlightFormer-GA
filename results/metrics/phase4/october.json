@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "b142c31aa243e6d7f3dc5b97c471a7c81f2494b6ae67baca1ff6f26c2d1c5e33",
+  "decision": {
+    "threshold": 0.4674622416496277,
+    "validation_ap": 0.19246838692360424,
+    "validation_f1": 0.2775573532590237
+  },
+  "validation_sha256": "d1dc6a1c442b7cf3e6e820fecb1cd954d1a3508c6f2fe0c20fd198b148f38474"
+}
