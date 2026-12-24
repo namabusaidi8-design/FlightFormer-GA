@@ -8,7 +8,7 @@ Built December 21, 2026 for the 2015 flight cohort. The [manifest](results/metri
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Run Phase 1 first. The builder checks the source, lookup, processed and split hashes. It writes intermediate data including restricted outcomes to the ignored data/processed/phase2_work folder. Only data/processed/features_v1.parquet is the model table. Rebuilding replaces that version. Bump the YAML version before changing definitions and keep previous manifests. Each sanity run saves separate predictions and appends a metrics row. Archive predictions separately from Git.
+Run Phase 1 first. The builder checks the source, lookup, processed and split hashes. It writes intermediate data including restricted outcomes to the ignored data/processed/phase2_work folder. Only data/processed/features_v1.parquet is the model table. Rebuilding replaces that version. Bump the YAML version before changing definitions and keep previous manifests. Each sanity run saves separate predictions and appends a metrics row. The team snapshot includes the original sanity predictions.
 
 ## Schema and scope
 

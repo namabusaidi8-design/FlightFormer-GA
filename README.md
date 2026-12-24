@@ -4,6 +4,34 @@ Flight delay prediction using a TabTransformer-to-XGBoost hybrid with optional g
 
 Track phase progress and acceptance gates in [IMPLEMENTATION_TRACKER.md](./IMPLEMENTATION_TRACKER.md).
 
+## Teammate quick start
+
+Install Git, Git LFS and Python 3.14. The tested environment uses Windows and Python 3.14.3. Run these commands from a folder where you want a new copy.
+
+```powershell
+git lfs install
+git clone https://github.com/snazish245/FlightFormer-GA.git
+cd FlightFormer-GA
+git lfs pull
+py -3.14 -m src.verify_bundle
+```
+
+The checkout contains about 2 GB of files, including about 1.5 GB through Git LFS. Allow extra disk space for Git's local copies and Python dependencies. Verification uses only the Python standard library and checks the saved files without loading models. If you already cloned without Git LFS, install it and run `git lfs install` and `git lfs pull` inside the project.
+
+Start with [Phase 7 findings](PHASE7.md), [model comparisons](results/tables/ablation.csv), [scalability](PHASE6.md) and [figures](results/figures). The repository includes all saved predictions, frozen decisions, available checkpoints, the processed cohort, split assignments, feature table and six monthly embeddings. The original training scripts discarded some temporary models, including new Phase 6 fits. Their saved scores and settings are included.
+
+### Run the checks
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pytest -q -rs
+```
+
+Two raw-source checks require the original files described in Phase 1 below. The saved-results checks run without raw downloads or retraining. To recompute the paired statistics from the saved predictions, run `.\.venv\Scripts\python.exe -m src.significance`. This regenerates the corresponding tables and JSON locally. Use a separate working copy for retraining because the scripts protect existing results. Only load model files from a trusted checkout.
+
+Raw source downloads, temporary training matrices, intermediate feature work, runtime installations and virtual environments stay local. Git LFS downloads count toward the repository owner's bandwidth. For a quick review without downloading data, open the reports and figures on GitHub.
+
 ## Environment
 
 - Windows 11
@@ -84,7 +112,7 @@ See the [training protocol and reproduction instructions](PHASE4.md), [combined 
 
 ## Phase 5 hybrid and GA
 
-See [methodology and interpretation](PHASE5.md), [comparison](results/tables/hybrid_comparison.csv), [individual runs](results/tables/phase5.csv) and [search and random controls](results/figures/phase5/search_and_controls.png). Use `.venv\Scripts\python.exe -m src.report_hybrid` to audit saved predictions. Preserve the ignored model and prediction directories for the later statistical tests.
+See [methodology and interpretation](PHASE5.md), [comparison](results/tables/hybrid_comparison.csv), [individual runs](results/tables/phase5.csv) and [search and random controls](results/figures/phase5/search_and_controls.png). Use `.venv\Scripts\python.exe -m src.report_hybrid` to audit saved predictions. The model checkpoints and prediction files are included in the team snapshot.
 
 ## Phase 6 scalability
 

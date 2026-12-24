@@ -45,7 +45,7 @@ Model fit and inference in [the detailed table](results/tables/phase5.csv) are d
 
 ## Reproduction
 
-Preserve the ignored folders data/phase5, data/embeddings and results/predictions/phase5 with the recorded manifests. Only load trusted local model artifacts. From the repository root, reproduce the comparison without model inference using the following command.
+Preserve the published folders data/phase5, data/embeddings and results/predictions/phase5 with the recorded manifests. Only load trusted local model artifacts. From the repository root, reproduce the comparison without model inference using the following command.
 
     .venv\Scripts\python.exe -m src.report_hybrid
 

@@ -33,7 +33,7 @@ October AP was 0.19247 and the frozen threshold was 0.467462. On 934,540 Novembe
 - The [embedding manifest](results/metrics/phase4/embeddings.json) gives monthly file paths and hashes. Load the NPZ files with numpy.load(path, allow_pickle=False). Each holds FLIGHT_ID, contextual (float16, 144 columns) and numeric (float32, 30 normalized inputs in manifest order). Join by FLIGHT_ID with one-to-one coverage checks. Labels are stored separately in the pinned feature table.
 - M4 inference uses full precision. Half-precision embeddings are for downstream training. The exporter checks each ID against Phase 1, checks shapes and finite values, reads back all arrays and recomputes a batch per month from a separately reloaded checkpoint.
 - The [October decision](results/metrics/phase4/october.json) maximizes F1 using the Phase 3 harness. It is recorded before scoring November-December. [Test metrics](results/metrics/phase4/test.json) include model inference and encoding time, including conversion for embedding storage but excluding file I/O.
-- Local weights, monthly arrays and row-level predictions are ignored by Git. Preserve them with the tracked records.
+- The team snapshot includes weights and row-level predictions. Fetch monthly arrays with Git LFS.
 
 ## Reproduction
 

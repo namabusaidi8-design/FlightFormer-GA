@@ -68,13 +68,21 @@ def test_fit_only_on_train():
 
 
 @pytest.mark.skipif(not Path("data/processed/features_v1.parquet").exists(), reason="Run Phase 2 first")
-def test_real_table_and_january_history():
+def test_real_table_and_alignment():
     meta = json.loads(Path("results/metrics/features_v1.json").read_text())
     assert digest(meta["path"]) == meta["sha256"]
     data = pl.scan_parquet(meta["path"])
     validate(data.collect_schema().names()[3:])
     assert data.select(META).collect().equals(pl.read_parquet(
         "data/processed/flights.parquet", columns=META))
+
+
+
+@pytest.mark.skipif(not all(Path(p).is_file() for p in [
+    "data/raw/flights.csv", "data/processed/features_v1.parquet"
+]), reason="Requires raw flights and Phase 2 features")
+def test_january_history_against_raw_flights():
+    data = pl.scan_parquet("data/processed/features_v1.parquet")
     row = data.filter(C("DAY_OF_YEAR") == 10).head(1).collect().row(0, named=True)
     raw = pl.scan_csv("data/raw/flights.csv").filter((C("MONTH") == 1) & (C("DAY") <= 10)).select(
         "DAY", "ORIGIN_AIRPORT", "SCHEDULED_DEPARTURE", "CANCELLED", "DEPARTURE_DELAY").collect()
