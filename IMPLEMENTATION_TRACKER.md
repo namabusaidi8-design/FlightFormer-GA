@@ -2,8 +2,8 @@
 
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
-**Last reviewed:** 2026-12-22
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 4 complete. Frozen embeddings verified for Phase 5.
+**Last reviewed:** 2026-12-24
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 5 complete. Phase 6 scalability pending.
 
 ## How to use this tracker
 
@@ -23,7 +23,7 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 | 2 | Feature engineering | Complete | Versioned table and September sanity check passed under documented assumptions |
 | 3 | Baselines and evaluation harness | Complete | Six frozen configurations evaluated on the same 934,540 flights |
 | 4 | TabTransformer and embeddings | Complete | M4 scored and all six monthly embedding files verified |
-| 5 | Core hybrid and genetic algorithm | Not started | Saved embeddings |
+| 5 | Core hybrid and genetic algorithm | Complete | All four variants and ten M7 subsets verified |
 | 6 | Scalability experiments | Not started | End-to-end hybrid |
 | 7 | Sensitivity, SHAP, ablation, and significance | Not started | Predictions from all main models |
 | 8 | Report, code package, and poster | Not started | Results and analyses from preceding phases |
@@ -71,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 22 with the updated lock: 57 passed, zero skips. See README for runtime probes.
+- Full suite on December 24: 68 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -272,43 +272,43 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 5 — Core hybrid, genetic algorithm, and controls
 
 **Goal:** Complete a usable TabTransformer -> XGBoost hybrid (M5) before attempting GA; then evaluate the GA extension and controls.  
-**Status:** Not started.
+**Status:** Complete. See [Phase 5 methods and controls](PHASE5.md).
 
 ### Step A — Core hybrid M5
 
-- [ ] Join frozen embeddings with permitted numeric features for July-December.
-- [ ] Train XGBoost on July-September, choose threshold on October, and test once on November-December.
-- [ ] Use the same test flights, evaluation harness, and matching July-September XGBoost baseline from Phase 3.
-- [ ] Save M5 predictions, metrics, timing/memory, PR curve, and confusion matrix.
-- [ ] Compare M5 with the matched XGBoost baseline to measure whether embeddings help.
+- [x] Join frozen embeddings with permitted numeric features for July-December.
+- [x] Train XGBoost on July-September, choose threshold on October, and test once on November-December.
+- [x] Use the same test flights, evaluation harness, and matching July-September XGBoost baseline from Phase 3.
+- [x] Save M5 predictions, metrics, timing/memory, PR curve, and confusion matrix.
+- [x] Compare M5 with the matched XGBoost baseline to measure whether embeddings help.
 - **Checkpoint:** do not begin GA until M5 is a working saved model with test predictions.
 
 ### Step B — GA search
 
-- [ ] Define a binary chromosome over candidate features (approximately 140, finalized from actual dimensions).
-- [ ] Use fitness `validation AP - lambda * (selected_features / total_features)`; start `lambda = 0.02`.
-- [ ] Fit candidates on July-August and score on September; use the planned 100,000-200,000-row sample if required for cost.
-- [ ] Use a light fitness XGBoost (starting point: 100 trees, depth 4).
-- [ ] Use DEAP or PyGAD with tournament selection, uniform/one-point crossover, bit-flip mutation, and elitism.
-- [ ] Starting settings: population 20, 15 generations, crossover 0.8, per-gene mutation 0.02, elitism 2.
-- [ ] Cache evaluated masks so duplicate chromosomes incur no repeat training.
-- [ ] Benchmark one fitness evaluation, extrapolate population x generations cost, and shrink sample/model/population before launching an excessive search.
-- [ ] Log seed, search config, evaluations/cache hits, best mask, selected feature count, best fitness by generation, elapsed time, and hardware.
-- [ ] Retrain final XGBoost using all July-September data and only selected features; validate October; test November-December once.
-- [ ] Save GA mask and all model predictions/metrics.
+- [x] Define a binary chromosome over candidate features (174 hybrid or 43 original inputs).
+- [x] Use fitness `validation AP - lambda * (selected_features / total_features)`; start `lambda = 0.02`.
+- [x] Fit candidates on July-August and score on September; use the planned 100,000-200,000-row sample if required for cost.
+- [x] Use a light fitness XGBoost (100-tree benchmark, then 30 trees at depth 4 for both searches).
+- [x] Use DEAP or PyGAD with tournament selection, uniform/one-point crossover, bit-flip mutation, and elitism.
+- [x] Starting settings: population 20, 15 generations, crossover 0.8, per-gene mutation 0.02, elitism 2.
+- [x] Cache evaluated masks so duplicate chromosomes incur no repeat training.
+- [x] Benchmark one fitness evaluation, extrapolate population x generations cost, and shrink sample/model/population before launching an excessive search.
+- [x] Log seed, search config, evaluations/cache hits, best mask, selected feature count, best fitness by generation, elapsed time, and hardware.
+- [x] Retrain final XGBoost using all July-September data and only selected features; validate October; test November-December once.
+- [x] Save GA mask and all model predictions/metrics.
 
 ### Controls M6-M8
 
-- [ ] M6: GA + XGBoost using original non-embedding features.
-- [ ] M7: TabTransformer embeddings + random feature subsets of the same size as GA; run at least 10 random repetitions and report mean/spread.
-- [ ] M8: TabTransformer + GA + XGBoost (FlightFormer-GA).
+- [x] M6: GA + XGBoost using original non-embedding features.
+- [x] M7: TabTransformer embeddings + random feature subsets of the same size as GA; run at least 10 random repetitions and report mean/spread.
+- [x] M8: TabTransformer + GA + XGBoost (FlightFormer-GA).
 - [ ] Optional PCA control: reduce embeddings to the same size and compare XGBoost.
-- [ ] Ensure M5, M6, M7, and M8 use comparable data partitions/classifier/evaluation settings.
-- [ ] Note the limitation that individual embedding dimensions may not have independent semantic meaning; optional feature-group selection may be evaluated.
+- [x] Ensure M5, M6, M7, and M8 use comparable data partitions/classifier/evaluation settings.
+- [x] Note the limitation that individual embedding dimensions may not have independent semantic meaning; optional feature-group selection may be evaluated.
 - **Gate:** M5 and M8 have saved test predictions; GA cost and best mask are recorded; controls use fair, documented comparisons.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-24
+**Evidence / notes:** M5 AP 0.290907. M6 AP 0.277807. M7 mean AP 0.296370 (sample SD 0.007403). M8 AP 0.280945. All 13 prediction sets verified on the same 934,540 flights. See results/tables/hybrid_comparison.csv, results/metrics/phase5/masks.json and results/metrics/phase5/comparison.json. M7-10 timing outlier documented separately. The significance analysis remains in Phase 7.
 
 ## Phase 6 — Scalability experiments
 

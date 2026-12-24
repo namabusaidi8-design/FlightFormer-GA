@@ -1,0 +1,58 @@
+{
+  "decision": {
+    "threshold": 0.35595637559890747,
+    "validation_ap": 0.1808755109404291,
+    "validation_f1": 0.2655966159276905
+  },
+  "indices": [
+    3,
+    7,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18,
+    19,
+    22,
+    24,
+    27,
+    34,
+    37,
+    39,
+    42
+  ],
+  "features": [
+    "ROUTE",
+    "DEP_HOUR",
+    "DISTANCE_BAND",
+    "DAY",
+    "SCHEDULED_ARRIVAL",
+    "SCHEDULED_TIME",
+    "ARR_HOUR",
+    "WEEKEND",
+    "US_HOLIDAY",
+    "HOUR_COS",
+    "ARRIVALS_HOUR",
+    "AIRLINE_RATE",
+    "ORIGIN_AIRPORT_RATE_30D",
+    "DESTINATION_AIRPORT_RATE_7D",
+    "ROUTE_RATE",
+    "ROUTE_RATE_30D"
+  ],
+  "params": {
+    "rounds": 300,
+    "max_depth": 4,
+    "eta": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "tree_method": "hist"
+  },
+  "config_sha256": "8d7dcc3143fe27b6cd7c4a0890110ebf2958c4af09d65c2f4155ce3386f35bfd",
+  "checkpoint": "6708fa97591075aea758eff8e7df4d0844eff8ad65f25d61938344612c8d813b",
+  "encoder": "cc061f7f78d591443db32fefc5520c5f75df56a2c6a3b2220cbf7a6a8c9e11ea",
+  "preprocessing_seconds": 2.124579299998004,
+  "fit_seconds": 25.10946999999578,
+  "validation_sha256": "87b339faa789d1862cd8f79329c766be2b7e82c17b797de8886a1d25322c58d2",
+  "train_peak_mb": 1210.83203125
+}

@@ -1,0 +1,10 @@
+{
+  "model": "M7-10",
+  "original_seconds": 20593.515672900015,
+  "repeated_seconds": 49.346338899980765,
+  "preprocessing_seconds": 5.18800129997544,
+  "repeat_sha256": "15ae5557f9cd6b157582955d4c971391f70237c152699e055805d32c01d6d3f0",
+  "original_sha256": "15ae5557f9cd6b157582955d4c971391f70237c152699e055805d32c01d6d3f0",
+  "identical": true,
+  "test_access": false
+}

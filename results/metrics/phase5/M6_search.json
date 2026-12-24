@@ -1,0 +1,209 @@
+{
+  "indices": [
+    3,
+    7,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18,
+    19,
+    22,
+    24,
+    27,
+    34,
+    37,
+    39,
+    42
+  ],
+  "best_fitness": 0.21100053696846802,
+  "best_ap": 0.2184423974335843,
+  "generations": [
+    {
+      "generation": 1,
+      "fitness": 0.19735700395011463,
+      "ap": 0.20619421325244022,
+      "count": 19,
+      "mask": "1001100011001010011001101000100010110010011",
+      "evaluations": 20,
+      "cache_hits": 0
+    },
+    {
+      "generation": 2,
+      "fitness": 0.20209803566769047,
+      "ap": 0.21140036124908582,
+      "count": 20,
+      "mask": "1011000011011010011101001100100010110001001",
+      "evaluations": 36,
+      "cache_hits": 4
+    },
+    {
+      "generation": 3,
+      "fitness": 0.20209803566769047,
+      "ap": 0.21140036124908582,
+      "count": 20,
+      "mask": "1011000011011010011101001100100010110001001",
+      "evaluations": 53,
+      "cache_hits": 7
+    },
+    {
+      "generation": 4,
+      "fitness": 0.20582363815375676,
+      "ap": 0.21605619629329165,
+      "count": 22,
+      "mask": "0011000111011011001101101001100010101110001",
+      "evaluations": 70,
+      "cache_hits": 10
+    },
+    {
+      "generation": 5,
+      "fitness": 0.20582363815375676,
+      "ap": 0.21605619629329165,
+      "count": 22,
+      "mask": "0011000111011011001101101001100010101110001",
+      "evaluations": 88,
+      "cache_hits": 12
+    },
+    {
+      "generation": 6,
+      "fitness": 0.2083170321543454,
+      "ap": 0.21622400889853147,
+      "count": 17,
+      "mask": "0011000110011011011101101001000000000100001",
+      "evaluations": 105,
+      "cache_hits": 15
+    },
+    {
+      "generation": 7,
+      "fitness": 0.2083170321543454,
+      "ap": 0.21622400889853147,
+      "count": 17,
+      "mask": "0011000110011011011101101001000000000100001",
+      "evaluations": 122,
+      "cache_hits": 18
+    },
+    {
+      "generation": 8,
+      "fitness": 0.20854763285901767,
+      "ap": 0.21645460960320373,
+      "count": 17,
+      "mask": "0001000110011011011101101001000000000101001",
+      "evaluations": 139,
+      "cache_hits": 21
+    },
+    {
+      "generation": 9,
+      "fitness": 0.20854763285901767,
+      "ap": 0.21645460960320373,
+      "count": 17,
+      "mask": "0001000110011011011101101001000000000101001",
+      "evaluations": 155,
+      "cache_hits": 25
+    },
+    {
+      "generation": 10,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 170,
+      "cache_hits": 30
+    },
+    {
+      "generation": 11,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 187,
+      "cache_hits": 33
+    },
+    {
+      "generation": 12,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 203,
+      "cache_hits": 37
+    },
+    {
+      "generation": 13,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 217,
+      "cache_hits": 43
+    },
+    {
+      "generation": 14,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 230,
+      "cache_hits": 50
+    },
+    {
+      "generation": 15,
+      "fitness": 0.21100053696846802,
+      "ap": 0.2184423974335843,
+      "count": 16,
+      "mask": "0001000100011011011100101001000000100101001",
+      "evaluations": 243,
+      "cache_hits": 57
+    }
+  ],
+  "cache_hits": 57,
+  "evaluations": 243,
+  "seconds": 61.6012999000086,
+  "width": 43,
+  "seed": 42,
+  "search_config": {
+    "population": 20,
+    "generations": 15,
+    "tournament": 3,
+    "crossover": 0.8,
+    "mutation": 0.02,
+    "elite": 2,
+    "penalty": 0.02,
+    "fit_rows": 80000,
+    "score_rows": 20000,
+    "rounds": 100,
+    "depth": 4,
+    "budget_seconds": 300,
+    "reduced_rounds": 30
+  },
+  "actual_rounds": 30,
+  "threads": 6,
+  "sample_sha256": [
+    "4db566900a50bed3b40690a07516769daba87b4a168ffaf1c7c2ccd8baff9547",
+    "63191f577aa1f030e051e6ead66880201983a4309032129911fcbfa2137a3a7c"
+  ],
+  "selected": [
+    "ROUTE",
+    "DEP_HOUR",
+    "DISTANCE_BAND",
+    "DAY",
+    "SCHEDULED_ARRIVAL",
+    "SCHEDULED_TIME",
+    "ARR_HOUR",
+    "WEEKEND",
+    "US_HOLIDAY",
+    "HOUR_COS",
+    "ARRIVALS_HOUR",
+    "AIRLINE_RATE",
+    "ORIGIN_AIRPORT_RATE_30D",
+    "DESTINATION_AIRPORT_RATE_7D",
+    "ROUTE_RATE",
+    "ROUTE_RATE_30D"
+  ],
+  "peak_mb": 1009.52734375,
+  "cpu": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+  "logical_cpus": 16,
+  "ram_bytes": 24642932736,
+  "deap": "1.4",
+  "xgb": "3.4.1"
+}

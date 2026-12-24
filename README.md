@@ -81,3 +81,7 @@ See the [six-model comparison and reproduction commands](PHASE3.md), [results ta
 ## Phase 4 standalone TabTransformer
 
 See the [training protocol and reproduction instructions](PHASE4.md), [combined comparison](results/tables/baselines_and_m4.csv) and [July-December embedding manifest](results/metrics/phase4/embeddings.json). Preserve the local checkpoint, embedding files and test predictions for downstream experiments.
+
+## Phase 5 hybrid and GA
+
+See [methodology and interpretation](PHASE5.md), [comparison](results/tables/hybrid_comparison.csv), [individual runs](results/tables/phase5.csv) and [search and random controls](results/figures/phase5/search_and_controls.png). Use `.venv\Scripts\python.exe -m src.report_hybrid` to audit saved predictions. Preserve the ignored model and prediction directories for the later statistical tests.

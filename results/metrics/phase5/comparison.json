@@ -1,0 +1,58 @@
+{
+  "repetitions": 10,
+  "mean_and_sample_sd": {
+    "AP": [
+      0.2963702834365229,
+      0.007402956203445503
+    ],
+    "F1": [
+      0.3646040204716395,
+      0.002319098371921794
+    ],
+    "ROC_AUC": [
+      0.663608364094865,
+      0.0037997321523825407
+    ],
+    "precision": [
+      0.2511148628573122,
+      0.003593176030072967
+    ],
+    "recall": [
+      0.6664786563529581,
+      0.02657936752453596
+    ],
+    "accuracy": [
+      0.5835757698974896,
+      0.015634960021733913
+    ],
+    "train_time_seconds": [
+      2103.7073754500043,
+      6496.6564384485155
+    ],
+    "inference_seconds": [
+      1.0619382199889515,
+      0.18789387626962437
+    ],
+    "peak_ram_mb": [
+      1226.8515625,
+      3.3375161947237655
+    ]
+  },
+  "median_fit_seconds": 49.26776794999023,
+  "median_inference_with_io_seconds": 3.3384301500045694,
+  "m8_minus_matched": 0.002044844282122371,
+  "m8_minus_m5": -0.00996220076482729,
+  "m8_minus_random_mean": -0.015425368045750787,
+  "random_runs_beating_m8": 10,
+  "timing_note": "M7-10 wall times are outliers. Raw means retained. Use medians for typical costs.",
+  "repeat": {
+    "model": "M7-10",
+    "original_seconds": 20593.515672900015,
+    "repeated_seconds": 49.346338899980765,
+    "preprocessing_seconds": 5.18800129997544,
+    "repeat_sha256": "15ae5557f9cd6b157582955d4c971391f70237c152699e055805d32c01d6d3f0",
+    "original_sha256": "15ae5557f9cd6b157582955d4c971391f70237c152699e055805d32c01d6d3f0",
+    "identical": true,
+    "test_access": false
+  }
+}

@@ -1,0 +1,19 @@
+seed: 42
+manifest: results/metrics/phase4/embeddings.json
+matched: results/metrics/phase3/xgboost_matched.json
+checkpoint_sha256: b142c31aa243e6d7f3dc5b97c471a7c81f2494b6ae67baca1ff6f26c2d1c5e33
+repetitions: 10
+ga:
+  population: 20
+  generations: 15
+  tournament: 3
+  crossover: 0.8
+  mutation: 0.02
+  elite: 2
+  penalty: 0.02
+  fit_rows: 80000
+  score_rows: 20000
+  rounds: 100
+  depth: 4
+  budget_seconds: 300
+  reduced_rounds: 30
