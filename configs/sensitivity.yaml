@@ -1,0 +1,9 @@
+seeds: [42, 43, 44]
+dimensions: [8, 16, 32]
+mutation: [0.01, 0.02, 0.05, 0.10]
+penalty: [0.0, 0.01, 0.02, 0.05, 0.10]
+default_mutation: 0.02
+default_penalty: 0.02
+sampling_seed: 714
+fit: 10000
+score: 5000

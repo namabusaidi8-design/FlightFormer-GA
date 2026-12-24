@@ -1,0 +1,24 @@
+{
+  "primary": "M8 minus July-September XGBoost on test AP. Pair by FLIGHT_ID and resample whole days at least 1000 times. Two-sided alpha 0.05 and 95% interval.",
+  "flights": 934540,
+  "days": 61,
+  "draws": 2000,
+  "seed": 42,
+  "delta_ap": 0.0020448442821223156,
+  "relative": 0.007331816998087877,
+  "alpha": 0.05,
+  "percentile_ci": [
+    -0.00514362125311707,
+    0.009619893392662308
+  ],
+  "centered_p": 0.5782108945527237,
+  "m8_only_correct": 43739,
+  "baseline_only_correct": 56517,
+  "mcnemar_log10_p": -356.25906984084116,
+  "delta_tp": 4027,
+  "delta_fp": 16805,
+  "hashes": [
+    "9aba3d67745e9a6694fe288502e4d970f95809c71981bce9be9d47e584a5362d",
+    "fb88b105b33ce1e218e5b06325b1c87fe1f19dc961c0f6e11e8f1d29a10119f7"
+  ]
+}

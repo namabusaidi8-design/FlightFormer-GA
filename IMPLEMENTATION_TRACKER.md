@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-24
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 6 complete. Phase 7 analyses pending.
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 7 complete. Phase 8 pending.
 
 ## How to use this tracker
 
@@ -25,7 +25,7 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 | 4 | TabTransformer and embeddings | Complete | M4 scored and all six monthly embedding files verified |
 | 5 | Core hybrid and genetic algorithm | Complete | All four variants and ten M7 subsets verified |
 | 6 | Scalability experiments | Complete | 36 audited records, five plots and interpretation |
-| 7 | Sensitivity, SHAP, ablation, and significance | Not started | Predictions from all main models |
+| 7 | Sensitivity, SHAP, ablation, and significance | Complete | Three priority sweeps, SHAP, ablation and paired tests verified |
 | 8 | Report, code package, and poster | Not started | Results and analyses from preceding phases |
 
 ## Decisions to confirm and freeze
@@ -71,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 24: 74 passed, zero skips. See README for runtime probes.
+- Full suite on December 24: 82 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -334,47 +334,47 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 7 — Sensitivity, SHAP, ablation, and significance
 
 **Goal:** Provide the validation and statistical evidence needed to assess whether the hybrid helps, why it helps, and at what cost.  
-**Status:** Analyses pending. Primary comparison frozen before baseline test scoring.
+**Status:** Complete for all required analyses. Primary comparison frozen before baseline test scoring.
 
 ### Sensitivity
 
-- [ ] Vary one parameter at a time; hold all others fixed and document the baseline configuration.
-- [ ] Priority GA mutation rates: 0.01, 0.02, 0.05, 0.10.
-- [ ] Priority feature penalties lambda: 0, 0.01, 0.02, 0.05, 0.10.
-- [ ] Priority embedding dimensions: 8, 16, 32.
-- [ ] Use at least three seeds per setting and report mean and spread.
-- [ ] Plot mutation rate vs AP; lambda vs selected feature count and AP; embedding dimension vs F1.
-- [ ] If time permits, test population sizes 10, 20, 30, 40 and transformer layers 1, 2, 4; plot population size vs runtime.
-- [ ] Explain whether each trend shows a stable plateau, improvement, or degradation.
+- [x] Vary one parameter at a time; hold all others fixed and document the baseline configuration.
+- [x] Priority GA mutation rates: 0.01, 0.02, 0.05, 0.10.
+- [x] Priority feature penalties lambda: 0, 0.01, 0.02, 0.05, 0.10.
+- [x] Priority embedding dimensions: 8, 16, 32.
+- [x] Use at least three seeds per setting and report mean and spread.
+- [x] Plot mutation rate vs AP; lambda vs selected feature count and AP; embedding dimension vs F1.
+- [ ] Optional, omitted from this CPU study. If time permits, test population sizes 10, 20, 30, 40 and transformer layers 1, 2, 4; plot population size vs runtime.
+- [x] Explain whether each trend shows a stable plateau, improvement, or degradation.
 
 ### SHAP explainability
 
-- [ ] Run TreeSHAP on the plain XGBoost baseline with a manageable sample of a few thousand test flights.
-- [ ] Produce a summary plot, global importance bar chart, one or two dependence plots, and one waterfall plot.
-- [ ] Run TreeSHAP on final hybrid XGBoost and group embedding dimensions by source column for presentation.
-- [ ] Explain that attention mixes information across input columns and embedding-dimension SHAP values are not raw-feature effects.
-- [ ] Optional/plan analysis: shuffle one raw input, rerun the full transformer+XGBoost pipeline, and measure AP drop; record the very high computation cost before deciding whether feasible.
+- [x] Run TreeSHAP on the plain XGBoost baseline with a manageable sample of a few thousand test flights.
+- [x] Produce a summary plot, global importance bar chart, one or two dependence plots, and one waterfall plot.
+- [x] Run TreeSHAP on final hybrid XGBoost and group embedding dimensions by source column for presentation.
+- [x] Explain that attention mixes information across input columns and embedding-dimension SHAP values are not raw-feature effects.
+- [x] Optional/plan analysis: shuffle one raw input, rerun the full transformer+XGBoost pipeline, and measure AP drop; record the very high computation cost before deciding whether feasible.
 
 ### Ablation
 
-- [ ] Report a common metrics table for baseline XGBoost, TabTransformer alone, GA + XGBoost, TabTransformer + XGBoost, TabTransformer + random subset + XGBoost, and FlightFormer-GA.
-- [ ] Include AP, F1, recall, selected feature count, and total time for each variant.
-- [ ] Run at least 10 random-subset repetitions and report mean and spread.
-- [ ] Keep data periods, classifier settings, and test flights consistent across variants.
+- [x] Report a common metrics table for baseline XGBoost, TabTransformer alone, GA + XGBoost, TabTransformer + XGBoost, TabTransformer + random subset + XGBoost, and FlightFormer-GA.
+- [x] Include AP, F1, recall, selected feature count, and total time for each variant.
+- [x] Run at least 10 random-subset repetitions and report mean and spread.
+- [x] Keep data periods, classifier settings, and test flights consistent across variants.
 
 ### Statistical significance
 
 - [x] Fix the primary comparison as FlightFormer-GA vs matched XGBoost baseline on AP before examining test results. See results/metrics/phase3/frozen.json.
-- [ ] Use the exact same final test flights and saved probabilities for both models.
-- [ ] Implement paired block bootstrap by whole day, with at least 1,000 resamples.
-- [ ] Report AP difference, 95% confidence interval, p-value, significance level 0.05, effect size, and operational relevance.
-- [ ] Report mean and standard deviation across seeds for the main models.
-- [ ] Add McNemar test on thresholded predictions as a secondary analysis.
-- [ ] Report negative or non-significant results honestly; do not tune against the test set.
+- [x] Use the exact same final test flights and saved probabilities for both models.
+- [x] Implement paired block bootstrap by whole day, with at least 1,000 resamples.
+- [x] Report AP difference, 95% confidence interval, p-value, significance level 0.05, effect size, and operational relevance.
+- [x] Report mean and standard deviation across seeds for the main models.
+- [x] Add McNemar test on thresholded predictions as a secondary analysis.
+- [x] Report negative or non-significant results honestly; do not tune against the test set.
 - **Gate:** sensitivity, SHAP, ablation, and significance outputs each have a reproducible artifact and concise interpretation.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-24
+**Evidence / notes:** See [PHASE7.md](PHASE7.md) for commands, scope and interpretation. The sensitivity study used 24 GA searches and nine standalone Transformer pilots on fixed smaller samples. Population and layer sweeps omitted. See results/tables/sensitivity.csv, results/tables/ablation.csv, results/figures/phase7 and results/metrics/phase7/significance.json. TreeSHAP matched saved probabilities for 3,000 flights. All 117 input permutations completed. M8 minus matched XGBoost AP +0.002045 over 934,540 flights, paired day bootstrap 95% interval [-0.005144, +0.009620], p=0.5782. M4 uses the earlier training period. Phase 6 seed spreads condition on frozen upstream assets.
 
 ## Phase 8 — Report, code package, and poster
 

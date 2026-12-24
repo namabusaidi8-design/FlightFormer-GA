@@ -89,3 +89,7 @@ See [methodology and interpretation](PHASE5.md), [comparison](results/tables/hyb
 ## Phase 6 scalability
 
 See the [five charts and interpretation](PHASE6.md), [summaries](results/tables/scalability.csv) and [36 runs](results/tables/scalability_runs.csv). Run `.venv\Scripts\python.exe -m src.scalability` followed by `.venv\Scripts\python.exe -m src.report_scalability` with the local artifacts described in Phase 6. The experiment varies downstream training size and XGBoost seed with fixed embeddings and GA selection.
+
+## Phase 7 validation
+
+See the [analysis and reproduction instructions](PHASE7.md), [significance results](results/metrics/phase7/significance.json), [ablation table](results/tables/ablation.csv), [sensitivity pilots](results/tables/sensitivity.csv) and [SHAP and sensitivity figures](results/figures/phase7). The paired day bootstrap did not establish an AP gain for M8 over matched XGBoost.
