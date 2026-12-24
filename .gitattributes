@@ -1,0 +1,12 @@
+# Preserve the byte layout used by recorded SHA-256 checks on Windows.
+configs/*.yaml text eol=crlf
+results/metrics/**/*.json text eol=crlf
+results/tables/*.csv text eol=lf
+*.parquet binary
+*.npz binary
+*.joblib binary
+*.pt binary
+*.ubj binary
+*.png binary
+data/embeddings/*.npz filter=lfs diff=lfs merge=lfs -text
+data/processed/*.parquet filter=lfs diff=lfs merge=lfs -text
