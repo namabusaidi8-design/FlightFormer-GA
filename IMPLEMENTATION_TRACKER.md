@@ -3,7 +3,7 @@
 This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pdf](./FlightFormer-GA%20Implementation%20Plan.pdf) into phase-by-phase tasks, evidence, and completion gates. Keep it in the repository and update it as work is verified.
 
 **Last reviewed:** 2026-12-24
-**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 5 complete. Phase 6 scalability pending.
+**Project state:** Due December 30, 2026. Professor approval reported by project lead. Cloud GPU check passed. Team sign-off pending. Phase 6 complete. Phase 7 analyses pending.
 
 ## How to use this tracker
 
@@ -24,7 +24,7 @@ This tracker expands the project plan in [FlightFormer-GA Implementation Plan.pd
 | 3 | Baselines and evaluation harness | Complete | Six frozen configurations evaluated on the same 934,540 flights |
 | 4 | TabTransformer and embeddings | Complete | M4 scored and all six monthly embedding files verified |
 | 5 | Core hybrid and genetic algorithm | Complete | All four variants and ten M7 subsets verified |
-| 6 | Scalability experiments | Not started | End-to-end hybrid |
+| 6 | Scalability experiments | Complete | 36 audited records, five plots and interpretation |
 | 7 | Sensitivity, SHAP, ablation, and significance | Not started | Predictions from all main models |
 | 8 | Report, code package, and poster | Not started | Results and analyses from preceding phases |
 
@@ -71,7 +71,7 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 - Existing test command: `.venv\Scripts\python.exe -m pytest -q tests/test_env.py tests/test_smoke.py`
 - [x] A 10,000-row smoke command trained logistic regression, saved test predictions to `results/predictions/phase0_smoke.csv`, and appended a complete metric row to `results/metrics/runs.csv`.
 - Original real-data smoke result: first 10,000 eligible raw flights, seed 42, AP 0.271634 vs 0.186 evaluation prevalence (0.1759 over the full January 1 sample), ROC-AUC 0.628294, F1 0 at the fixed 0.5 threshold, training 4.755 seconds, process peak working set 31.609 MB; 2,000 test predictions saved. Interpret as a pipeline smoke check, not a tuned model result.
-- Full suite on December 24: 68 passed, zero skips. See README for runtime probes.
+- Full suite on December 24: 74 passed, zero skips. See README for runtime probes.
 - Local fresh clone at 671493c on Windows, Python 3.14.3, clean requirements-lock.txt install and pip check passed. With the raw files supplied, rerunning smoke, crosswalk and data reproduced byte-identical predictions and both Parquet files. Both test suites passed 31 with 1 SHAP skip.
 - The committed log contains one original smoke run. Repetitions with seed 42 are reproduction checks.
 - [x] Fresh-clone gate passes end to end with raw-to-metrics processing and saved predictions.
@@ -313,23 +313,23 @@ Changing these after experiments begin can invalidate comparisons. Record confir
 ## Phase 6 — Scalability experiments
 
 **Goal:** Measure model quality and computational cost as training size increases while keeping the test set fixed.  
-**Status:** Not started.
+**Status:** Complete. Downstream scaling with frozen Transformer and GA mask.
 
-- [ ] Define nested training samples so every larger sample contains the smaller one.
-- [ ] Minimum sizes: 100,000, 1,000,000, and full available training data; optionally add 500,000 and 2,000,000.
-- [ ] Preserve chronological boundaries and the exact same November-December test set for all runs.
-- [ ] Include at least the best baseline, M5, and M8.
-- [ ] At each size, record training time, embedding extraction time, GA search time, peak RAM, peak GPU memory, inference time, predictions/second, selected feature count, AP, and F1.
-- [ ] Report M8 end-to-end cost as TabTransformer training + extraction + GA + final XGBoost.
-- [ ] Run every size/model at least three seeds; report mean and spread.
-- [ ] Record hardware/runtime details for every run.
-- [ ] Identify which stages run distributed on PySpark and which are single-machine; do not claim distributed model training unless it was actually run that way.
-- [ ] Plot size vs training time, peak memory, AP, predictions/second, and selected feature count vs AP.
-- [ ] Write a plain-language interpretation of each trend.
+- [x] Define nested training samples so every larger sample contains the smaller one.
+- [x] Minimum sizes: 100,000, 1,000,000, and full available training data; optionally add 500,000 and 2,000,000.
+- [x] Preserve chronological boundaries and the exact same November-December test set for all runs.
+- [x] Include at least the best baseline, M5, and M8.
+- [x] At each size, record training time, embedding extraction time, GA search time, peak RAM, peak GPU memory, inference time, predictions/second, selected feature count, AP, and F1.
+- [x] Report M8 end-to-end cost as TabTransformer training + extraction + GA + final XGBoost.
+- [x] Run every size/model at least three seeds; report mean and spread.
+- [x] Record hardware/runtime details for every run.
+- [x] Identify which stages run distributed on PySpark and which are single-machine; do not claim distributed model training unless it was actually run that way.
+- [x] Plot size vs training time, peak memory, AP, predictions/second, and selected feature count vs AP.
+- [x] Write a plain-language interpretation of each trend.
 - **Gate:** complete scalability table, five plots, three-seed records, and written interpretation are present.
 
-**Completion date:**  
-**Evidence / notes:**
+**Completion date:** 2026-12-24
+**Evidence / notes:** See [PHASE6.md](PHASE6.md) for commands, cost definitions and five plots. All 36 records audited on 934,540 test flights. Four existing full-size seed-42 results reused. Three seeds per size in results/tables/scalability_runs.csv and means and sample SD in results/tables/scalability.csv. CPU only. M8 reduced downstream fit time relative to M5 but lost AP and cost more including GA. Optional intermediate sizes omitted.
 
 ## Phase 7 — Sensitivity, SHAP, ablation, and significance
 

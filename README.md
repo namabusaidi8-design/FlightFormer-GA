@@ -85,3 +85,7 @@ See the [training protocol and reproduction instructions](PHASE4.md), [combined 
 ## Phase 5 hybrid and GA
 
 See [methodology and interpretation](PHASE5.md), [comparison](results/tables/hybrid_comparison.csv), [individual runs](results/tables/phase5.csv) and [search and random controls](results/figures/phase5/search_and_controls.png). Use `.venv\Scripts\python.exe -m src.report_hybrid` to audit saved predictions. Preserve the ignored model and prediction directories for the later statistical tests.
+
+## Phase 6 scalability
+
+See the [five charts and interpretation](PHASE6.md), [summaries](results/tables/scalability.csv) and [36 runs](results/tables/scalability_runs.csv). Run `.venv\Scripts\python.exe -m src.scalability` followed by `.venv\Scripts\python.exe -m src.report_scalability` with the local artifacts described in Phase 6. The experiment varies downstream training size and XGBoost seed with fixed embeddings and GA selection.

@@ -1,0 +1,22 @@
+{
+  "config_sha256": "0f335145d57076cd8f65ae61e2fb826dfff11b4e9d88ee80190874868e472bb3",
+  "cohorts": {
+    "0_100000": "fcee0b3c88433a40dd1c17160946b19cb9ba42842113ded4f1b7bd9a93b1554b",
+    "0_1000000": "c7c760a4476cf7c92c11df041114db859626dc856e046a5dfe5ecf5f7b322d95",
+    "0_1484267": "b66553cf5bb800ebadd13b83d7cd02f16b05540ed3bfe9844c3c66295e911a09",
+    "1_100000": "48a56d57cdb39b20f0df26d118deacc7e40430d23476b3718877e9d0236399ef",
+    "1_1000000": "2cbc617178a6c971e54942590c1b59228a6ab465681f0ccc72028b3a982d8b1a",
+    "1_4310944": "f0907192c5df0ab95ac71b3ffb7e4a89fc29d98d1982c2a6aa4e7e2006fdc6ec"
+  },
+  "params": {
+    "rounds": 300,
+    "max_depth": 4,
+    "eta": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "tree_method": "hist"
+  },
+  "mask_sha256": "8cd9634222ac55ced9c5fb98c21542bb39633570d6552753d5e3bfe9cf6d0952",
+  "features": "98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795",
+  "test_sha256": "297ce34368f6a21075c56846f8621242b25f00f9c5522b73fbc2b4234c8ca009"
+}

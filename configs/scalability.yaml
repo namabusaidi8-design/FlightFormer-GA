@@ -1,0 +1,7 @@
+seeds: [42, 43, 44]
+sampling_seed: 42
+sizes: [100000, 1000000, full]
+models: [matched, extended, M5, M8]
+threads: 6
+batch: 50000
+features_sha256: 98ecf959ed7cace86dee6cbfe8084954b3f3d217aa7f85dc5f57cfe2e3921795
