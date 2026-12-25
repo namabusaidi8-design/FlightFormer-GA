@@ -1,0 +1,72 @@
+{
+  "reference": {
+    "model": "reference",
+    "feature_count": 43,
+    "fit_seconds": 45.490520833060145,
+    "inference_seconds": 0.2830299159977585,
+    "AP": 0.3053237338564057,
+    "ROC_AUC": 0.6692936164980766,
+    "F1": 0.36850472907914295,
+    "recall": 0.6384531824475959,
+    "precision": 0.25899669017682253,
+    "accuracy": 0.6077011149870525,
+    "prevalence": 0.17927964560104437,
+    "TN": 460952,
+    "FP": 306044,
+    "FN": 60575,
+    "TP": 106969,
+    "operating_points": {
+      "most_accurate": {
+        "accuracy": 0.8206925332249021,
+        "recall": 0.00033424055770424484,
+        "precision": 0.4057971014492754,
+        "flagged_share": 0.00014766623151496992
+      },
+      "half_of_alerts_right": {
+        "accuracy": 0.8207203543989556,
+        "recall": 0.0,
+        "precision": null,
+        "flagged_share": 0.0
+      }
+    }
+  },
+  "improved": {
+    "model": "tuned_depth8_numeric",
+    "feature_count": 68,
+    "fit_seconds": 336.93158704205416,
+    "inference_seconds": 3.0772250830195844,
+    "AP": 0.6257768200446681,
+    "ROC_AUC": 0.8204138433110882,
+    "F1": 0.5605196282832324,
+    "recall": 0.535148975791434,
+    "precision": 0.5884155745289643,
+    "accuracy": 0.8495527211248315,
+    "prevalence": 0.17927964560104437,
+    "TN": 704280,
+    "FP": 62716,
+    "FN": 77883,
+    "TP": 89661,
+    "operating_points": {
+      "most_accurate": {
+        "accuracy": 0.8672812292678751,
+        "recall": 0.3557871365133935,
+        "precision": 0.7873776533213573,
+        "flagged_share": 0.08100990861814368
+      },
+      "half_of_alerts_right": {
+        "accuracy": 0.8407569499432876,
+        "recall": 0.5688416177242993,
+        "precision": 0.5544689243514634,
+        "flagged_share": 0.1839268517131423
+      }
+    }
+  },
+  "always_on_time_accuracy": 0.8207203543989556,
+  "ap_gain": 0.32045308618826235,
+  "ap_gain_95ci": [
+    0.2979780939142061,
+    0.3348142675602704
+  ],
+  "horizon_hours": 2,
+  "status": "exploratory: November-December was examined before this work"
+}
