@@ -1,0 +1,273 @@
+{
+  "mask": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "selected": [
+    "AIRLINE",
+    "DESTINATION_AIRPORT",
+    "ROUTE",
+    "SEASON",
+    "DAY",
+    "SCHEDULED_DEPARTURE",
+    "DISTANCE",
+    "HOUR_COS",
+    "ARRIVALS_HOUR",
+    "DEPARTURES_DAY",
+    "PEAK_HOUR",
+    "AIRLINE_MEAN_MINUTES",
+    "ORIGIN_AIRPORT_MEAN_MINUTES",
+    "DESTINATION_AIRPORT_RATE",
+    "DESTINATION_AIRPORT_RATE_7D",
+    "ROUTE_RATE",
+    "ROUTE_MEAN_MINUTES",
+    "ROUTE_RATE_7D",
+    "FLIGHT_RATE_28D",
+    "FLIGHT_HISTORY_COUNT",
+    "ORIGIN_HOUR_RATE",
+    "ORIGIN_HOUR_RATE_28D",
+    "DEST_HOUR_RATE_28D",
+    "CARRIER_ORIGIN_RATE_28D",
+    "INBOUND_ARR_DELAY",
+    "INBOUND_OVERDUE",
+    "ORIGIN_MEAN_3H",
+    "CARRIER_N_3H",
+    "CHAIN_LAST_DELAY",
+    "CHAIN_DEPTH",
+    "CHAIN_LEGS_WAITING",
+    "ORIGIN_DEP_MEAN_360",
+    "ORIGIN_DEP_LATE_360",
+    "SYSTEM_DEP_MEAN_60",
+    "SYSTEM_DEP_LATE_60",
+    "AIRLINE_ALL_DEP_MEAN_60",
+    "AIRLINE_ALL_DEP_LATE_60",
+    "AIRLINE_ALL_DEP_MEAN_180",
+    "DEST_ARR_MEAN_120",
+    "ORIGIN_OVERDUE",
+    "DEST_OVERDUE",
+    "DEST_OVERDUE_SHARE",
+    "T_LATE15",
+    "T_LATE30",
+    "T_LATE60",
+    "T_MINUTES"
+  ],
+  "pilots": [
+    {
+      "crossover": 0.8,
+      "mutation": 0.01,
+      "fitness": 0.5916472841636338
+    },
+    {
+      "crossover": 0.8,
+      "mutation": 0.03,
+      "fitness": 0.5914406431019666
+    },
+    {
+      "crossover": 0.6,
+      "mutation": 0.06,
+      "fitness": 0.5917075414309403
+    }
+  ],
+  "seconds": 1181.671357135001,
+  "evaluations": 521,
+  "redundant_pairs_all": 8,
+  "redundant_pairs_kept": 0,
+  "history": [
+    {
+      "generation": 1,
+      "fitness": 0.5897393622255875,
+      "columns": 49
+    },
+    {
+      "generation": 2,
+      "fitness": 0.5904973440597854,
+      "columns": 51
+    },
+    {
+      "generation": 3,
+      "fitness": 0.5909128007312365,
+      "columns": 52
+    },
+    {
+      "generation": 4,
+      "fitness": 0.5909128007312365,
+      "columns": 52
+    },
+    {
+      "generation": 5,
+      "fitness": 0.5910330439634216,
+      "columns": 43
+    },
+    {
+      "generation": 6,
+      "fitness": 0.5919914645694309,
+      "columns": 49
+    },
+    {
+      "generation": 7,
+      "fitness": 0.5919914645694309,
+      "columns": 49
+    },
+    {
+      "generation": 8,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 9,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 10,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 11,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 12,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 13,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 14,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 15,
+      "fitness": 0.5926311265182929,
+      "columns": 47
+    },
+    {
+      "generation": 16,
+      "fitness": 0.592846173302986,
+      "columns": 46
+    },
+    {
+      "generation": 17,
+      "fitness": 0.592846173302986,
+      "columns": 46
+    },
+    {
+      "generation": 18,
+      "fitness": 0.592846173302986,
+      "columns": 46
+    }
+  ],
+  "all_features_fitness": 0.5882908875255004,
+  "fitness": "mean of AP and best F1 on August and September - 0.004 x share of columns - 0.0002 x redundant pairs"
+}

@@ -1,0 +1,54 @@
+{
+  "training_rows": 2660711,
+  "june_ap": 0.6664543462195491,
+  "epochs": [
+    {
+      "epoch": 1,
+      "june_ap": 0.6655334561578092,
+      "seconds": 128.84743889600009
+    },
+    {
+      "epoch": 2,
+      "june_ap": 0.6658238847642722,
+      "seconds": 118.86491342
+    },
+    {
+      "epoch": 3,
+      "june_ap": 0.6648301369623487,
+      "seconds": 113.82121930899984
+    },
+    {
+      "epoch": 4,
+      "june_ap": 0.6664543462195491,
+      "seconds": 118.79260577100013
+    },
+    {
+      "epoch": 5,
+      "june_ap": 0.6617339025179275,
+      "seconds": 127.70031382099978
+    },
+    {
+      "epoch": 6,
+      "june_ap": 0.6640322149953741,
+      "seconds": 132.22201227799997
+    }
+  ],
+  "training_seconds": 790.9494494439998,
+  "parameters": 203441,
+  "tokens": [
+    "AIRLINE",
+    "ORIGIN_AIRPORT",
+    "DESTINATION_AIRPORT",
+    "ROUTE",
+    "FLIGHT_NUMBER",
+    "DAY_OF_WEEK",
+    "DEP_HOUR",
+    "PART_OF_DAY",
+    "INBOUND_STATUS",
+    "INBOUND_DELAY_BAND",
+    "TURNAROUND_BAND",
+    "AIRPORT_LATE_BAND",
+    "CARRIER_LATE_BAND"
+  ],
+  "class_weight": 4.086254119873047
+}
