@@ -207,7 +207,7 @@ def build(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["build", "score", "score-2015"])
+    parser.add_argument("stage", choices=["build", "score", "score-2015", "verify"])
     parser.add_argument("--features", default="data/processed/features_v1.parquet")
     parser.add_argument("--raw", default="data/raw/flights.csv")
     parser.add_argument("--bts", default="data/raw/2016")
@@ -216,7 +216,7 @@ def main():
         build(args)
     else:
         from src.unseen_score import score
-        score(args, only_2015=args.stage == "score-2015")
+        score(args, only_2015=args.stage == "score-2015", verify=args.stage == "verify")
 
 
 if __name__ == "__main__":

@@ -100,7 +100,8 @@ def run():
     score = np.asarray(data.parts[2][:, 0], dtype=np.float64)[data.october]
     mean = np.mean([logit(fits["hybrid_ga", s]["october"]) for s in SEEDS], axis=0)
     trials = {w: float(average_precision_score(yo, (1 - w) * mean + w * score)) for w in np.arange(0, 1.05, .1).round(1)}
-    (FINAL / "comparison.json").write_text(json.dumps(dict(blend=dict(transformer_weight=float(max(trials, key=trials.get)), october_ap={str(k): v for k, v in trials.items()}), training_rows=len(data.fit)), indent=2))
+    if not (FINAL / "comparison.json").exists():
+        (FINAL / "comparison.json").write_text(json.dumps(dict(blend=dict(transformer_weight=float(max(trials, key=trials.get)), october_ap={str(k): v for k, v in trials.items()}), training_rows=len(data.fit)), indent=2))
     print("finished", flush=True)
 
 

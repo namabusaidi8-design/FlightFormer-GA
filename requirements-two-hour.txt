@@ -1,0 +1,17 @@
+# Versions used for the corrected two-hour results. Python 3.11 or newer.
+deap==1.4.4
+joblib==1.6.0
+lightgbm==4.7.0
+matplotlib==3.11.2
+numpy==2.5.5
+optuna==5.1.0
+pandas==3.1.2
+polars==2.2.0
+psutil==7.2.2
+pyarrow==27.0.0
+pytest==9.2.0
+PyYAML==6.0.5
+scikit-learn==1.10.0
+scipy==1.18.1
+torch==2.16.0
+xgboost==3.5.0

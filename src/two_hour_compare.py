@@ -141,13 +141,16 @@ class Memory:
 def fit_once(data, name, mask, power, seed, args, index=None):
     path = WORK / f"fit_{name}_{seed}.npz"
     if not path.exists():
-        cols = data.cols(mask)
+        cols, stored = data.cols(mask), WORK / f"fit_{name}_{seed}.ubj"
         with Memory() as memory:
             started = perf_counter()
-            model = boost(data, data.fit if index is None else index, cols, power, args.rounds, seed,
-                          **getattr(args, "params", {}))
+            if stored.exists():  # a published model: predict only
+                model = xgb.Booster(model_file=stored)
+            else:
+                model = boost(data, data.fit if index is None else index, cols, power, args.rounds, seed,
+                              **getattr(args, "params", {}))
+                model.save_model(stored)
             seconds = perf_counter() - started
-        model.save_model(WORK / f"fit_{name}_{seed}.ubj")
         np.savez(path, october=predict(data, model, data.october, cols),
                  test=predict(data, model, data.test, cols), seconds=seconds, added_mb=memory.added)
         saved = np.load(path)

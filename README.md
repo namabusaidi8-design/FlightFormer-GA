@@ -2,6 +2,20 @@
 
 Flight delay prediction using a TabTransformer-to-XGBoost hybrid with optional genetic algorithm feature selection.
 
+## Main experiment: two hours before departure
+
+- **Results:** [CORRECTED_RESULTS.md](CORRECTED_RESULTS.md), including a test on 1.33 million unseen flights from 2016
+- **Install, data and run instructions:** [RUN_TWO_HOUR.md](RUN_TWO_HOUR.md)
+- **Figures:** [results/figures/two_hour](results/figures/two_hour)
+- **Trained models:** [models/two_hour](models/two_hour)
+
+The best model, Fusion, averages XGBoost and an FT-Transformer with temporal attention. FlightFormer-GA, the stacked hybrid with a genetic algorithm,
+is about level with XGBoost while using fewer than half the inputs.
+
+![Architecture](results/figures/two_hour/fig1_architecture.png)
+
+The rest of this file describes the original **day-ahead** study, which is unchanged.
+
 Track phase progress and acceptance gates in [IMPLEMENTATION_TRACKER.md](./IMPLEMENTATION_TRACKER.md).
 
 ## Teammate quick start

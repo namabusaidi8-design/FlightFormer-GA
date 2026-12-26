@@ -23,14 +23,18 @@ def fit_lightgbm(data, name, mask, seed, index=None):
     path = WORK / f"fit_{name}_{seed}.npz"
     if not path.exists():
         cols, index = data.cols(mask), data.fit if index is None else index
-        x = np.empty((len(index), len(cols)), dtype=np.float32)
-        for i in range(0, len(index), 200_000):
-            x[i:i + 200_000] = data.rows(index[i:i + 200_000], cols)
-        started = perf_counter()
-        model = lgb.train(dict(LGB, seed=seed), lgb.Dataset(x, data.y[index], free_raw_data=True), Settings.rounds)
+        stored, started = WORK / f"fit_{name}_{seed}.txt", perf_counter()
+        if stored.exists():  # a published model: predict only
+            model = lgb.Booster(model_file=stored)
+        else:
+            x = np.empty((len(index), len(cols)), dtype=np.float32)
+            for i in range(0, len(index), 200_000):
+                x[i:i + 200_000] = data.rows(index[i:i + 200_000], cols)
+            started = perf_counter()
+            model = lgb.train(dict(LGB, seed=seed), lgb.Dataset(x, data.y[index], free_raw_data=True), Settings.rounds)
+            del x
+            model.save_model(stored)
         seconds = perf_counter() - started
-        del x
-        model.save_model(WORK / f"fit_{name}_{seed}.txt")
         out = {k: np.concatenate([model.predict(data.rows(ix[i:i + 200_000], cols)) for i in range(0, len(ix), 200_000)])
                for k, ix in (("october", data.october), ("test", data.test))}
         np.savez(path, seconds=seconds, **out)

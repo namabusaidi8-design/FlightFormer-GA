@@ -61,10 +61,10 @@ def complement(y, scores, cuts, inbound):
                 ap_by_group={g: dict(share=float(k.mean()), delay_rate=float(y[k].mean()), **{m: float(average_precision_score(y[k], scores[m][k])) for m in models}) for g, k in groups.items()})
 
 
-def score(args, only_2015=False):
+def score(args, only_2015=False, verify=False):
     """only_2015 reports November-December alone, using 2015 rows in place of the unseen ones."""
     result = FINAL / ("november_december.json" if only_2015 else "unseen.json")
-    if result.exists() and not only_2015:
+    if result.exists() and not only_2015 and not verify:
         raise SystemExit("2016 was already scored. It is scored once.")
     torch.set_num_threads(2)
     data, chosen = Data(), json.loads((FINAL / "ga_search.json").read_text())
@@ -124,6 +124,8 @@ def score(args, only_2015=False):
     link, status = data.columns.index("TURNAROUND"), data.columns.index("INBOUND_ARRIVED")
     before = np.asarray(table[data.test])[:, [status, link]]
     after = base[:, [status, link]]
+    if verify:  # thresholds are part of the frozen models, so use the published ones
+        cuts = json.loads(result.read_text())["cutoffs"]
     f1_cuts = {k: v["best_f1"] for k, v in cuts.items()}
     out = dict(cutoffs=cuts, november_december=dict(
         rows=len(yt), delayed=float(yt.mean()), models=summary(yt, old, cuts, before[:, 1] >= 25, data.usable[data.test]),
@@ -132,6 +134,19 @@ def score(args, only_2015=False):
         months = {int(m): {k: float(average_precision_score(y[meta["month"] == m], p[meta["month"] == m])) for k, p in new.items()} for m in np.unique(meta["month"])}
         out["unseen_2016"] = dict(rows=len(y), delayed=float(y.mean()), models=summary(y, new, cuts, after[:, 1] >= 25, ~meta["suspect"]), months=months,
                                   normal_link_share=float((after[:, 1] >= 25).mean()), significance=compare(y, day, new, f1_cuts, PAIRS), complement=complement(y, new, cuts, after))
+    if verify:
+        saved, worst = json.loads(result.read_text()), 0.
+        for part in ("november_december", "unseen_2016"):
+            for name, m in out[part]["models"].items():
+                a, b = m, saved[part]["models"][name]
+                gap = max(abs(a["ap"] - b["ap"]), abs(a["points"]["best_f1"]["f1"] - b["points"]["best_f1"]["f1"]))
+                worst = max(worst, gap)
+                print(f"{part:18s} {name:24s} AP {a['ap']:.4f} (published {b['ap']:.4f})  F1 {a['points']['best_f1']['f1']:.4f} (published {b['points']['best_f1']['f1']:.4f})")
+        print("largest difference", worst)
+        if worst > .002:
+            raise SystemExit("The published scores were not reproduced")
+        print("PUBLISHED SCORES REPRODUCED")
+        return
     result.write_text(json.dumps(out, indent=2))
     for part in [k for k in out if k != "cutoffs"]:
         print(part, out[part]["rows"], round(out[part]["delayed"], 4))

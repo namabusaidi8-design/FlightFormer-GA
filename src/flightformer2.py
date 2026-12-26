@@ -232,9 +232,25 @@ def train_all(data, args):
         groups=data.group_names), indent=2))
 
 
+def apply_saved(data, args):
+    """Rebuild the out-of-fold outputs from published weights, without training."""
+    tag = "_no_temporal" if args.no_temporal else ""
+    setting = json.loads((OUT / f"flightformer2{tag}.json").read_text())["setting"]
+    result, ends = np.full((len(data.y), 4), np.nan, dtype=np.float32), {3: 90, 6: 181, 9: OCTOBER_FIRST - 1}
+    data.temporal = setting["temporal"]
+    for fold, (last, scored, _) in enumerate(FOLDS):
+        data.scale(np.flatnonzero((data.day <= ends[last] - LAG + 1) & data.usable))
+        model = make_model(data, setting)
+        model.load_state_dict(torch.load(WORK / f"flightformer2{tag}_{fold}.pt", weights_only=True))
+        index = np.flatnonzero(np.isin(data.month, scored))
+        result[index] = score(model.eval(), data, index)
+        print(f"scored months {scored} with saved fold {fold}", flush=True)
+    np.save(WORK / f"ff2{tag}.npy", result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["search", "train"])
+    parser.add_argument("stage", choices=["search", "train", "apply"])
     parser.add_argument("--raw", default="data/raw/flights.csv")
     parser.add_argument("--batch", type=int, default=2048)
     parser.add_argument("--threads", type=int, default=2)
@@ -242,7 +258,10 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
     data = Source(args.raw)
-    search(data) if args.stage == "search" else train_all(data, args)
+    if args.stage == "search":
+        search(data)
+    else:
+        (train_all if args.stage == "train" else apply_saved)(data, args)
 
 
 if __name__ == "__main__":

@@ -10,3 +10,4 @@ results/tables/*.csv text eol=lf
 *.png binary
 data/embeddings/*.npz filter=lfs diff=lfs merge=lfs -text
 data/processed/*.parquet filter=lfs diff=lfs merge=lfs -text
+models/** binary
