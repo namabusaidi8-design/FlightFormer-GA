@@ -76,6 +76,10 @@ class FlightFormer(nn.Module):
         self.head = nn.Sequential(nn.Linear(dim * count, 128), nn.GELU(), nn.Dropout(dropout), nn.Linear(128, 4))
 
     def forward(self, c, x, legs=None, hours=None):
+        return self.head[2:](self.embed(c, x, legs, hours))
+
+    def embed(self, c, x, legs=None, hours=None):
+        """The 128 values of the last hidden layer, before the outputs."""
         gap = torch.isnan(x)
         x = torch.where(gap, 0., x)
         log = torch.sign(x) * torch.log1p(3 * x.abs())
@@ -83,7 +87,7 @@ class FlightFormer(nn.Module):
         t = [self.tokens(c + self.offset), torch.stack(parts, 1)]
         if self.temporal:
             t += [self.leg(legs)] + ([self.hour(hours)] if hours is not None else [])
-        return self.head(self.blocks(torch.cat(t, 1) + self.place).flatten(1))
+        return self.head[:2](self.blocks(torch.cat(t, 1) + self.place).flatten(1))
 
 
 class Source:

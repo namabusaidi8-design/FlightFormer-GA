@@ -6,7 +6,7 @@ F, OLD = Path("results/two_hour_clean/final"), Path("results/two_hour/final")
 load = lambda p: json.loads(Path(p).read_text())
 NAMES = dict(xgboost="XGBoost", lightgbm="LightGBM", xgboost_ga="XGBoost + GA", xgboost_sequence="XGBoost + sequence columns", transformer="FT-Transformer (temporal attention)",
              hybrid="Transformer + XGBoost (stacked)", hybrid_ga="FlightFormer-GA (stacked + GA)", hybrid_ga_no_temporal="FlightFormer-GA without temporal attention", combined="FlightFormer-GA + Transformer",
-             fusion="**Fusion: XGBoost + sequences, averaged with Transformer**", xgboost_no_aircraft="XGBoost without aircraft inputs")
+             fusion="**FlightFormer-Fusion (proposed hybrid)**", xgboost_no_aircraft="XGBoost without aircraft inputs")
 SHORT = {k: v.strip("*").split(":")[0].split(" (")[0] for k, v in NAMES.items()}
 
 
@@ -36,6 +36,205 @@ def points(m):
     return "\n".join(rows)
 
 
+def study():
+    """Sections written from results/two_hour_clean/fusion."""
+    G = Path("results/two_hour_clean/fusion")
+    pct = lambda v: f"{100 * v:.2f}%"
+    show = lambda p: "<0.001" if p < .001 else f"{p:.3f}"
+    parts = {"november_december": "Nov-Dec 2015", "unseen_2016": "Jan-Mar 2016"}
+    line = lambda label, r: f"| {label} | {pct(r['ap'])} | {pct(r['roc_auc'])} | {pct(r['precision'])} | {pct(r['recall'])} | {pct(r['f1'])} | {pct(r['accuracy'])} |"
+    head = "| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy |\n|---|---|---|---|---|---|---|\n"
+
+    def tests(data, names):
+        rows = ["| Period | Comparison | AP difference (95% interval) | Adjusted p | F1 difference (95% interval) | Adjusted p |", "|---|---|---|---|---|---|"]
+        cell = lambda r: f"{100 * r['difference']:+.2f} ({100 * r['ci95'][0]:+.2f} to {100 * r['ci95'][1]:+.2f}) | {show(r['p_holm'])}"
+        for part, label in parts.items():
+            for a, f in zip(data[part]["ap"], data[part]["f1"]):
+                x, y = a["comparison"].split(" - ")
+                rows.append(f"| {label} | {names[x]} vs {names[y]} | {cell(a)} | {cell(f)} |")
+        return "\n".join(rows)
+
+    N = dict(SHORT, fusion="FlightFormer-Fusion", average="Fusion without sequence columns", adaptive="Adaptive fusion")
+    weights, extra, adaptive, blind, base, seeds, sizes, shap = (load(G / f"{n}.json") for n in ("weights", "extra_tests", "adaptive", "no_aircraft", "baselines", "seeds", "sizes", "group_shap"))
+    cost = {(r["model"], r["rows"]): r for r in map(json.loads, (OLD / "scaling.jsonl").read_text().splitlines() + (G / "scaling.jsonl").read_text().splitlines())}
+    groups = dict(aircraft="Aircraft's earlier flights", airline_history="Airline and flight delay history", schedule="Schedule and calendar", network_now="Airline and network delays now", origin_now="Origin airport delays now",
+                  destination_now="Destination airport delays now", destination_history="Destination and route history", origin_history="Origin airport history")
+    text = ["""## Further evidence for FlightFormer-Fusion
+
+These checks were run **after** the 2016 test, so their 2016 numbers are exploratory. Every choice used October 2015 only.
+
+### Fusion weight
+
+| Transformer share | October AP | October F1 | Nov-Dec AP | 2016 AP | 2016 F1 |
+|---|---|---|---|---|---|"""]
+    text += [f"| {r['transformer_share']:.0%} | {pct(r['october']['ap'])} | {pct(r['october']['f1'])} | {pct(r['november_december']['ap'])} | {pct(r['unseen_2016']['ap'])} | {pct(r['unseen_2016']['f1'])} |" for r in weights]
+    m = adaptive["october_mean"]
+    text += [f"""
+Equal weights were fixed first. October confirms them: AP peaks at 50%.
+
+### Direct tests against the standard baselines
+
+{tests(extra, N)}
+
+Holm's method is applied within each period and measure.
+
+### Adaptive fusion (tested, not adopted)
+
+A gate chose the weight for each flight from the aircraft's state, airport disruption, flight history and how much the two models disagreed. On held-out October weeks it matched equal
+weights ({pct(m['adaptive'])} vs {pct(m['equal'])} mean AP), and on 2016 it was level too ({pct(adaptive['report']['unseen_2016']['ap'])} vs {pct(weights[5]['unseen_2016']['ap'])}). An earlier version of this file gave 62.67%
+for 2016. That was wrong: the gate received its 2016 inputs in a different column order from training. No other model was affected. A larger test of gates follows below. The simpler fixed average was kept.
+
+### Without any aircraft information (January-March 2016)
+
+{head}""" + "\n".join(line(N[k], blind["models"][k]["unseen_2016"]) for k in ("xgboost", "xgboost_sequence", "transformer", "fusion")) + f"""
+
+{tests(blind["tests"], N)}
+
+If the aircraft is not known two hours ahead, scores fall sharply. Fusion keeps its AP advantage but not its F1 advantage.
+
+### Random Forest and Logistic Regression (January-March 2016)
+
+{head}""" + line("Logistic Regression", base["logistic_regression"]["unseen_2016"]) + "\n" + line("Random Forest", base["random_forest"]["unseen_2016"]) + f"""
+
+Both were trained on a random {base['random_forest']['train_rows']:,} flights because of memory limits, so they had less data than the other models.
+
+### Random seeds
+
+| Seed (both parts) | XGBoost + sequences, 2016 AP | FT-Transformer, 2016 AP | FlightFormer-Fusion, 2016 AP | Fusion, Nov-Dec AP |
+|---|---|---|---|---|"""]
+    text += [f"| {s} | {pct(v['xgboost_sequence']['unseen_2016']['ap'])} | {pct(v['transformer']['unseen_2016']['ap'])} | {pct(v['fusion']['unseen_2016']['ap'])} | {pct(v['fusion']['november_december']['ap'])} |" for s, v in seeds.items()]
+    text += ["""
+### Training size and cost of the complete fusion model
+
+| Training flights | XGBoost + sequences, 2016 AP | FT-Transformer, 2016 AP | Fusion, 2016 AP | Fusion, 2016 F1 | Fusion training time | Fusion scoring, flights per second | Peak memory |
+|---|---|---|---|---|---|---|---|"""]
+    full = max(r for k, r in cost if k == "transformer")
+    for r in sizes:
+        rows = r["rows"] if r["rows"] < 4_000_000 else full
+        near = lambda k: min((v for (n, _), v in cost.items() if n == k), key=lambda v: abs(v["rows"] - rows))
+        x, t = near("xgboost_sequence"), near("transformer")
+        train = x["train_seconds"] + (t["train_seconds"] if r["transformer_seconds"] != r["transformer_seconds"] else r["transformer_seconds"])
+        text.append(f"| {r['rows']:,} | {pct(r['models']['xgboost_sequence']['unseen_2016']['ap'])} | {pct(r['models']['transformer']['unseen_2016']['ap'])} | {pct(r['models']['fusion']['unseen_2016']['ap'])} | {pct(r['models']['fusion']['unseen_2016']['f1'])} | {train / 60:.0f} min | {200_000 / (x['inference_seconds_200k'] + t['inference_seconds_200k']):,.0f} | {max(x['peak_mb'], t['peak_mb']):,.0f} MiB |")
+    x = cost["xgboost", max(r for k, r in cost if k == "xgboost")]
+    text.append(f"""
+Fusion trains and runs both models one after the other, so times add up and memory is the larger of the two. Plain XGBoost takes {x['train_seconds'] / 60:.0f} minutes to train on the full data.
+Measured on 2 CPU cores. The full-size Transformer time is extrapolated from 200 steps; two complete runs on the full data both took 28 minutes.
+
+### What drives the whole fusion model (Shapley values by input group)
+
+| Input group | Fusion | XGBoost part | Transformer part |
+|---|---|---|---|""")
+    text += [f"| {groups[k]} | {v['fusion']:.3f} | {v['xgboost']:.3f} | {v['transformer']:.3f} |" for k, v in sorted(shap["groups"].items(), key=lambda kv: -kv[1]["fusion"])]
+    text.append(f"\nExact Shapley values over eight input groups, for {shap['flights']} October flights against {shap['background']} background flights (mean absolute effect, log-odds).\n")
+    return "\n".join(text)
+
+
+G = Path("results/two_hour_clean/fusion")
+
+
+def second_round(pct):
+    """Tests added on 26 December: calibration, gates, team ideas, ablation, settings and the second unseen period."""
+    if not (G / "ablation.json").exists():
+        return ""
+    gate, team, ab = (load(G / f"{n}.json") for n in ("gate", "team_ideas", "ablation"))
+    show = lambda p: "<0.001" if p <= .001 else f"{p:.3f}"
+    plus = lambda r: f"{100 * r['difference']:+.2f} ({100 * r['ci95'][0]:+.2f} to {100 * r['ci95'][1]:+.2f})"
+    out = ["## Second round of checks\n\nJanuary-March 2016 numbers in this part are exploratory. Choices used 2015 only.\n"]
+    label = dict(equal="Equal weights (kept)", platt_each_then_equal="Sigmoid calibration, then average", platt_after_fusion="Average, then sigmoid calibration", isotonic_each_then_equal="Isotonic calibration, then average",
+                 isotonic_after_fusion="Average, then isotonic calibration", best_fixed_weight=f"Best fixed weight ({gate['fixed_weight']:.0%} Transformer)", gate_logistic="Adaptive gate, logistic", gate_network_8="Adaptive gate, network with 8 units",
+                 gate_network_16="Adaptive gate, network with 16 units", gate_network_32="Adaptive gate, network with 32 units", gate_no_context="Adaptive gate, no flight context")
+    out += ["### Calibration and adaptive gates\n\nEverything here was fitted on July-September 2015, using scores from models trained on January-June only. Gate inputs exclude anything that depends on the aircraft.\n",
+            "| Way of combining the two models | October AP | 2016 AP | 2016 log loss | 2016 Brier score |\n|---|---|---|---|---|"]
+    out += [f"| {label[k]} | {pct(v['october']['ap'])} | {pct(v['unseen_2016']['ap'])} | {v['unseen_2016']['log_loss']:.4f} | {v['unseen_2016']['brier']:.4f} |" for k, v in gate["models"].items()]
+    out += ["\nNothing beats equal weights on October. The probabilities are already close to right, though they run slightly low for risky flights in 2016.\n"]
+    if (G / "hybrid_compare.json").exists():
+        four, search, deep = (load(G / f"hybrid_{n}.json") for n in ("compare", "adaptive", "feature"))
+        label = dict(fixed="Fixed 50-50 average (kept)", optimised="Best fixed weight", adaptive="Adaptive: a network picks the weight for each flight", feature="Feature-level: Transformer's hidden layer into XGBoost", feature_and_transformer="Feature-level, then averaged with the Transformer")
+        test = {r["comparison"]: r for r in four["tests"]["unseen_2016"]["ap"]}
+        out += ["### Four ways to build the hybrid (`src/fusion_modes.py`)\n", "| Hybrid | October AP | Nov-Dec AP | 2016 AP | 2016 F1 | 2016 AP difference from the kept model |\n|---|---|---|---|---|---|"]
+        out += [f"| {label[k]} | {pct(v['october']['ap'])} | {pct(v['november_december']['ap'])} | {pct(v['unseen_2016']['ap'])} | {pct(v['unseen_2016']['f1'])} | {plus(test[k + ' - fixed']) if k + ' - fixed' in test else '-'} |" for k, v in four["models"].items()]
+        c, spread = search["chosen"], [r["october_ap"] for r in search["trials"]]
+        out += [f"\n**Gate search:** {len(spread)} networks with 1-2 hidden layers, 16-64 units and dropout 0-0.3. October AP ranged only from {pct(min(spread))} to {pct(max(spread))}. The simplest of the best has {c['layers']} hidden layer{'s' if c['layers'] > 1 else ''} of {c['units']} units and "
+                f"dropout {c['dropout']}. No network ignored one expert: the Transformer's weight stayed between {c['transformer_share_5_50_95'][0]:.0%} and {c['transformer_share_5_50_95'][2]:.0%} for 90% of October flights, and {pct(c['saturated'])} of weights were near 0 or 1.\n",
+                "**Feature-level versions** (October AP). *Separate*: the Transformer learned from January-June and XGBoost from July-September, so no flight taught both. *Shared*: both learned from January-September.\n", "| Design | Embedding | Training flights | October AP |\n|---|---|---|---|"]
+        out += [f"| {r['design'].capitalize()} | {r['embedding']} | {r['train_rows']:,} | {pct(r['october_ap'])} |" for r in deep["trials"]] + [""]
+    label = dict(fusion="FlightFormer-Fusion (kept)", three_transformers="Three Transformer seeds averaged", three_of_both="Three seeds of both parts", probability_fusion=f"Weighted average of probabilities ({team['probability_weight']:.0%} Transformer)",
+                 lightgbm_sequence="LightGBM + sequences, alone", lightgbm_fusion="LightGBM in place of XGBoost", xgb_lgb_transformers="Seven models averaged")
+    out += ["### Bigger averages and LightGBM with sequences\n", "| Model | October AP | Nov-Dec AP | 2016 AP | 2016 F1 |\n|---|---|---|---|---|"]
+    out += [f"| {label[k]} | {pct(v['october']['ap'])} | {pct(v['november_december']['ap'])} | {pct(v['unseen_2016']['ap'])} | {pct(v['unseen_2016']['f1'])} |" for k, v in team["models"].items()]
+    out += ["\nSeven models add about 0.2 AP points. That is statistically clear but too small to justify the extra cost and complexity.\n"]
+    label = dict(fusion="FlightFormer-Fusion", no_temporal_attention="Without temporal attention", no_sequences_anywhere="Without attention or sequence columns", xgboost_sequence="Without the Transformer", transformer="Without XGBoost", xgboost="Plain XGBoost")
+    test = {r["comparison"].split(" - ")[1]: r for r in ab["tests"]["unseen_2016"]["ap"]}
+    out += ["### Ablation of the final model (January-March 2016)\n", "| Version | AP | F1 | Full model's AP lead (95% interval) | Holm p |\n|---|---|---|---|---|"]
+    out += [f"| {label[k]} | {pct(v['unseen_2016']['ap'])} | {pct(v['unseen_2016']['f1'])} | " + (f"{plus(test[k])} | {show(test[k]['p_holm'])} |" if k in test else "- | - |") for k, v in ab["models"].items()]
+    spans = [r for v in ab["block_lengths"].values() for r in v["unseen_2016"] if r["comparison"] == "fusion - xgboost"]
+    out += [f"\nThe lead over XGBoost does not depend on the block length used in the test: with blocks of 1, 3, 7 or 14 days its lower limit stays at or above {min(100 * r['ci95'][0] for r in spans):.2f} points.\n"]
+    rows = load(G / "subgroups.json")
+    out += [f"### Airlines, airports, months and times of day\n\nFlightFormer-Fusion has a higher AP than XGBoost in {sum(r['fusion'] > r['xgboost'] for r in rows)} of {len(rows)} groups, and beats both of its own parts in "
+            f"{sum(r['fusion'] > max(r['xgboost_sequence'], r['transformer']) for r in rows)} (January-March 2016, groups above 5,000 flights).\n", "| Group | Flights | Delayed | XGBoost AP | Fusion AP |\n|---|---|---|---|---|"]
+    out += [f"| {r['kind'].capitalize()}: {r['group']} | {r['flights']:,} | {pct(r['delayed'])} | {pct(r['xgboost'])} | {pct(r['fusion'])} |" for r in rows]
+    cases = load(G / "examples.json")["cases"]
+    name = dict(fixes_transformer="Delay caught by XGBoost and Fusion, missed by the Transformer", fixes_xgboost="Delay caught by the Transformer and Fusion, missed by XGBoost", misses_delay="Delay missed by all three", false_alarm="False alarm from all three")
+    out += ["\n### Where Fusion helps and where it fails (November-December 2015)\n", "| Case | Flights | Example: XGBoost | Example: Transformer | Example: Fusion |\n|---|---|---|---|---|"]
+    out += [f"| {name[k]} | {v['count']:,} | {pct(v['xgboost'])} | {pct(v['transformer'])} | {pct(v['fusion'])} |" for k, v in cases.items()]
+    out += ["\nThe last three columns are predicted delay probabilities for one randomly chosen flight.\n"]
+    if (G / "lengths.json").exists():
+        out += ["### Sequence length (XGBoost on one million flights, October 2015)\n", "| Earlier flights of the aircraft | Airport hours | October AP | October F1 |\n|---|---|---|---|"]
+        out += [f"| {r['legs']} | {r['hours']} | {pct(r['october_ap'])} | {pct(r['october_f1'])} |" for r in load(G / "lengths.json")]
+        out += [""]
+    if (G / "retune.json").exists():
+        out += ["### Transformer settings on the corrected data (trained on 500,000 flights from January-June, scored on July)\n", "| Setting changed | Seed | July AP |\n|---|---|---|"]
+        out += [f"| {r['label']} | {r['seed']} | {pct(r['july_ap'])} |" for r in load(G / "retune.json")]
+        out += [""]
+    return "\n".join(out)
+
+
+def selective(pct):
+    """Running the Transformer on uncertain flights only."""
+    folder = G.parent / "selective"
+    if not (folder / "speed.json").exists():
+        return ""
+    d, fast = load(folder / "scores.json"), load(folder / "speed.json")
+    slow = fast["100"]["seconds_per_100k"]
+    out = ["## Selective fusion: a faster version (April-June 2016, exploratory)\n\nXGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. "
+           "The boundary and thresholds come from October 2015. Times are the median of five real runs on 100,000 flights (2 CPU cores), including reading the prepared inputs. Peak memory was about "
+           f"{max(r['peak_mib'] for r in fast.values()):,.0f} MiB for every setting, because both models stay loaded.\n",
+           "| October target | Flights sent to the Transformer | AP | F1 | Accuracy | AP if chosen at random | Seconds per 100,000 flights | Speed vs full Fusion |\n|---|---|---|---|---|---|---|---|"]
+    for k, r in d["shares"].items():
+        m, pick = r["april_june_2016"], r.get("random_april_june")
+        name = {"0": "0% (XGBoost + sequences)", "100": "100% (full Fusion)"}.get(k, k + "%")
+        out.append(f"| {name} | {pct(m['share_routed'])} | {pct(m['ap'])} | {pct(m['f1'])} | {pct(m['accuracy'])} | {pct(pick['ap'][0]) if pick else '-'} | {fast[k]['seconds_per_100k']:.1f} | {slow / fast[k]['seconds_per_100k']:.1f}x |")
+    out += ["\n- **F1 is kept from 10% upwards**, because only flights near the cutoff can change from alert to no alert.\n- **AP falls a little**, because AP also depends on the order of the other flights.\n"
+            "- The rule set before the run asked for October AP and F1 within 0.10 points of full Fusion. No partial setting met it, so **full Fusion stays the main model**.\n"
+            "- No setting met all four targets proposed for January-March 2016 (63% AP, 56% F1, at most 20% of flights, at most 5 times the time of XGBoost).\n"]
+    return "\n".join(out)
+
+
+def later(pct):
+    """April-June 2016, scored once under its own plan."""
+    path = G / "april_june_2016.json"
+    if not path.exists():
+        return ""
+    d = load(path)
+    names = dict(logistic_regression="Logistic Regression*", random_forest="Random Forest*", xgboost="XGBoost", lightgbm="LightGBM", hybrid_ga="FlightFormer-GA", xgboost_sequence="XGBoost + sequences", lightgbm_sequence="LightGBM + sequences", transformer="FT-Transformer",
+                 fusion_no_temporal="Fusion without temporal attention", fusion="**FlightFormer-Fusion**", adaptive_fusion="Adaptive fusion", feature_fusion="Feature-level fusion", seven_models="Seven models averaged", xgboost_no_aircraft="XGBoost, no aircraft inputs", fusion_no_aircraft="Fusion, no aircraft inputs")
+    show = lambda p: "<0.001" if p <= .001 else f"{p:.3f}"
+    out = [f"## Second unseen test: April-June 2016\n\n{d['rows']:,} flights, {pct(d['delayed'])} delayed. Scored once under `VALIDATION_PLAN_APR_JUN_2016.md`, which was committed before these outcomes were opened. "
+           "Models and thresholds were frozen on 2015 data. A first run stopped for lack of memory after printing only Random Forest's AP; it was repeated with the simple baselines moved to a separate run and nothing else changed.\n", "| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy | AP without hidden-aircraft flights |\n|---|---|---|---|---|---|---|---|"]
+    out += [f"| {n} | {pct(m['ap'])} | {pct(m['roc_auc'])} | {pct(m['precision'])} | {pct(m['recall'])} | {pct(m['f1'])} | {pct(m['accuracy'])} | {pct(m['without_suspects']['ap'])} |" for k, n in names.items() if (m := d["models"].get(k))]
+    out += [f"\n*Trained on a random 500,000 flights. Always predicting \"on time\" gives {pct(1 - d['delayed'])} accuracy.\n", "| Planned comparison | AP difference (95% interval) | Holm p | F1 difference | Holm p | AP gain of 0.5 or more? |\n|---|---|---|---|---|---|"]
+    for a, f in zip(d["significance"]["ap"], d["significance"]["f1"]):
+        x, y = (names[v].strip("*") for v in a["comparison"].split(" - "))
+        out.append(f"| {x} vs {y} | {100 * a['difference']:+.2f} ({100 * a['ci95'][0]:+.2f} to {100 * a['ci95'][1]:+.2f}) | {show(a['p_holm'])} | {100 * f['difference']:+.2f} | {show(f['p_holm'])} | {'Yes' if a['difference'] >= d['smallest_useful_gain'] else 'No'} |")
+    m, base = d["models"]["fusion"], d["models"]["xgboost"]
+    out.append(f"\n- **FlightFormer-Fusion beats XGBoost and LightGBM by about one AP point**, as it did in January-March 2016.\n- **Its lead over its own parts and FlightFormer-GA is real but below the 0.5 points set beforehand as useful.** "
+               "Combining the two models helps a little; the larger step comes from giving models the flight sequences.\n- **No alternative hybrid passed the decision rule**, so the simple average stays.\n"
+               f"- Temporal attention itself adds very little here: {100 * (m['ap'] - d['models']['fusion_no_temporal']['ap']):+.2f} AP and {100 * (m['f1'] - d['models']['fusion_no_temporal']['f1']):+.2f} F1, because XGBoost already has the same sequences.\n"
+               "- Scores are higher than in January-March because these are different flights, with slightly more delays. The models are the same.\n"
+               f"- At its fixed threshold Fusion caught {m['TP']:,} of {m['TP'] + m['FN']:,} delays with {m['FP']:,} false alarms. XGBoost caught {base['TP']:,} with {base['FP']:,}.\n")
+    return "\n".join(out) + "\n"
+
+
 def main():
     nd = load(F / "november_december.json")["november_december"]
     sus, search = load("results/two_hour_clean/suspects.json"), load("results/two_hour/flightformer2_search.json")
@@ -44,9 +243,12 @@ def main():
     done = (F / "unseen.json").exists()
     rand = load(F / "random_controls.json")["test_ap"]
     c, m = nd["complement"], nd["models"]
-    out = [f"""# Corrected two-hour results
+    out = [f"""# FlightFormer-Fusion: two-hour results
 
 **These replace `FINAL_RESULTS.md` and `TWO_HOUR_RESULTS.md`, whose scores were inflated by a leak.**
+
+**Proposed hybrid:** FlightFormer-Fusion averages, in log-odds, a temporal FT-Transformer and an XGBoost that receives the same flight sequences as plain columns.
+FlightFormer-GA, the original design, is kept as a comparison.
 
 Main experiment: predicting delays two hours before departure. It became the main experiment on 26 December 2026, after the day-ahead study and earlier
 two-hour rounds had been run. The day-ahead study is kept unchanged as the original experiment, and its scores are not comparable with these.
@@ -141,11 +343,17 @@ AP by month:
         out[0] = out[0].replace("## Results on November-December 2015", block + "\n## Results on November-December 2015")
     else:
         out.append("## Unseen data: January-March 2016\n\n**Not scored yet.** The plan is in `VALIDATION_PLAN_2016.md`.\n")
+    pct = lambda v: f"{100 * v:.2f}%"
+    out[0] = out[0].replace("## Main result: unseen data", later(pct) + "\n## First unseen test") if later(pct) else out[0]
+    out.append(study())
+    out.append(second_round(pct))
+    out.append(selective(pct))
     out.append("""## Limitations
 
 - Swaps with a plausible schedule cannot be found in this data, and publication times are unknown.
 - Weather is not included.
-- The Transformer uses one seed. Three seeds of each main XGBoost model gave AP within 0.2 points.
+- The planned 2016 test used one Transformer seed. Three seeds are compared above.
+- XGBoost and LightGBM were not tuned again after the leak was fixed.
 - XGBoost and LightGBM use sensible fixed settings. Optuna did not improve XGBoost on October in the earlier round.
 """)
     Path("CORRECTED_RESULTS.md").write_text("\n".join(out))

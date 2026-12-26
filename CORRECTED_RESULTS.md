@@ -1,6 +1,9 @@
-# Corrected two-hour results
+# FlightFormer-Fusion: two-hour results
 
 **These replace `FINAL_RESULTS.md` and `TWO_HOUR_RESULTS.md`, whose scores were inflated by a leak.**
+
+**Proposed hybrid:** FlightFormer-Fusion averages, in log-odds, a temporal FT-Transformer and an XGBoost that receives the same flight sequences as plain columns.
+FlightFormer-GA, the original design, is kept as a comparison.
 
 Main experiment: predicting delays two hours before departure. It became the main experiment on 26 December 2026, after the day-ahead study and earlier
 two-hour rounds had been run. The day-ahead study is kept unchanged as the original experiment, and its scores are not comparable with these.
@@ -12,7 +15,52 @@ its previous flight was scheduled to end less than 25 minutes before this depart
 16.6% of the rest, so a late swap gave the answer away. The corrected models never train on those flights, and their aircraft inputs are hidden when scoring.
 Swaps that leave a plausible schedule cannot be detected, so some leakage may remain. The model without aircraft inputs is the lower bound.
 
-## Main result: unseen data, January-March 2016 (1,325,617 flights)
+## Second unseen test: April-June 2016
+
+1,417,025 flights, 16.93% delayed. Scored once under `VALIDATION_PLAN_APR_JUN_2016.md`, which was committed before these outcomes were opened. Models and thresholds were frozen on 2015 data. A first run stopped for lack of memory after printing only Random Forest's AP; it was repeated with the simple baselines moved to a separate run and nothing else changed.
+
+| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy | AP without hidden-aircraft flights |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression* | 59.49% | 81.69% | 49.84% | 58.89% | 53.99% | 83.01% | 58.97% |
+| Random Forest* | 61.73% | 82.11% | 51.64% | 59.58% | 55.32% | 83.71% | 60.65% |
+| XGBoost | 63.80% | 83.34% | 53.09% | 60.75% | 56.66% | 84.27% | 62.63% |
+| LightGBM | 63.84% | 83.36% | 52.67% | 61.13% | 56.59% | 84.12% | 62.67% |
+| FlightFormer-GA | 64.46% | 83.57% | 48.46% | 66.05% | 55.90% | 82.36% | 63.18% |
+| XGBoost + sequences | 64.44% | 83.68% | 53.35% | 61.60% | 57.18% | 84.38% | 63.11% |
+| LightGBM + sequences | 64.54% | 83.73% | 53.61% | 61.54% | 57.30% | 84.48% | 63.21% |
+| FT-Transformer | 64.50% | 83.62% | 50.43% | 64.30% | 56.53% | 83.26% | 63.14% |
+| Fusion without temporal attention | 64.82% | 83.84% | 54.16% | 61.38% | 57.54% | 84.67% | 63.36% |
+| **FlightFormer-Fusion** | 64.91% | 83.90% | 53.11% | 62.45% | 57.40% | 84.31% | 63.53% |
+| Adaptive fusion | 64.90% | 83.90% | 52.11% | 63.46% | 57.23% | 83.94% | 63.53% |
+| Feature-level fusion | 64.60% | 83.66% | 50.13% | 64.76% | 56.51% | 83.13% | 63.18% |
+| Seven models averaged | 65.11% | 84.02% | 52.88% | 63.10% | 57.54% | 84.24% | 63.71% |
+| XGBoost, no aircraft inputs | 41.89% | 74.36% | 31.24% | 64.84% | 42.16% | 69.89% | 40.30% |
+| Fusion, no aircraft inputs | 42.37% | 74.55% | 29.91% | 68.83% | 41.70% | 67.42% | 40.84% |
+
+*Trained on a random 500,000 flights. Always predicting "on time" gives 83.07% accuracy.
+
+| Planned comparison | AP difference (95% interval) | Holm p | F1 difference | Holm p | AP gain of 0.5 or more? |
+|---|---|---|---|---|---|
+| FlightFormer-Fusion vs XGBoost | +1.11 (+1.06 to +1.20) | 0.002 | +0.74 | 0.002 | Yes |
+| FlightFormer-Fusion vs LightGBM | +1.08 (+1.01 to +1.17) | 0.002 | +0.82 | 0.002 | Yes |
+| FlightFormer-Fusion vs XGBoost + sequences | +0.47 (+0.41 to +0.51) | 0.002 | +0.22 | 0.002 | No |
+| FlightFormer-Fusion vs FT-Transformer | +0.41 (+0.36 to +0.48) | 0.002 | +0.88 | 0.002 | No |
+| FlightFormer-Fusion vs FlightFormer-GA | +0.45 (+0.40 to +0.55) | 0.002 | +1.50 | 0.002 | No |
+| FlightFormer-Fusion vs Fusion without temporal attention | +0.09 (+0.05 to +0.15) | 0.002 | -0.14 | 0.002 | No |
+| Adaptive fusion vs FlightFormer-Fusion | -0.01 (-0.01 to +0.00) | 0.041 | -0.18 | 0.002 | No |
+| Seven models averaged vs FlightFormer-Fusion | +0.20 (+0.18 to +0.22) | 0.002 | +0.14 | 0.002 | No |
+| Fusion, no aircraft inputs vs XGBoost, no aircraft inputs | +0.48 (+0.42 to +0.58) | 0.002 | -0.47 | 0.002 | No |
+| Feature-level fusion vs FlightFormer-Fusion | -0.32 (-0.37 to -0.26) | 0.002 | -0.89 | 0.002 | No |
+
+- **FlightFormer-Fusion beats XGBoost and LightGBM by about one AP point**, as it did in January-March 2016.
+- **Its lead over its own parts and FlightFormer-GA is real but below the 0.5 points set beforehand as useful.** Combining the two models helps a little; the larger step comes from giving models the flight sequences.
+- **No alternative hybrid passed the decision rule**, so the simple average stays.
+- Temporal attention itself adds very little here: +0.09 AP and -0.14 F1, because XGBoost already has the same sequences.
+- Scores are higher than in January-March because these are different flights, with slightly more delays. The models are the same.
+- At its fixed threshold Fusion caught 149,775 of 239,849 delays with 132,225 false alarms. XGBoost caught 145,706 with 128,769.
+
+
+## First unseen test, January-March 2016 (1,325,617 flights)
 
 No model, feature or threshold used 2016 data. The plan was written first (`VALIDATION_PLAN_2016.md`, amended three times, each time before the
 data was opened), and every model was scored once. 16.1% of these flights were delayed, so always predicting "on time" gives 83.9% accuracy.
@@ -28,7 +76,7 @@ data was opened), and every model was scored once. 16.1% of these flights were d
 | FlightFormer-GA (stacked + GA) | 62.18% | 82.85% | 46.14% | 65.39% | 54.10% | 82.16% | 61.39% |
 | FlightFormer-GA without temporal attention | 61.67% | 82.68% | 48.22% | 62.67% | 54.50% | 83.18% | 60.93% |
 | FlightFormer-GA + Transformer | 62.71% | 83.27% | 49.94% | 62.54% | 55.53% | 83.90% | 61.83% |
-| **Fusion: XGBoost + sequences, averaged with Transformer** | 63.12% | 83.55% | 53.79% | 59.44% | 56.48% | 85.27% | 62.09% |
+| **FlightFormer-Fusion (proposed hybrid)** | 63.12% | 83.55% | 53.79% | 59.44% | 56.48% | 85.27% | 62.09% |
 | XGBoost without aircraft inputs | 41.00% | 73.68% | 31.30% | 59.71% | 41.07% | 72.46% | 39.76% |
 
 - **Fusion is the best model**, with 63.12% AP (95% interval 60.8% to 65.2%). It beats both of its parts on AP and F1.
@@ -46,9 +94,9 @@ data was opened), and every model was scored once. 16.1% of these flights were d
 | FlightFormer-GA + Transformer vs FT-Transformer | +0.07 (-0.04 to +0.15) | 0.157 | 0.157 | -0.05 (-0.17 to +0.02) | 0.282 | 0.282 |
 | FlightFormer-GA + Transformer vs FlightFormer-GA | +0.53 (+0.45 to +0.63) | <0.001 | 0.002 | +1.43 (+1.31 to +1.60) | <0.001 | 0.002 |
 | FlightFormer-GA vs XGBoost + sequence columns | -0.46 (-0.58 to -0.34) | <0.001 | 0.002 | -2.09 (-2.38 to -1.86) | <0.001 | 0.002 |
-| Fusion vs XGBoost + sequence columns | +0.48 (+0.39 to +0.59) | <0.001 | 0.002 | +0.29 (+0.15 to +0.42) | <0.001 | 0.002 |
-| Fusion vs FT-Transformer | +0.47 (+0.38 to +0.55) | <0.001 | 0.002 | +0.89 (+0.75 to +1.04) | <0.001 | 0.002 |
-| Fusion vs FlightFormer-GA | +0.94 (+0.81 to +1.09) | <0.001 | 0.002 | +2.37 (+2.18 to +2.65) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs XGBoost + sequence columns | +0.48 (+0.39 to +0.59) | <0.001 | 0.002 | +0.29 (+0.15 to +0.42) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs FT-Transformer | +0.47 (+0.38 to +0.55) | <0.001 | 0.002 | +0.89 (+0.75 to +1.04) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs FlightFormer-GA | +0.94 (+0.81 to +1.09) | <0.001 | 0.002 | +2.37 (+2.18 to +2.65) | <0.001 | 0.002 |
 
 Confusion matrix for the fusion model (thresholds fixed on October 2015):
 
@@ -60,7 +108,7 @@ Confusion matrix for the fusion model (thresholds fixed on October 2015):
 
 AP by month:
 
-| Month | XGBoost | XGBoost + sequence columns | FT-Transformer | FlightFormer-GA | Fusion |
+| Month | XGBoost | XGBoost + sequence columns | FT-Transformer | FlightFormer-GA | FlightFormer-Fusion |
 |---|---|---|---|---|---|
 | January 2016 | 60.31% | 61.00% | 61.02% | 60.36% | 61.54% |
 | February 2016 | 61.42% | 62.11% | 62.30% | 61.74% | 62.66% |
@@ -79,7 +127,7 @@ AP by month:
 | FlightFormer-GA (stacked + GA) | 65.64% | 83.64% | 51.29% | 65.31% | 57.46% | 82.66% | 64.81% |
 | FlightFormer-GA without temporal attention | 65.19% | 83.44% | 53.35% | 62.51% | 57.56% | 83.48% | 64.38% |
 | FlightFormer-GA + Transformer | 66.11% | 84.00% | 55.38% | 62.19% | 58.59% | 84.24% | 65.19% |
-| **Fusion: XGBoost + sequences, averaged with Transformer** | 66.52% | 84.25% | 57.47% | 60.85% | 59.11% | 84.91% | 65.44% |
+| **FlightFormer-Fusion (proposed hybrid)** | 66.52% | 84.25% | 57.47% | 60.85% | 59.11% | 84.91% | 65.44% |
 | XGBoost without aircraft inputs | 45.87% | 75.07% | 34.06% | 64.03% | 44.47% | 71.33% | 44.16% |
 
 Classifiers use seed 42. Thresholds were fixed on October. This period was used in earlier rounds, so treat it as **exploratory**. Always predicting "on time" gives 82.1% accuracy.
@@ -99,9 +147,9 @@ Flights on nearby days are dependent, so whole seven-day blocks were resampled 5
 | FlightFormer-GA + Transformer vs FT-Transformer | +0.15 (+0.06 to +0.24) | 0.001 | 0.006 | +0.06 (-0.02 to +0.17) | 0.241 | 0.482 |
 | FlightFormer-GA + Transformer vs FlightFormer-GA | +0.46 (+0.40 to +0.56) | <0.001 | 0.002 | +1.13 (+0.71 to +1.30) | <0.001 | 0.002 |
 | FlightFormer-GA vs XGBoost + sequence columns | -0.53 (-0.73 to -0.34) | <0.001 | 0.002 | -1.27 (-1.50 to -0.72) | <0.001 | 0.002 |
-| Fusion vs XGBoost + sequence columns | +0.35 (+0.26 to +0.50) | <0.001 | 0.002 | +0.39 (+0.24 to +0.47) | <0.001 | 0.002 |
-| Fusion vs FT-Transformer | +0.56 (+0.45 to +0.65) | <0.001 | 0.002 | +0.58 (+0.43 to +0.68) | <0.001 | 0.002 |
-| Fusion vs FlightFormer-GA | +0.87 (+0.74 to +1.06) | <0.001 | 0.002 | +1.66 (+1.10 to +1.89) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs XGBoost + sequence columns | +0.35 (+0.26 to +0.50) | <0.001 | 0.002 | +0.39 (+0.24 to +0.47) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs FT-Transformer | +0.56 (+0.45 to +0.65) | <0.001 | 0.002 | +0.58 (+0.43 to +0.68) | <0.001 | 0.002 |
+| FlightFormer-Fusion vs FlightFormer-GA | +0.87 (+0.74 to +1.06) | <0.001 | 0.002 | +1.66 (+1.10 to +1.89) | <0.001 | 0.002 |
 
 ## Why combine the Transformer and XGBoost? (November-December counts)
 
@@ -219,9 +267,296 @@ The temporal row overstates its value, because that input carried most of the le
 
 Measured before the leak fix, with the same number of inputs and settings. Transformer times are extrapolated from 200 steps. Hybrid times exclude the Transformer they depend on.
 
+## Further evidence for FlightFormer-Fusion
+
+These checks were run **after** the 2016 test, so their 2016 numbers are exploratory. Every choice used October 2015 only.
+
+### Fusion weight
+
+| Transformer share | October AP | October F1 | Nov-Dec AP | 2016 AP | 2016 F1 |
+|---|---|---|---|---|---|
+| 0% | 55.57% | 51.04% | 66.17% | 62.64% | 56.19% |
+| 10% | 55.76% | 51.13% | 66.31% | 62.81% | 56.23% |
+| 20% | 55.92% | 51.22% | 66.42% | 62.94% | 56.26% |
+| 30% | 56.04% | 51.30% | 66.49% | 63.04% | 56.38% |
+| 40% | 56.12% | 51.34% | 66.52% | 63.10% | 56.33% |
+| 50% | 56.15% | 51.34% | 66.52% | 63.12% | 56.48% |
+| 60% | 56.14% | 51.33% | 66.48% | 63.10% | 56.38% |
+| 70% | 56.10% | 51.26% | 66.40% | 63.04% | 56.24% |
+| 80% | 56.01% | 51.16% | 66.29% | 62.94% | 55.99% |
+| 90% | 55.89% | 51.07% | 66.14% | 62.81% | 55.86% |
+| 100% | 55.73% | 50.93% | 65.96% | 62.64% | 55.58% |
+
+Equal weights were fixed first. October confirms them: AP peaks at 50%.
+
+### Direct tests against the standard baselines
+
+| Period | Comparison | AP difference (95% interval) | Adjusted p | F1 difference (95% interval) | Adjusted p |
+|---|---|---|---|---|---|
+| Nov-Dec 2015 | FlightFormer-Fusion vs XGBoost | +0.89 (+0.73 to +1.20) | <0.001 | +0.70 (+0.57 to +0.97) | <0.001 |
+| Nov-Dec 2015 | FlightFormer-Fusion vs LightGBM | +0.87 (+0.75 to +1.15) | <0.001 | +0.70 (+0.61 to +0.88) | <0.001 |
+| Nov-Dec 2015 | FlightFormer-Fusion vs Fusion without sequence columns | +0.18 (+0.14 to +0.27) | <0.001 | +0.10 (+0.05 to +0.21) | 0.038 |
+| Nov-Dec 2015 | Adaptive fusion vs FlightFormer-Fusion | +0.02 (+0.00 to +0.04) | 0.047 | -0.07 (-0.11 to +0.04) | 0.081 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs XGBoost | +1.14 (+1.03 to +1.28) | <0.001 | +0.93 (+0.72 to +1.09) | <0.001 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs LightGBM | +1.10 (+0.97 to +1.22) | <0.001 | +0.87 (+0.66 to +1.02) | <0.001 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs Fusion without sequence columns | +0.24 (+0.21 to +0.28) | <0.001 | +0.25 (+0.17 to +0.32) | <0.001 |
+| Jan-Mar 2016 | Adaptive fusion vs FlightFormer-Fusion | -0.01 (-0.04 to +0.00) | 0.253 | -0.07 (-0.10 to -0.02) | 0.002 |
+
+Holm's method is applied within each period and measure.
+
+### Adaptive fusion (tested, not adopted)
+
+A gate chose the weight for each flight from the aircraft's state, airport disruption, flight history and how much the two models disagreed. On held-out October weeks it matched equal
+weights (55.98% vs 55.97% mean AP), and on 2016 it was level too (63.11% vs 63.12%). An earlier version of this file gave 62.67%
+for 2016. That was wrong: the gate received its 2016 inputs in a different column order from training. No other model was affected. A larger test of gates follows below. The simpler fixed average was kept.
+
+### Without any aircraft information (January-March 2016)
+
+| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| XGBoost | 41.00% | 73.68% | 31.30% | 59.71% | 41.07% | 72.46% |
+| XGBoost + sequence columns | 41.03% | 73.72% | 31.15% | 60.08% | 41.02% | 72.23% |
+| FT-Transformer | 40.74% | 73.56% | 29.60% | 63.24% | 40.32% | 69.91% |
+| FlightFormer-Fusion | 41.45% | 73.96% | 29.89% | 63.57% | 40.66% | 70.18% |
+
+| Period | Comparison | AP difference (95% interval) | Adjusted p | F1 difference (95% interval) | Adjusted p |
+|---|---|---|---|---|---|
+| Nov-Dec 2015 | FlightFormer-Fusion vs XGBoost | +0.29 (+0.17 to +0.43) | <0.001 | +0.01 (-0.17 to +0.28) | 1.000 |
+| Nov-Dec 2015 | FlightFormer-Fusion vs XGBoost + sequence columns | +0.25 (+0.09 to +0.40) | 0.004 | +0.07 (-0.05 to +0.31) | 1.000 |
+| Nov-Dec 2015 | FlightFormer-Fusion vs FT-Transformer | +1.06 (+0.71 to +1.23) | <0.001 | +0.11 (-0.02 to +0.45) | 1.000 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs XGBoost | +0.45 (+0.26 to +0.59) | <0.001 | -0.41 (-0.54 to -0.29) | <0.001 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs XGBoost + sequence columns | +0.42 (+0.26 to +0.57) | <0.001 | -0.36 (-0.46 to -0.25) | <0.001 |
+| Jan-Mar 2016 | FlightFormer-Fusion vs FT-Transformer | +0.71 (+0.57 to +0.85) | <0.001 | +0.34 (+0.26 to +0.45) | <0.001 |
+
+If the aircraft is not known two hours ahead, scores fall sharply. Fusion keeps its AP advantage but not its F1 advantage.
+
+### Random Forest and Logistic Regression (January-March 2016)
+
+| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| Logistic Regression | 57.50% | 81.07% | 49.60% | 55.72% | 52.48% | 83.78% |
+| Random Forest | 59.52% | 81.38% | 47.71% | 60.50% | 53.35% | 82.99% |
+
+Both were trained on a random 500,000 flights because of memory limits, so they had less data than the other models.
+
+### Random seeds
+
+| Seed (both parts) | XGBoost + sequences, 2016 AP | FT-Transformer, 2016 AP | FlightFormer-Fusion, 2016 AP | Fusion, Nov-Dec AP |
+|---|---|---|---|---|
+| 42 | 62.64% | 62.64% | 63.12% | 66.52% |
+| 43 | 62.65% | 62.81% | 63.21% | 66.56% |
+| 44 | 62.65% | 62.64% | 63.11% | 66.47% |
+
+### Training size and cost of the complete fusion model
+
+| Training flights | XGBoost + sequences, 2016 AP | FT-Transformer, 2016 AP | Fusion, 2016 AP | Fusion, 2016 F1 | Fusion training time | Fusion scoring, flights per second | Peak memory |
+|---|---|---|---|---|---|---|---|
+| 250,000 | 61.12% | 60.58% | 61.44% | 55.20% | 2 min | 13,837 | 1,551 MiB |
+| 1,000,000 | 62.13% | 61.97% | 62.45% | 55.98% | 8 min | 9,826 | 1,482 MiB |
+| 2,500,000 | 62.47% | 62.33% | 62.82% | 56.07% | 23 min | 13,071 | 1,549 MiB |
+| 4,129,737 | 62.64% | 62.64% | 63.12% | 56.48% | 35 min | 11,843 | 2,207 MiB |
+
+Fusion trains and runs both models one after the other, so times add up and memory is the larger of the two. Plain XGBoost takes 6 minutes to train on the full data.
+Measured on 2 CPU cores. The full-size Transformer time is extrapolated from 200 steps; two complete runs on the full data both took 28 minutes.
+
+### What drives the whole fusion model (Shapley values by input group)
+
+| Input group | Fusion | XGBoost part | Transformer part |
+|---|---|---|---|
+| Aircraft's earlier flights | 0.713 | 0.677 | 0.754 |
+| Airline and flight delay history | 0.189 | 0.190 | 0.201 |
+| Schedule and calendar | 0.172 | 0.139 | 0.225 |
+| Airline and network delays now | 0.170 | 0.170 | 0.175 |
+| Origin airport delays now | 0.124 | 0.123 | 0.130 |
+| Destination and route history | 0.092 | 0.078 | 0.129 |
+| Destination airport delays now | 0.092 | 0.092 | 0.092 |
+| Origin airport history | 0.067 | 0.050 | 0.103 |
+
+Exact Shapley values over eight input groups, for 400 October flights against 20 background flights (mean absolute effect, log-odds).
+
+## Second round of checks
+
+January-March 2016 numbers in this part are exploratory. Choices used 2015 only.
+
+### Calibration and adaptive gates
+
+Everything here was fitted on July-September 2015, using scores from models trained on January-June only. Gate inputs exclude anything that depends on the aircraft.
+
+| Way of combining the two models | October AP | 2016 AP | 2016 log loss | 2016 Brier score |
+|---|---|---|---|---|
+| Equal weights (kept) | 56.15% | 63.12% | 0.3126 | 0.0922 |
+| Sigmoid calibration, then average | 56.15% | 63.12% | 0.3127 | 0.0922 |
+| Average, then sigmoid calibration | 56.15% | 63.12% | 0.3123 | 0.0921 |
+| Isotonic calibration, then average | 56.13% | 63.10% | 0.3127 | 0.0923 |
+| Average, then isotonic calibration | 55.79% | 62.78% | 0.3123 | 0.0921 |
+| Best fixed weight (40% Transformer) | 56.12% | 63.10% | 0.3127 | 0.0923 |
+| Adaptive gate, logistic | 56.13% | 63.11% | 0.3127 | 0.0922 |
+| Adaptive gate, network with 8 units | 56.11% | 63.10% | 0.3127 | 0.0923 |
+| Adaptive gate, network with 16 units | 56.10% | 63.10% | 0.3127 | 0.0923 |
+| Adaptive gate, network with 32 units | 56.08% | 63.09% | 0.3128 | 0.0923 |
+| Adaptive gate, no flight context | 56.13% | 63.11% | 0.3126 | 0.0922 |
+
+Nothing beats equal weights on October. The probabilities are already close to right, though they run slightly low for risky flights in 2016.
+
+### Four ways to build the hybrid (`src/fusion_modes.py`)
+
+| Hybrid | October AP | Nov-Dec AP | 2016 AP | 2016 F1 | 2016 AP difference from the kept model |
+|---|---|---|---|---|---|
+| Fixed 50-50 average (kept) | 56.15% | 66.52% | 63.12% | 56.48% | - |
+| Best fixed weight | 56.15% | 66.50% | 63.11% | 56.44% | -0.01 (-0.01 to +0.00) |
+| Adaptive: a network picks the weight for each flight | 56.14% | 66.53% | 63.11% | 56.34% | -0.00 (-0.01 to +0.01) |
+| Feature-level: Transformer's hidden layer into XGBoost | 55.99% | 66.02% | 62.76% | 55.65% | -0.36 (-0.44 to -0.24) |
+| Feature-level, then averaged with the Transformer | 55.97% | 66.09% | 62.80% | 55.48% | -0.31 (-0.39 to -0.21) |
+
+**Gate search:** 24 networks with 1-2 hidden layers, 16-64 units and dropout 0-0.3. October AP ranged only from 56.11% to 56.14%. The simplest of the best has 1 hidden layer of 32 units and dropout 0.2. No network ignored one expert: the Transformer's weight stayed between 42% and 47% for 90% of October flights, and 0.00% of weights were near 0 or 1.
+
+**Feature-level versions** (October AP). *Separate*: the Transformer learned from January-June and XGBoost from July-September, so no flight taught both. *Shared*: both learned from January-September.
+
+| Design | Embedding | Training flights | October AP |
+|---|---|---|---|
+| Separate | none (control) | 1,397,777 | 55.22% |
+| Separate | PCA to 16 | 1,397,777 | 55.56% |
+| Separate | PCA to 32 | 1,397,777 | 55.55% |
+| Separate | all 128 | 1,397,777 | 55.63% |
+| Shared | none (control) | 1,000,000 | 55.10% |
+| Shared | PCA to 16 | 1,000,000 | 55.49% |
+| Shared | PCA to 32 | 1,000,000 | 55.55% |
+| Shared | all 128 | 1,000,000 | 55.49% |
+| Shared | PCA to 32 | 4,129,737 | 55.99% |
+
+### Bigger averages and LightGBM with sequences
+
+| Model | October AP | Nov-Dec AP | 2016 AP | 2016 F1 |
+|---|---|---|---|---|
+| FlightFormer-Fusion (kept) | 56.15% | 66.52% | 63.12% | 56.48% |
+| Three Transformer seeds averaged | 56.23% | 66.61% | 63.24% | 56.48% |
+| Three seeds of both parts | 56.28% | 66.64% | 63.27% | 56.55% |
+| Weighted average of probabilities (55% Transformer) | 56.15% | 66.51% | 63.10% | 56.41% |
+| LightGBM + sequences, alone | 55.75% | 66.30% | 62.77% | 56.37% |
+| LightGBM in place of XGBoost | 56.25% | 66.59% | 63.19% | 56.37% |
+| Seven models averaged | 56.34% | 66.69% | 63.31% | 56.62% |
+
+Seven models add about 0.2 AP points. That is statistically clear but too small to justify the extra cost and complexity.
+
+### Ablation of the final model (January-March 2016)
+
+| Version | AP | F1 | Full model's AP lead (95% interval) | Holm p |
+|---|---|---|---|---|
+| FlightFormer-Fusion | 63.12% | 56.48% | - | - |
+| Without temporal attention | 62.94% | 56.44% | +0.18 (+0.15 to +0.22) | <0.001 |
+| Without attention or sequence columns | 62.52% | 55.93% | +0.59 (+0.54 to +0.65) | <0.001 |
+| Without the Transformer | 62.64% | 56.19% | +0.48 (+0.39 to +0.59) | <0.001 |
+| Without XGBoost | 62.64% | 55.58% | +0.47 (+0.38 to +0.55) | <0.001 |
+| Plain XGBoost | 61.97% | 55.55% | +1.14 (+1.03 to +1.28) | <0.001 |
+
+The lead over XGBoost does not depend on the block length used in the test: with blocks of 1, 3, 7 or 14 days its lower limit stays at or above 1.03 points.
+
+### Airlines, airports, months and times of day
+
+FlightFormer-Fusion has a higher AP than XGBoost in 32 of 32 groups, and beats both of its own parts in 32 (January-March 2016, groups above 5,000 flights).
+
+| Group | Flights | Delayed | XGBoost AP | Fusion AP |
+|---|---|---|---|---|
+| Month: January | 434,162 | 16.35% | 60.31% | 61.54% |
+| Month: February | 417,066 | 14.81% | 61.42% | 62.66% |
+| Month: March | 474,389 | 16.94% | 63.86% | 64.83% |
+| Departure: Night, 0-5 | 6,149 | 14.46% | 67.86% | 68.53% |
+| Departure: Morning, 6-11 | 457,784 | 9.60% | 34.86% | 36.50% |
+| Departure: Afternoon, 12-17 | 479,601 | 17.65% | 64.06% | 65.30% |
+| Departure: Evening, 18-23 | 382,083 | 21.89% | 71.75% | 72.62% |
+| Airline: AA | 221,985 | 15.07% | 55.29% | 56.51% |
+| Airline: AS | 42,059 | 9.36% | 46.01% | 47.03% |
+| Airline: B6 | 67,045 | 26.44% | 76.59% | 77.40% |
+| Airline: DL | 214,347 | 13.50% | 54.76% | 55.71% |
+| Airline: EV | 122,977 | 15.13% | 57.53% | 59.31% |
+| Airline: F9 | 20,440 | 16.10% | 68.60% | 69.49% |
+| Airline: HA | 18,469 | 5.44% | 35.84% | 37.23% |
+| Airline: NK | 31,761 | 31.33% | 79.00% | 79.61% |
+| Airline: OO | 142,002 | 16.19% | 62.29% | 64.05% |
+| Airline: UA | 120,788 | 17.57% | 58.72% | 59.70% |
+| Airline: VX | 15,695 | 21.14% | 70.47% | 71.63% |
+| Airline: WN | 308,049 | 15.80% | 64.35% | 65.36% |
+| Airport: ATL | 90,856 | 15.45% | 54.91% | 56.51% |
+| Airport: ORD | 55,099 | 22.11% | 63.34% | 64.66% |
+| Airport: DEN | 51,827 | 15.70% | 61.03% | 62.16% |
+| Airport: LAX | 48,565 | 19.40% | 61.64% | 62.58% |
+| Airport: DFW | 48,557 | 17.25% | 55.70% | 57.29% |
+| Airport: PHX | 39,456 | 13.34% | 55.03% | 56.68% |
+| Airport: SFO | 38,957 | 21.98% | 74.32% | 75.38% |
+| Airport: LAS | 35,976 | 16.91% | 69.42% | 70.56% |
+| Airport: IAH | 34,213 | 14.60% | 51.45% | 52.71% |
+| Airport: MCO | 32,196 | 18.89% | 69.21% | 70.21% |
+| Aircraft information: Incoming flight landed | 289,298 | 8.10% | 24.90% | 25.25% |
+| Aircraft information: Incoming flight still to land | 914,691 | 16.66% | 67.39% | 68.19% |
+| Aircraft information: No information | 121,628 | 30.62% | 55.63% | 58.54% |
+
+### Where Fusion helps and where it fails (November-December 2015)
+
+| Case | Flights | Example: XGBoost | Example: Transformer | Example: Fusion |
+|---|---|---|---|---|
+| Delay caught by XGBoost and Fusion, missed by the Transformer | 2,951 | 27.22% | 18.79% | 22.73% |
+| Delay caught by the Transformer and Fusion, missed by XGBoost | 2,573 | 13.88% | 28.58% | 20.25% |
+| Delay missed by all three | 58,302 | 10.26% | 9.71% | 9.98% |
+| False alarm from all three | 62,986 | 21.80% | 21.69% | 21.75% |
+
+The last three columns are predicted delay probabilities for one randomly chosen flight.
+
+### Sequence length (XGBoost on one million flights, October 2015)
+
+| Earlier flights of the aircraft | Airport hours | October AP | October F1 |
+|---|---|---|---|
+| 0 | 4 | 54.45% | 50.18% |
+| 1 | 4 | 55.03% | 50.64% |
+| 2 | 4 | 55.10% | 50.67% |
+| 4 | 4 | 55.10% | 50.62% |
+| 8 | 4 | 55.12% | 50.67% |
+| 4 | 0 | 55.10% | 50.70% |
+| 4 | 1 | 55.13% | 50.61% |
+| 4 | 2 | 55.06% | 50.62% |
+
+### Transformer settings on the corrected data (trained on 500,000 flights from January-June, scored on July)
+
+| Setting changed | Seed | July AP |
+|---|---|---|
+| Current settings | 42 | 67.65% |
+| Current settings | 43 | 67.82% |
+| Current settings | 44 | 67.37% |
+| No temporal attention | 42 | 67.21% |
+| No FT tokens | 42 | 67.29% |
+| Learning rate 0.002 | 42 | 67.49% |
+| Learning rate 0.006 | 42 | 67.72% |
+| Dropout 0.1 | 42 | 67.66% |
+| 1 layer | 42 | 67.59% |
+| 3 layers | 42 | 67.61% |
+| 2 heads | 42 | 67.61% |
+| 8 heads | 42 | 67.65% |
+| Dimension 16 | 42 | 67.22% |
+| Dimension 64 | 42 | 67.46% |
+
+## Selective fusion: a faster version (April-June 2016, exploratory)
+
+XGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. The boundary and thresholds come from October 2015. Times are the median of five real runs on 100,000 flights (2 CPU cores), including reading the prepared inputs. Peak memory was about 3,064 MiB for every setting, because both models stay loaded.
+
+| October target | Flights sent to the Transformer | AP | F1 | Accuracy | AP if chosen at random | Seconds per 100,000 flights | Speed vs full Fusion |
+|---|---|---|---|---|---|---|---|
+| 0% (XGBoost + sequences) | 0.00% | 64.44% | 57.18% | 84.38% | - | 0.5 | 15.0x |
+| 5% | 6.87% | 64.50% | 57.19% | 83.94% | 64.47% | 1.0 | 7.7x |
+| 10% | 13.49% | 64.56% | 57.41% | 84.34% | 64.50% | 1.5 | 5.0x |
+| 15% | 20.00% | 64.62% | 57.40% | 84.32% | 64.53% | 1.8 | 4.2x |
+| 20% | 26.18% | 64.66% | 57.40% | 84.31% | 64.56% | 2.3 | 3.2x |
+| 30% | 37.45% | 64.74% | 57.40% | 84.31% | 64.61% | 3.1 | 2.4x |
+| 50% | 57.09% | 64.81% | 57.40% | 84.31% | 64.71% | 4.8 | 1.6x |
+| 100% (full Fusion) | 100.00% | 64.91% | 57.40% | 84.31% | - | 7.5 | 1.0x |
+
+- **F1 is kept from 10% upwards**, because only flights near the cutoff can change from alert to no alert.
+- **AP falls a little**, because AP also depends on the order of the other flights.
+- The rule set before the run asked for October AP and F1 within 0.10 points of full Fusion. No partial setting met it, so **full Fusion stays the main model**.
+- No setting met all four targets proposed for January-March 2016 (63% AP, 56% F1, at most 20% of flights, at most 5 times the time of XGBoost).
+
 ## Limitations
 
 - Swaps with a plausible schedule cannot be found in this data, and publication times are unknown.
 - Weather is not included.
-- The Transformer uses one seed. Three seeds of each main XGBoost model gave AP within 0.2 points.
+- The planned 2016 test used one Transformer seed. Three seeds are compared above.
+- XGBoost and LightGBM were not tuned again after the leak was fixed.
 - XGBoost and LightGBM use sensible fixed settings. Optuna did not improve XGBoost on October in the earlier round.

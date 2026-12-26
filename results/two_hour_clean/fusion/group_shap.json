@@ -1,0 +1,46 @@
+{
+  "flights": 400,
+  "background": 20,
+  "groups": {
+    "aircraft": {
+      "fusion": 0.7134123279674038,
+      "xgboost": 0.6769696763444589,
+      "transformer": 0.7543425000872575
+    },
+    "airline_history": {
+      "fusion": 0.18882130177898532,
+      "xgboost": 0.18990059003230564,
+      "transformer": 0.20111610490774148
+    },
+    "destination_history": {
+      "fusion": 0.09198672583065276,
+      "xgboost": 0.07770315183926492,
+      "transformer": 0.1285434753629235
+    },
+    "destination_now": {
+      "fusion": 0.09152687176481177,
+      "xgboost": 0.09247267334011859,
+      "transformer": 0.09222096570938705
+    },
+    "network_now": {
+      "fusion": 0.17025855351216965,
+      "xgboost": 0.1700419233693662,
+      "transformer": 0.17479382751243286
+    },
+    "origin_history": {
+      "fusion": 0.06725891792139092,
+      "xgboost": 0.050252696480856944,
+      "transformer": 0.10263341780710146
+    },
+    "origin_now": {
+      "fusion": 0.12375885924965085,
+      "xgboost": 0.12267786304739671,
+      "transformer": 0.13027322532369512
+    },
+    "schedule": {
+      "fusion": 0.17191208798479693,
+      "xgboost": 0.13893661493998954,
+      "transformer": 0.22458066096215099
+    }
+  }
+}

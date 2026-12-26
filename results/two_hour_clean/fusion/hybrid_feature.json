@@ -1,0 +1,81 @@
+{
+  "trials": [
+    {
+      "design": "separate",
+      "embedding": "none (control)",
+      "train_rows": 1397777,
+      "october_ap": 0.5522349915868813
+    },
+    {
+      "design": "separate",
+      "embedding": "PCA to 16",
+      "train_rows": 1397777,
+      "october_ap": 0.5555893837926675,
+      "seconds": 118.55648544899987,
+      "explained_variance": 0.8875678777694702
+    },
+    {
+      "design": "separate",
+      "embedding": "PCA to 32",
+      "train_rows": 1397777,
+      "october_ap": 0.5555118478758745,
+      "seconds": 141.85013827799958,
+      "explained_variance": 0.9528344869613647
+    },
+    {
+      "design": "separate",
+      "embedding": "all 128",
+      "train_rows": 1397777,
+      "october_ap": 0.5562540198736519,
+      "seconds": 259.60929303099965,
+      "explained_variance": 1.0
+    },
+    {
+      "design": "shared",
+      "embedding": "none (control)",
+      "train_rows": 1000000,
+      "october_ap": 0.5509728541883967
+    },
+    {
+      "design": "shared",
+      "embedding": "PCA to 16",
+      "train_rows": 1000000,
+      "october_ap": 0.5548783807974652,
+      "seconds": 98.1107780830007,
+      "explained_variance": 0.8610559701919556
+    },
+    {
+      "design": "shared",
+      "embedding": "PCA to 32",
+      "train_rows": 1000000,
+      "october_ap": 0.555519804532427,
+      "seconds": 116.02554623200012,
+      "explained_variance": 0.9354370832443237
+    },
+    {
+      "design": "shared",
+      "embedding": "all 128",
+      "train_rows": 1000000,
+      "october_ap": 0.5548506874493793,
+      "seconds": 202.1492104250001,
+      "explained_variance": 1.0
+    },
+    {
+      "design": "shared",
+      "embedding": "PCA to 32",
+      "train_rows": 4129737,
+      "october_ap": 0.5599270771377158,
+      "seconds": 565.9650298440001,
+      "explained_variance": 0.935156524181366
+    }
+  ],
+  "chosen": {
+    "design": "shared",
+    "embedding": "PCA to 32",
+    "train_rows": 4129737,
+    "october_ap": 0.5599270771377158,
+    "seconds": 565.9650298440001,
+    "explained_variance": 0.935156524181366
+  },
+  "embedding_share_of_gain": 0.883251315778804
+}

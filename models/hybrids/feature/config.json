@@ -1,0 +1,7 @@
+{
+  "fusion": "feature",
+  "design": "shared",
+  "pca": 32,
+  "encoder": "flightformer2_2.pt",
+  "train_rows": 4129737
+}

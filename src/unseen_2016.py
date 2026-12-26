@@ -30,7 +30,7 @@ TYPES = {**{c: pl.Int64 for c in KEEP}, **{c: pl.String for c in ("AIRLINE", "TA
          **{c: pl.Float64 for c in ("SCHEDULED_TIME", "DEPARTURE_DELAY", "ARRIVAL_DELAY", "TAXI_OUT", "DISTANCE")}}
 
 
-def read_bts(folder):
+def read_bts(folder, months=(1, 2, 3)):
     parts = []
     for path in sorted(Path(folder).glob("*.zip")):
         with zipfile.ZipFile(path) as z:
@@ -43,10 +43,11 @@ def read_bts(folder):
         frame = frame.select([C(k).alias(v) for k, v in names.items()])
         frame = frame.with_columns([(C(c).replace("", None).cast(pl.Float64).cast(t) if t != pl.String else C(c).replace("", None))
                                     for c, t in TYPES.items()]).select(KEEP)
-        parts.append(frame)
+        if frame["MONTH"][0] in months:  # other months may be in the same folder
+            parts.append(frame)
     frame = pl.concat(parts)
-    if frame.select((C("YEAR") != 2016).any()).item() or set(frame["MONTH"].unique()) != {1, 2, 3}:
-        raise ValueError("Expected January, February and March 2016")
+    if frame.select((C("YEAR") != 2016).any()).item() or set(frame["MONTH"].unique()) != set(months):
+        raise ValueError(f"Expected months {months} of 2016")
     return frame
 
 
@@ -109,9 +110,11 @@ def schedule(raw):
         (C("DEPARTURES_HOUR") >= 30).alias("PEAK_HOUR"), C("DOY").alias("DAY_OF_YEAR"))
 
 
-def build(args):
+def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None):
+    """first: earliest day to build. The part before the new period is compared with inputs already in use."""
     from src import shorthorizon
-    NEW.mkdir(parents=True, exist_ok=True)
+    save = save or NEW
+    save.mkdir(parents=True, exist_ok=True)
     clean = pl.read_parquet(args.features, columns=["FLIGHT_ID", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "MONTH", *[c for c in CATEGORIES if c not in ("ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "MONTH")]])
     old = pl.read_csv(args.raw, columns=[c for c in KEEP], schema_overrides=TYPES)
     ids = clean["FLIGHT_ID"].to_numpy()
@@ -122,11 +125,11 @@ def build(args):
     old = old.select(KEEP).with_columns(C("ORIGIN_AIRPORT", "DESTINATION_AIRPORT").replace(codes))
     small = [C(c).cast(pl.Int32) for c, t in TYPES.items() if t == pl.Int64] + [C(c).cast(pl.Float32) for c, t in TYPES.items() if t == pl.Float64]
     old = old.with_columns(small)
-    raw = pl.concat([old, read_bts(args.bts).with_columns(small)])
+    raw = pl.concat([old, read_bts(args.bts, months).with_columns(small)])
     size = old.height
     del old
     date = pl.date("YEAR", "MONTH", "DAY")
-    recent = raw.with_row_index("ROW").filter(date >= pl.date(2015, 11, 28))
+    recent = raw.with_row_index("ROW").filter(date >= pl.date(*since))
     ok = (C("CANCELLED") == 0) & C("DEPARTURE_DELAY").is_not_null()
     # Outcomes of the whole period feed the history; only recent rows need every column.
     eligible = raw.lazy().with_row_index("ROW").filter(ok).select(
@@ -141,7 +144,7 @@ def build(args):
     elapsed = live.clock("SCHEDULED_DEPARTURE") + C("DEPARTURE_DELAY").cast(pl.Int64)
     eligible = eligible.with_columns((C("DOY") + 2 + pl.max_horizontal(0, (elapsed - 1) // 1440)).cast(pl.Int32).alias("READY"), C("IS_DELAYED").alias("LATE"))
     last = int(eligible["DOY"].max())
-    pick = np.flatnonzero(eligible["DOY"].to_numpy() >= 335)
+    pick = np.flatnonzero(eligible["DOY"].to_numpy() >= first)
     day = eligible["DOY"].to_numpy()[pick]
     prior = rates(eligible, [], last)[1]
     extra = {}
@@ -153,7 +156,7 @@ def build(args):
     # Rows to keep: December 2015 for checking, then 2016.
     rows = eligible["ROW"][pick]
     del eligible
-    wanted = schedule(recent).filter(ok & (C("DOY") >= 335)).with_columns((C("DEPARTURE_DELAY") >= 15).cast(pl.Int8).alias("IS_DELAYED"))
+    wanted = schedule(recent).filter(ok & (C("DOY") >= first)).with_columns((C("DEPARTURE_DELAY") >= 15).cast(pl.Int8).alias("IS_DELAYED"))
     if not wanted["ROW"].equals(rows):
         raise ValueError("Row order changed")
     wanted = pl.concat([wanted.with_columns([pl.Series(k, v) for k, v in extra.items()]), history], how="horizontal")
@@ -177,13 +180,23 @@ def build(args):
         known = counts[name].sort().to_list()
         tokens[:, i] = wanted[name].cast(early[name].dtype).replace_strict({v: j for j, v in enumerate(known, 1)}, default=0, return_dtype=pl.Int32).to_numpy()
     arrays = dict(tabular=table, live=np.column_stack([v[place] for v in out.values()]), legs=legs[place], hours=hours[place], tokens=tokens)
-    row, meta = wanted["ROW"].to_numpy(), np.load(ORIGINAL / "meta.npz")
-    december = np.flatnonzero(row < size)
-    match = np.searchsorted(meta["id"], row[december])
-    print("December rows", len(december), "expected", int((meta["month"] == 12).sum()), "same flights", bool(np.array_equal(meta["id"][match], row[december])))
+    row = wanted["ROW"].to_numpy()
+    if save == NEW:
+        row, meta = wanted["ROW"].to_numpy(), np.load(ORIGINAL / "meta.npz")
+        december = np.flatnonzero(row < size)
+        match = np.searchsorted(meta["id"], row[december])
+        print("December rows", len(december), "expected", int((meta["month"] == 12).sum()), "same flights", bool(np.array_equal(meta["id"][match], row[december])))
+        reference, keep = ORIGINAL, row >= size
+    else:  # March 2016 was built before; its aircraft inputs were hidden for suspect flights, so compare the others
+        old_meta, month = np.load(NEW / "meta.npz"), wanted["MONTH"].to_numpy()
+        december, match = np.flatnonzero(month == 3), np.flatnonzero(old_meta["month"] == 3)
+        same = np.array_equal(wanted["IS_DELAYED"].to_numpy()[december], old_meta["y"][match])
+        print("March rows", len(december), "expected", len(match), "same flights", same)
+        fine = ~old_meta["suspect"][match]
+        december, match, reference, keep = december[fine], match[fine], NEW, month > 3
     report = {}
     for name, a in arrays.items():
-        b = np.load(ORIGINAL / f"{name}.npy", mmap_mode="r")[match]
+        b = np.load(reference / f"{name}.npy", mmap_mode="r")[match]
         b = b[:, :a.shape[1]] if name == "tokens" else b
         a = a[december]
         same = (np.isclose(a.astype(np.float32), b.astype(np.float32), rtol=1e-4, atol=1e-4, equal_nan=True)).reshape(len(a), a.shape[1], -1).all(axis=2).mean(axis=0)
@@ -193,16 +206,15 @@ def build(args):
             print("live: largest mean difference", gap[1].max(), "for", list(out)[int(gap[1].argmax())])
         labels = names if name == "tabular" else list(out) if name == "live" else TOKENS[:8] if name == "tokens" else range(a.shape[1])
         print(name, "lowest column agreement", same.min(), [(l, round(float(s), 5)) for l, s in zip(labels, same) if s < .9999])
-    keep = row >= size
     arrays = {name: a[keep] for name, a in arrays.items()}
     bad = redact(arrays, names, list(out))
     for name, a in arrays.items():
-        np.save(NEW / f"{name}.npy", a)
+        np.save(save / f"{name}.npy", a)
     kept = wanted.filter(pl.Series(keep))
-    np.savez(NEW / "meta.npz", y=kept["IS_DELAYED"].to_numpy(), day=kept["DOY"].to_numpy(), month=kept["MONTH"].to_numpy(), suspect=bad)
-    (NEW / "build.json").write_text(json.dumps(dict(rows=int(keep.sum()), scheduled=total - size, delayed=float(kept["IS_DELAYED"].mean()), suspect_share=float(bad.mean()), suspect_delay_rate=float(kept["IS_DELAYED"].to_numpy()[bad].mean()), december_agreement=report,
+    np.savez(save / "meta.npz", y=kept["IS_DELAYED"].to_numpy(), day=kept["DOY"].to_numpy(), month=kept["MONTH"].to_numpy(), suspect=bad)
+    (save / "build.json").write_text(json.dumps(dict(rows=int(keep.sum()), scheduled=total - size, delayed=float(kept["IS_DELAYED"].mean()), suspect_share=float(bad.mean()), suspect_delay_rate=float(kept["IS_DELAYED"].to_numpy()[bad].mean()), december_agreement=report,
                                                    airlines=sorted(kept["AIRLINE"].unique().to_list())), indent=2))
-    print((NEW / "build.json").read_text())
+    print((save / "build.json").read_text())
 
 
 def main():

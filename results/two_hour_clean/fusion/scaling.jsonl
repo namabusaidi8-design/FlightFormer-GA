@@ -1,0 +1,4 @@
+{"model": "xgboost_sequence", "rows": 250000, "train_seconds": 39.56815536800059, "estimated": false, "inference_seconds_200k": 0.8385458610009664, "peak_mb": 782.69140625}
+{"model": "xgboost_sequence", "rows": 1000000, "train_seconds": 118.46737159000077, "estimated": false, "inference_seconds_200k": 0.8735940549995576, "peak_mb": 857.203125}
+{"model": "xgboost_sequence", "rows": 2500000, "train_seconds": 299.94558913699984, "estimated": false, "inference_seconds_200k": 0.8830221930002153, "peak_mb": 1438.8515625}
+{"model": "xgboost_sequence", "rows": 4129737, "train_seconds": 477.066840907999, "estimated": false, "inference_seconds_200k": 0.8893705359987507, "peak_mb": 2207.19140625}

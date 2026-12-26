@@ -47,6 +47,11 @@ class Data:
         return np.flatnonzero(mask)
 
     def rows(self, index, cols):
+        """Inputs in the order asked for."""
+        cols = np.asarray(cols)
+        if np.any(np.diff(cols) < 0):
+            order = np.argsort(cols)
+            return self.rows(index, cols[order])[:, np.argsort(order)]
         out, start = [], 0
         for part in self.parts:
             here = cols[(cols >= start) & (cols < start + part.shape[1])] - start

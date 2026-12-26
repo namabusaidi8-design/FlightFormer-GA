@@ -1,6 +1,6 @@
 """One measurement per process: training time, inference speed and peak private memory.
 
-    python -m src.scaling MODEL ROWS     MODEL: xgboost, lightgbm, hybrid, hybrid_ga, transformer
+    python -m src.scaling MODEL ROWS     MODEL: xgboost, lightgbm, hybrid, hybrid_ga, xgboost_sequence, transformer
 """
 import json
 import sys
@@ -25,7 +25,11 @@ def main(kind, rows, raw):
             peak[0] = max(peak[0], private_mb())
             sleep(.1)
 
-    data = Data()
+    if kind == "xgboost_sequence":
+        from src.sequence_control import SequenceData
+        data = SequenceData()
+    else:
+        data = Data()
     n, rng = data.sizes[0], np.random.default_rng(42)
     fit = data.fit if rows >= len(data.fit) else np.sort(rng.choice(data.fit, rows, replace=False))
     query = np.sort(rng.choice(data.october, 200_000, replace=False))
@@ -43,7 +47,7 @@ def main(kind, rows, raw):
         started = perf_counter()
         ff.score(model, source, query)
     else:
-        cols = data.cols(dict(xgboost=[1] * n + [0] * 4, lightgbm=[1] * n + [0] * 4, hybrid=[1] * (n + 4),
+        cols = data.cols(dict(xgboost=[1] * n + [0] * 4, lightgbm=[1] * n + [0] * 4, hybrid=[1] * (n + 4), xgboost_sequence=[1] * len(data.columns),
                               hybrid_ga=json.loads((FINAL / "ga_search.json").read_text())["mask"])[kind])
         estimated = False
         threading.Thread(target=watch, daemon=True).start()

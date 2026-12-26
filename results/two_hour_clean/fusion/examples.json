@@ -1,0 +1,65 @@
+{
+  "thresholds": {
+    "fusion": 0.2009351033383,
+    "xgboost_sequence": 0.20226348936557773,
+    "transformer": 0.19075254656938306
+  },
+  "cases": {
+    "fixes_transformer": {
+      "count": 2951,
+      "xgboost": 0.27219128608703613,
+      "transformer": 0.187853462709579,
+      "fusion": 0.22727264812871922,
+      "inputs": {
+        "FLIGHT_RATE_28D": 0.164,
+        "CHAIN_CARRIED_DELAY": 4.0,
+        "CHAIN_LAST_DELAY": 9.0,
+        "ORIGIN_OVERDUE_SHARE": 0.195,
+        "ORIGIN_DEP_MEAN_60": 16.167,
+        "SCHEDULED_DEPARTURE": 1150.0
+      }
+    },
+    "fixes_xgboost": {
+      "count": 2573,
+      "xgboost": 0.13875587284564972,
+      "transformer": 0.2858386022823651,
+      "fusion": 0.2025113299330566,
+      "inputs": {
+        "FLIGHT_RATE_28D": 0.193,
+        "CHAIN_CARRIED_DELAY": -96.0,
+        "CHAIN_LAST_DELAY": 3.0,
+        "ORIGIN_OVERDUE_SHARE": 0.125,
+        "ORIGIN_DEP_MEAN_60": 9.25,
+        "SCHEDULED_DEPARTURE": 1503.0
+      }
+    },
+    "misses_delay": {
+      "count": 58302,
+      "xgboost": 0.10263763368129732,
+      "transformer": 0.0970549531617143,
+      "fusion": 0.09981159509446531,
+      "inputs": {
+        "FLIGHT_RATE_28D": 0.125,
+        "CHAIN_CARRIED_DELAY": 5.0,
+        "CHAIN_LAST_DELAY": 5.0,
+        "ORIGIN_OVERDUE_SHARE": 0.071,
+        "ORIGIN_DEP_MEAN_60": 89.0,
+        "SCHEDULED_DEPARTURE": 1550.0
+      }
+    },
+    "false_alarm": {
+      "count": 62986,
+      "xgboost": 0.218033567070961,
+      "transformer": 0.21694349921034967,
+      "fusion": 0.21748804001545374,
+      "inputs": {
+        "FLIGHT_RATE_28D": 0.126,
+        "CHAIN_CARRIED_DELAY": -19.0,
+        "CHAIN_LAST_DELAY": 1.0,
+        "ORIGIN_OVERDUE_SHARE": 0.113,
+        "ORIGIN_DEP_MEAN_60": 6.0,
+        "SCHEDULED_DEPARTURE": 1025.0
+      }
+    }
+  }
+}

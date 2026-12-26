@@ -1,0 +1,322 @@
+[
+  {
+    "kind": "month",
+    "group": "January",
+    "flights": 434162,
+    "delayed": 0.16348275528489364,
+    "xgboost": 0.6030592016325343,
+    "xgboost_sequence": 0.6100409667754365,
+    "transformer": 0.6101660183825173,
+    "fusion": 0.6154434557361522
+  },
+  {
+    "kind": "month",
+    "group": "February",
+    "flights": 417066,
+    "delayed": 0.1480916689444836,
+    "xgboost": 0.614175133482724,
+    "xgboost_sequence": 0.6210683304761841,
+    "transformer": 0.6230065194229583,
+    "fusion": 0.6265918314007005
+  },
+  {
+    "kind": "month",
+    "group": "March",
+    "flights": 474389,
+    "delayed": 0.16940738507849043,
+    "xgboost": 0.6385525702905075,
+    "xgboost_sequence": 0.6448875933176684,
+    "transformer": 0.6429125373415132,
+    "fusion": 0.6482764915753313
+  },
+  {
+    "kind": "departure",
+    "group": "Night, 0-5",
+    "flights": 6149,
+    "delayed": 0.14457635387867945,
+    "xgboost": 0.678575786319298,
+    "xgboost_sequence": 0.6828475444330089,
+    "transformer": 0.682039694372056,
+    "fusion": 0.6852527550334132
+  },
+  {
+    "kind": "departure",
+    "group": "Morning, 6-11",
+    "flights": 457784,
+    "delayed": 0.0959863166908411,
+    "xgboost": 0.34860986698037166,
+    "xgboost_sequence": 0.3633920381899126,
+    "transformer": 0.3560652301981916,
+    "fusion": 0.36504979981107344
+  },
+  {
+    "kind": "departure",
+    "group": "Afternoon, 12-17",
+    "flights": 479601,
+    "delayed": 0.17649879795913687,
+    "xgboost": 0.6405943320744458,
+    "xgboost_sequence": 0.6475366750369569,
+    "transformer": 0.6491499482489216,
+    "fusion": 0.652963075016532
+  },
+  {
+    "kind": "departure",
+    "group": "Evening, 18-23",
+    "flights": 382083,
+    "delayed": 0.21887390959555908,
+    "xgboost": 0.7174637974026261,
+    "xgboost_sequence": 0.7208377328888314,
+    "transformer": 0.7229205391224929,
+    "fusion": 0.726161896327276
+  },
+  {
+    "kind": "airline",
+    "group": "AA",
+    "flights": 221985,
+    "delayed": 0.1506588282992094,
+    "xgboost": 0.5529369532072671,
+    "xgboost_sequence": 0.5606498602513592,
+    "transformer": 0.5605820810807868,
+    "fusion": 0.5650641353184301
+  },
+  {
+    "kind": "airline",
+    "group": "AS",
+    "flights": 42059,
+    "delayed": 0.09363037637604318,
+    "xgboost": 0.46009298813756644,
+    "xgboost_sequence": 0.4685711450431068,
+    "transformer": 0.46098819306076316,
+    "fusion": 0.4702645414381864
+  },
+  {
+    "kind": "airline",
+    "group": "B6",
+    "flights": 67045,
+    "delayed": 0.2643597583712432,
+    "xgboost": 0.7659401144147576,
+    "xgboost_sequence": 0.7699660538134296,
+    "transformer": 0.770269137298956,
+    "fusion": 0.7740008719234521
+  },
+  {
+    "kind": "airline",
+    "group": "DL",
+    "flights": 214347,
+    "delayed": 0.1350427111179536,
+    "xgboost": 0.5476284474493498,
+    "xgboost_sequence": 0.5530113982608067,
+    "transformer": 0.5518150482223256,
+    "fusion": 0.5570517002328308
+  },
+  {
+    "kind": "airline",
+    "group": "EV",
+    "flights": 122977,
+    "delayed": 0.15129658391406522,
+    "xgboost": 0.5752843081338825,
+    "xgboost_sequence": 0.5884168554612658,
+    "transformer": 0.5882739571990794,
+    "fusion": 0.5931358891461865
+  },
+  {
+    "kind": "airline",
+    "group": "F9",
+    "flights": 20440,
+    "delayed": 0.16095890410958905,
+    "xgboost": 0.6860386274265159,
+    "xgboost_sequence": 0.6922794393207222,
+    "transformer": 0.691085280815753,
+    "fusion": 0.6949268241198475
+  },
+  {
+    "kind": "airline",
+    "group": "HA",
+    "flights": 18469,
+    "delayed": 0.0544155070658942,
+    "xgboost": 0.358418013386078,
+    "xgboost_sequence": 0.3610065043449662,
+    "transformer": 0.3699222532705877,
+    "fusion": 0.3723264147589042
+  },
+  {
+    "kind": "airline",
+    "group": "NK",
+    "flights": 31761,
+    "delayed": 0.3133087749126287,
+    "xgboost": 0.7900009415274151,
+    "xgboost_sequence": 0.7927266559161392,
+    "transformer": 0.7934463952889248,
+    "fusion": 0.79606232970738
+  },
+  {
+    "kind": "airline",
+    "group": "OO",
+    "flights": 142002,
+    "delayed": 0.16186391740961395,
+    "xgboost": 0.6228914751847914,
+    "xgboost_sequence": 0.6356891108119519,
+    "transformer": 0.6341306541389025,
+    "fusion": 0.6405496479658139
+  },
+  {
+    "kind": "airline",
+    "group": "UA",
+    "flights": 120788,
+    "delayed": 0.1757045401861112,
+    "xgboost": 0.58718004983338,
+    "xgboost_sequence": 0.5910487049518545,
+    "transformer": 0.5937027458796278,
+    "fusion": 0.5969950333853569
+  },
+  {
+    "kind": "airline",
+    "group": "VX",
+    "flights": 15695,
+    "delayed": 0.2114049060210258,
+    "xgboost": 0.7046746557394,
+    "xgboost_sequence": 0.7087447817051753,
+    "transformer": 0.7098548094247172,
+    "fusion": 0.7163460289487292
+  },
+  {
+    "kind": "airline",
+    "group": "WN",
+    "flights": 308049,
+    "delayed": 0.15801706871309434,
+    "xgboost": 0.6435342214887751,
+    "xgboost_sequence": 0.6489287870034396,
+    "transformer": 0.6488909369612965,
+    "fusion": 0.6536120431980289
+  },
+  {
+    "kind": "airport",
+    "group": "ATL",
+    "flights": 90856,
+    "delayed": 0.1544642070969446,
+    "xgboost": 0.5490668394049496,
+    "xgboost_sequence": 0.5576468022443105,
+    "transformer": 0.5620185327079978,
+    "fusion": 0.5651364553862871
+  },
+  {
+    "kind": "airport",
+    "group": "ORD",
+    "flights": 55099,
+    "delayed": 0.2211473892448139,
+    "xgboost": 0.633397372120342,
+    "xgboost_sequence": 0.6410249143105002,
+    "transformer": 0.6446628608257883,
+    "fusion": 0.6466055643861452
+  },
+  {
+    "kind": "airport",
+    "group": "DEN",
+    "flights": 51827,
+    "delayed": 0.15700310648889576,
+    "xgboost": 0.61028049370744,
+    "xgboost_sequence": 0.6181423017796861,
+    "transformer": 0.6170762477751481,
+    "fusion": 0.6216214790779018
+  },
+  {
+    "kind": "airport",
+    "group": "LAX",
+    "flights": 48565,
+    "delayed": 0.19400803047462165,
+    "xgboost": 0.6164332685021874,
+    "xgboost_sequence": 0.6222843730637961,
+    "transformer": 0.616636246900827,
+    "fusion": 0.6257946467886575
+  },
+  {
+    "kind": "airport",
+    "group": "DFW",
+    "flights": 48557,
+    "delayed": 0.17253948967193194,
+    "xgboost": 0.5569812341589294,
+    "xgboost_sequence": 0.5675539172922387,
+    "transformer": 0.5697837016239191,
+    "fusion": 0.5729412858597653
+  },
+  {
+    "kind": "airport",
+    "group": "PHX",
+    "flights": 39456,
+    "delayed": 0.13338909164639093,
+    "xgboost": 0.550277487473604,
+    "xgboost_sequence": 0.561401305885439,
+    "transformer": 0.5617138767598773,
+    "fusion": 0.5668381012850132
+  },
+  {
+    "kind": "airport",
+    "group": "SFO",
+    "flights": 38957,
+    "delayed": 0.21980645326898887,
+    "xgboost": 0.7431551570749507,
+    "xgboost_sequence": 0.7492587749330297,
+    "transformer": 0.7500096018841438,
+    "fusion": 0.7537838323427007
+  },
+  {
+    "kind": "airport",
+    "group": "LAS",
+    "flights": 35976,
+    "delayed": 0.16908494551923506,
+    "xgboost": 0.6942348179396155,
+    "xgboost_sequence": 0.6997114826279353,
+    "transformer": 0.7023378942599225,
+    "fusion": 0.70563575951636
+  },
+  {
+    "kind": "airport",
+    "group": "IAH",
+    "flights": 34213,
+    "delayed": 0.14599713559173413,
+    "xgboost": 0.5145478514206491,
+    "xgboost_sequence": 0.5208792602923754,
+    "transformer": 0.5241991845933648,
+    "fusion": 0.5271376309414987
+  },
+  {
+    "kind": "airport",
+    "group": "MCO",
+    "flights": 32196,
+    "delayed": 0.18890545409367623,
+    "xgboost": 0.6921223133257359,
+    "xgboost_sequence": 0.6973562903657305,
+    "transformer": 0.6986724501741493,
+    "fusion": 0.7020692587373859
+  },
+  {
+    "kind": "aircraft information",
+    "group": "Incoming flight landed",
+    "flights": 289298,
+    "delayed": 0.08103754605977227,
+    "xgboost": 0.24901869755360836,
+    "xgboost_sequence": 0.24908770871426525,
+    "transformer": 0.2454890187110785,
+    "fusion": 0.25248440490973445
+  },
+  {
+    "kind": "aircraft information",
+    "group": "Incoming flight still to land",
+    "flights": 914691,
+    "delayed": 0.16663004227657208,
+    "xgboost": 0.6738595272616986,
+    "xgboost_sequence": 0.6771832209897336,
+    "transformer": 0.6784069068670157,
+    "fusion": 0.6818633662628912
+  },
+  {
+    "kind": "aircraft information",
+    "group": "No information",
+    "flights": 121628,
+    "delayed": 0.3062452724701549,
+    "xgboost": 0.5562636720616675,
+    "xgboost_sequence": 0.5800635781868366,
+    "transformer": 0.5744842276370016,
+    "fusion": 0.58535313523405
+  }
+]
