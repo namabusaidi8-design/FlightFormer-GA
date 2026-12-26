@@ -12,60 +12,6 @@ its previous flight was scheduled to end less than 25 minutes before this depart
 16.6% of the rest, so a late swap gave the answer away. The corrected models never train on those flights, and their aircraft inputs are hidden when scoring.
 Swaps that leave a plausible schedule cannot be detected, so some leakage may remain. The model without aircraft inputs is the lower bound.
 
-## Main result: unseen data, January-March 2016 (1,325,617 flights)
-
-No model, feature or threshold used 2016 data. The plan was written first (`VALIDATION_PLAN_2016.md`, amended three times, each time before the
-data was opened), and every model was scored once. 16.1% of these flights were delayed, so always predicting "on time" gives 83.9% accuracy.
-
-| Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy | AP without suspect flights |
-|---|---|---|---|---|---|---|---|
-| XGBoost | 61.97% | 82.97% | 53.84% | 57.37% | 55.55% | 85.24% | 61.14% |
-| LightGBM | 62.02% | 83.00% | 53.44% | 57.95% | 55.60% | 85.12% | 61.20% |
-| XGBoost + GA | 61.55% | 82.72% | 52.35% | 58.30% | 55.17% | 84.77% | 60.76% |
-| XGBoost + sequence columns | 62.64% | 83.29% | 54.12% | 58.43% | 56.19% | 85.35% | 61.62% |
-| FT-Transformer (temporal attention) | 62.64% | 83.22% | 50.71% | 61.49% | 55.58% | 84.20% | 61.67% |
-| Transformer + XGBoost (stacked) | 62.54% | 83.15% | 46.76% | 65.41% | 54.53% | 82.47% | 61.72% |
-| FlightFormer-GA (stacked + GA) | 62.18% | 82.85% | 46.14% | 65.39% | 54.10% | 82.16% | 61.39% |
-| FlightFormer-GA without temporal attention | 61.67% | 82.68% | 48.22% | 62.67% | 54.50% | 83.18% | 60.93% |
-| FlightFormer-GA + Transformer | 62.71% | 83.27% | 49.94% | 62.54% | 55.53% | 83.90% | 61.83% |
-| **Fusion: XGBoost + sequences, averaged with Transformer** | 63.12% | 83.55% | 53.79% | 59.44% | 56.48% | 85.27% | 62.09% |
-| XGBoost without aircraft inputs | 41.00% | 73.68% | 31.30% | 59.71% | 41.07% | 72.46% | 39.76% |
-
-- **Fusion is the best model**, with 63.12% AP (95% interval 60.8% to 65.2%). It beats both of its parts on AP and F1.
-- **Planned primary comparison:** FlightFormer-GA is ahead of XGBoost by 0.20 AP points. This is statistically clear but very small, and its F1 is 1.4 points lower.
-- **The order of the main models matches November-December 2015.** Scores are lower partly because fewer 2016 flights were delayed.
-
-| Comparison | AP difference (95% interval) | p | Adjusted p | F1 difference (95% interval) | p | Adjusted p |
-|---|---|---|---|---|---|---|
-| FlightFormer-GA vs XGBoost | +0.20 (+0.10 to +0.31) | <0.001 | 0.002 | -1.45 (-1.78 to -1.20) | <0.001 | 0.002 |
-| FlightFormer-GA vs LightGBM | +0.15 (+0.02 to +0.26) | 0.008 | 0.016 | -1.50 (-1.87 to -1.26) | <0.001 | 0.002 |
-| FlightFormer-GA vs XGBoost + GA | +0.63 (+0.50 to +0.78) | <0.001 | 0.002 | -1.07 (-1.35 to -0.77) | <0.001 | 0.002 |
-| FlightFormer-GA vs Transformer + XGBoost | -0.36 (-0.49 to -0.27) | <0.001 | 0.002 | -0.43 (-0.66 to -0.28) | <0.001 | 0.002 |
-| FlightFormer-GA vs FlightFormer-GA without temporal attention | +0.51 (+0.45 to +0.60) | <0.001 | 0.002 | -0.40 (-0.50 to -0.30) | <0.001 | 0.002 |
-| FlightFormer-GA vs FT-Transformer | -0.47 (-0.67 to -0.30) | <0.001 | 0.002 | -1.48 (-1.73 to -1.32) | <0.001 | 0.002 |
-| FlightFormer-GA + Transformer vs FT-Transformer | +0.07 (-0.04 to +0.15) | 0.157 | 0.157 | -0.05 (-0.17 to +0.02) | 0.282 | 0.282 |
-| FlightFormer-GA + Transformer vs FlightFormer-GA | +0.53 (+0.45 to +0.63) | <0.001 | 0.002 | +1.43 (+1.31 to +1.60) | <0.001 | 0.002 |
-| FlightFormer-GA vs XGBoost + sequence columns | -0.46 (-0.58 to -0.34) | <0.001 | 0.002 | -2.09 (-2.38 to -1.86) | <0.001 | 0.002 |
-| Fusion vs XGBoost + sequence columns | +0.48 (+0.39 to +0.59) | <0.001 | 0.002 | +0.29 (+0.15 to +0.42) | <0.001 | 0.002 |
-| Fusion vs FT-Transformer | +0.47 (+0.38 to +0.55) | <0.001 | 0.002 | +0.89 (+0.75 to +1.04) | <0.001 | 0.002 |
-| Fusion vs FlightFormer-GA | +0.94 (+0.81 to +1.09) | <0.001 | 0.002 | +2.37 (+2.18 to +2.65) | <0.001 | 0.002 |
-
-Confusion matrix for the fusion model (thresholds fixed on October 2015):
-
-| Threshold | Delays caught | Missed | False alarms | Correct on-time | Precision | Recall | F1 | Accuracy |
-|---|---|---|---|---|---|---|---|---|
-| Best F1 | 126,679 | 86,428 | 108,829 | 1,003,681 | 53.8% | 59.4% | 56.5% | 85.3% |
-| Recall-focused | 170,972 | 42,135 | 344,558 | 767,952 | 33.2% | 80.2% | 46.9% | 70.8% |
-| Most accurate | 79,550 | 133,557 | 23,724 | 1,088,786 | 77.0% | 37.3% | 50.3% | 88.1% |
-
-AP by month:
-
-| Month | XGBoost | XGBoost + sequence columns | FT-Transformer | FlightFormer-GA | Fusion |
-|---|---|---|---|---|---|
-| January 2016 | 60.31% | 61.00% | 61.02% | 60.36% | 61.54% |
-| February 2016 | 61.42% | 62.11% | 62.30% | 61.74% | 62.66% |
-| March 2016 | 63.86% | 64.49% | 64.29% | 64.12% | 64.83% |
-
 ## Results on November-December 2015 (934,540 flights)
 
 | Model | AP | ROC-AUC | Precision | Recall | F1 | Accuracy | AP without suspect flights |
@@ -218,6 +164,10 @@ The temporal row overstates its value, because that input carried most of the le
 | 4,262,403 | FT-Transformer | 1,645 s (est.) | 16.0 s | 1,499 MiB |
 
 Measured before the leak fix, with the same number of inputs and settings. Transformer times are extrapolated from 200 steps. Hybrid times exclude the Transformer they depend on.
+
+## Unseen data: January-March 2016
+
+See the `validation-2016` branch. The plan is in `VALIDATION_PLAN_2016.md`.
 
 ## Limitations
 
