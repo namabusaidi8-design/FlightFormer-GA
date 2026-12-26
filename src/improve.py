@@ -55,7 +55,7 @@ def daily_totals(frame, keys, day):
         ids = frame.select(pl.struct(keys).rank("dense")).to_series().to_numpy().astype(np.int64) - 1
     else:
         ids = np.zeros(frame.height, dtype=np.int64)
-    n = np.zeros((ids.max() + 1, 367), dtype=np.int32)
+    n = np.zeros((ids.max() + 1, max(367, day.max() + 1)), dtype=np.int32)
     y = np.zeros_like(n)
     np.add.at(n, (ids, day), 1)
     np.add.at(y, (ids, day), frame["IS_DELAYED"].to_numpy().astype(np.int32))

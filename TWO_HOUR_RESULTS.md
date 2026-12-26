@@ -1,3 +1,5 @@
+> **Superseded.** The two-hour scores in this file are inflated by a leak from late aircraft swaps. Use `CORRECTED_RESULTS.md`.
+
 # Two-hour-ahead research question
 
 **Question:** when prediction moves from the day before to two hours before departure, does FlightFormer-GA

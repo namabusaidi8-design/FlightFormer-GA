@@ -1,0 +1,145 @@
+{
+  "best": {
+    "dim": 32,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.0,
+    "lr": 0.004,
+    "ft": true,
+    "temporal": true
+  },
+  "trials": [
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.1,
+      "lr": 0.002,
+      "ft": false,
+      "july_ap": 0.6784763046898727,
+      "seconds": 64.36620801000026,
+      "parameters": 487556,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.1,
+      "lr": 0.002,
+      "ft": true,
+      "july_ap": 0.6826226353088919,
+      "seconds": 120.5239134479998,
+      "parameters": 587908,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "ft": true,
+      "july_ap": 0.6794064030600251,
+      "seconds": 120.89953432999937,
+      "parameters": 587908,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.1,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.6850097408159458,
+      "seconds": 122.76080755400108,
+      "parameters": 587908,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.6858204259272778,
+      "seconds": 100.02865887600092,
+      "parameters": 587908,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 3,
+      "heads": 4,
+      "dropout": 0.2,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.6836273489337221,
+      "seconds": 118.02643389700097,
+      "parameters": 587908,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 2,
+      "heads": 4,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.687255136735436,
+      "seconds": 61.595083403999524,
+      "parameters": 579364,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 4,
+      "heads": 4,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.6868411295405821,
+      "seconds": 113.72516469199945,
+      "parameters": 596452,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 2,
+      "heads": 8,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.687042721556693,
+      "seconds": 76.09167392800009,
+      "parameters": 579364,
+      "temporal": false
+    },
+    {
+      "dim": 64,
+      "layers": 2,
+      "heads": 4,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "july_ap": 0.6871125222654557,
+      "seconds": 119.9918447980017,
+      "parameters": 1171844,
+      "temporal": false
+    },
+    {
+      "dim": 32,
+      "layers": 2,
+      "heads": 4,
+      "dropout": 0.0,
+      "lr": 0.004,
+      "ft": true,
+      "temporal": true,
+      "july_ap": 0.7040751870883349,
+      "seconds": 103.62022045399863,
+      "parameters": 617380
+    }
+  ]
+}

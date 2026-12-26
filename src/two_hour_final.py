@@ -30,14 +30,16 @@ SEARCH_ROUNDS = 200
 
 
 class Data:
-    def __init__(self):
+    def __init__(self, outputs="ff2.npy"):
         meta = np.load(WORK / "meta.npz")
         self.y, self.month, self.day = meta["y"], meta["month"], meta["day"]
-        self.parts = [np.load(WORK / f, mmap_mode="r") for f in ("tabular.npy", "live.npy", "ff2.npy")]
+        self.parts = [np.load(WORK / f, mmap_mode="r") for f in ("tabular.npy", "live.npy", outputs)]
         self.columns = json.loads((WORK / "schema.json").read_text())["columns"] + (WORK / "live.txt").read_text().split("\n") + T
         self.genes = [(c, [i]) for i, c in enumerate(self.columns)]
         self.sizes = [len(self.columns) - len(T), len(T)]
-        self.fit = np.flatnonzero(self.day <= OCTOBER_FIRST - LAG)
+        # Flights whose aircraft must have been swapped in late are never trained on (see src.clean_aircraft).
+        self.usable = ~meta["suspect"] if "suspect" in meta else np.ones(len(self.y), bool)
+        self.fit = np.flatnonzero((self.day <= OCTOBER_FIRST - LAG) & self.usable)
         self.october = np.flatnonzero((self.month == 10) & (self.day <= NOVEMBER_FIRST - LAG))
         self.test = np.flatnonzero(self.month >= 11)
 
@@ -74,7 +76,7 @@ def windows(data, rows, seed):
     """Fit on everything before August (then September) with a gap, and score that month."""
     rng, out = np.random.default_rng(seed), []
     for month, first in ((8, 213), (9, 244)):
-        fit, held = np.flatnonzero(data.day <= first - LAG), np.flatnonzero(data.month == month)
+        fit, held = np.flatnonzero((data.day <= first - LAG) & data.usable), np.flatnonzero(data.month == month)
         out.append((np.sort(rng.choice(fit, rows, replace=False)), np.sort(rng.choice(held, rows // 2, replace=False))))
     return out
 
@@ -113,11 +115,10 @@ def tune(data, cols, trials=50):
     return result
 
 
-def genetic(data, params):
-    path = FINAL / "ga_search.json"
+def genetic(data, params, path=FINAL / "ga_search.json", allowed=None, main=(24, 18), rates=None, size_cost=.004):
     if path.exists():
         return json.loads(path.read_text())
-    parts, count, cache = windows(data, 100_000, 8), len(data.columns), {}
+    parts, count, cache = windows(data, 100_000, 8), allowed or len(data.columns), {}
     sample = data.rows(parts[1][0][::5], np.arange(count))
     sample[sample == MISSING] = np.nan
     ranks = np.nan_to_num((sample - np.nanmean(sample, 0)) / np.maximum(np.nanstd(sample, 0), 1e-9))
@@ -135,19 +136,21 @@ def genetic(data, params):
             for x, y, xh, yh in ready:
                 p = xgb.train(options, xgb.QuantileDMatrix(x[:, cols], y), 50).inplace_predict(xh[:, cols])
                 out.append((average_precision_score(yh, p) + best_f1(yh, p)) / 2)
-            cache[key] = float(np.mean(out) - .004 * len(cols) / count - .0002 * twins[np.ix_(cols, cols)].sum())
+            cache[key] = float(np.mean(out) - size_cost * len(cols) / count - .0002 * twins[np.ix_(cols, cols)].sum())
         return cache[key]
 
     started, pilots = perf_counter(), []
     base = dict(tournament=3, elite=2, penalty=0.)
-    for crossover, mutation in ((.8, .01), (.8, .03), (.6, .06)):
+    for crossover, mutation in () if rates else ((.8, .01), (.8, .03), (.6, .06)):
         found = evolve(count, dict(base, population=12, generations=5, crossover=crossover, mutation=mutation), 42, evaluate)
         pilots.append(dict(crossover=crossover, mutation=mutation, fitness=found["best_fitness"]))
         print(pilots[-1], flush=True)
-    best = max(pilots, key=lambda r: r["fitness"])
-    found = evolve(count, dict(base, population=24, generations=18, crossover=best["crossover"], mutation=best["mutation"]), 43, evaluate)
-    mask = [int(i in set(found["indices"])) for i in range(count)]
-    result = dict(mask=mask, selected=[data.columns[i] for i in found["indices"]], pilots=pilots, seconds=perf_counter() - started,
+    best = rates or max(pilots, key=lambda r: r["fitness"])
+    found = evolve(count, dict(base, population=main[0], generations=main[1], crossover=best["crossover"], mutation=best["mutation"]), 43, evaluate)
+    mask = [int(i in set(found["indices"])) for i in range(len(data.columns))]
+    result = dict(mask=mask, settings=dict(population=main[0], generations=main[1], size_cost=size_cost, **{k: best[k] for k in ("crossover", "mutation")}),
+                  quality=evaluate(found["indices"]) + size_cost * len(found["indices"]) / count + .0002 * int(twins[np.ix_(found["indices"], found["indices"])].sum()),
+                  selected=[data.columns[i] for i in found["indices"]], pilots=pilots, seconds=perf_counter() - started,
                   evaluations=len(cache), redundant_pairs_all=int(twins.sum()), redundant_pairs_kept=int(twins[np.ix_(found["indices"], found["indices"])].sum()),
                   history=[dict(generation=g["generation"], fitness=g["fitness"], columns=g["count"]) for g in found["generations"]],
                   all_features_fitness=evaluate(list(range(count))),

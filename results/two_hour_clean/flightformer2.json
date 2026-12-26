@@ -1,0 +1,168 @@
+{
+  "setting": {
+    "dim": 32,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.0,
+    "lr": 0.004,
+    "ft": true,
+    "temporal": true
+  },
+  "folds": [
+    {
+      "trained_to_month": 3,
+      "scored_months": [
+        4,
+        5,
+        6
+      ],
+      "rows": 1260396,
+      "epochs": 3,
+      "seconds": 794.9120853850036,
+      "ap": 0.6567978483562187,
+      "ap_months": "all scored"
+    },
+    {
+      "trained_to_month": 6,
+      "scored_months": [
+        7,
+        8,
+        9
+      ],
+      "rows": 2683656,
+      "epochs": 2,
+      "seconds": 1023.8862026760034,
+      "ap": 0.6452618859064303,
+      "ap_months": "all scored"
+    },
+    {
+      "trained_to_month": 9,
+      "scored_months": [
+        10,
+        11,
+        12
+      ],
+      "rows": 4129737,
+      "epochs": 2,
+      "seconds": 1549.448172034994,
+      "ap": 0.5585404714532419,
+      "ap_months": "October"
+    }
+  ],
+  "parameters": 617380,
+  "outputs": [
+    "T_LATE15",
+    "T_LATE30",
+    "T_LATE60",
+    "T_MINUTES"
+  ],
+  "groups": {
+    "aircraft": [
+      "TURNAROUND",
+      "INBOUND_ARRIVED",
+      "INBOUND_ARR_DELAY",
+      "INBOUND_DEP_DELAY",
+      "INBOUND_OVERDUE",
+      "CHAIN_CARRIED_DELAY",
+      "CHAIN_LAST_DELAY",
+      "CHAIN_DEPTH",
+      "CHAIN_LEGS_WAITING",
+      "CHAIN_SLACK",
+      "INBOUND_FROM_DEP_MEAN_180",
+      "INBOUND_FROM_DEP_LATE_180"
+    ],
+    "airline_history": [
+      "AIRLINE_RATE",
+      "AIRLINE_MEAN_MINUTES",
+      "AIRLINE_RATE_7D",
+      "AIRLINE_RATE_30D",
+      "FLIGHT_RATE",
+      "FLIGHT_RATE_28D",
+      "FLIGHT_HISTORY_COUNT",
+      "CARRIER_ORIGIN_RATE",
+      "CARRIER_ORIGIN_RATE_28D",
+      "CARRIER_ROUTE_RATE",
+      "CARRIER_ROUTE_RATE_28D",
+      "CARRIER_RATE_3D"
+    ],
+    "destination_history": [
+      "DESTINATION_AIRPORT_RATE",
+      "DESTINATION_AIRPORT_MEAN_MINUTES",
+      "DESTINATION_AIRPORT_RATE_7D",
+      "DESTINATION_AIRPORT_RATE_30D",
+      "ROUTE_RATE",
+      "ROUTE_MEAN_MINUTES",
+      "ROUTE_RATE_7D",
+      "ROUTE_RATE_30D",
+      "DEST_HOUR_RATE",
+      "DEST_HOUR_RATE_28D"
+    ],
+    "destination_now": [
+      "DEST_DEP_MEAN_60",
+      "DEST_DEP_LATE_60",
+      "DEST_DEP_MEAN_180",
+      "DEST_DEP_LATE_180",
+      "DEST_ARR_MEAN_120",
+      "DEST_OVERDUE",
+      "DEST_OVERDUE_SHARE"
+    ],
+    "network_now": [
+      "CARRIER_N_3H",
+      "CARRIER_RATE_3H",
+      "CARRIER_MEAN_3H",
+      "SYSTEM_DEP_MEAN_60",
+      "SYSTEM_DEP_LATE_60",
+      "SYSTEM_DEP_MEAN_180",
+      "SYSTEM_DEP_LATE_180",
+      "AIRLINE_ALL_DEP_MEAN_60",
+      "AIRLINE_ALL_DEP_LATE_60",
+      "AIRLINE_ALL_DEP_MEAN_180",
+      "AIRLINE_ALL_DEP_LATE_180",
+      "SYSTEM_OVERDUE",
+      "SYSTEM_OVERDUE_SHARE",
+      "CARRIER_ORIGIN_OVERDUE",
+      "CARRIER_ORIGIN_OVERDUE_SHARE"
+    ],
+    "origin_history": [
+      "ORIGIN_AIRPORT_RATE",
+      "ORIGIN_AIRPORT_MEAN_MINUTES",
+      "ORIGIN_AIRPORT_RATE_7D",
+      "ORIGIN_AIRPORT_RATE_30D",
+      "ORIGIN_HOUR_RATE",
+      "ORIGIN_HOUR_RATE_28D",
+      "ALL_RATE_3D",
+      "ORIGIN_RATE_3D"
+    ],
+    "origin_now": [
+      "ORIGIN_N_3H",
+      "ORIGIN_RATE_3H",
+      "ORIGIN_MEAN_3H",
+      "ORIGIN_DEP_MEAN_60",
+      "ORIGIN_DEP_LATE_60",
+      "ORIGIN_DEP_MEAN_360",
+      "ORIGIN_DEP_LATE_360",
+      "ORIGIN_ARR_MEAN_120",
+      "ORIGIN_TAXI_OUT_90",
+      "ORIGIN_OVERDUE",
+      "ORIGIN_OVERDUE_SHARE"
+    ],
+    "schedule": [
+      "DAY",
+      "SCHEDULED_DEPARTURE",
+      "SCHEDULED_ARRIVAL",
+      "SCHEDULED_TIME",
+      "DISTANCE",
+      "ARR_HOUR",
+      "WEEKEND",
+      "US_HOLIDAY",
+      "HOUR_SIN",
+      "HOUR_COS",
+      "DEPARTURES_HOUR",
+      "ARRIVALS_HOUR",
+      "DEPARTURES_DAY",
+      "PEAK_HOUR",
+      "MONTH_SIN",
+      "MONTH_COS"
+    ]
+  }
+}

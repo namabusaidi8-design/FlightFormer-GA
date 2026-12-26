@@ -5,7 +5,8 @@ events at or before D - 120 minutes. Cancellations are never used directly, beca
 announcement time is unknown: a flight that has not left by the cutoff is simply overdue.
 """
 import argparse
-from collections import defaultdict, deque
+import heapq
+from collections import defaultdict
 
 import numpy as np
 import polars as pl
@@ -18,7 +19,7 @@ RAW = ["MONTH", "DAY", "AIRLINE", "TAIL_NUMBER", "ORIGIN_AIRPORT", "DESTINATION_
        "ARRIVAL_DELAY", "TAXI_OUT"]
 CUTOFF = 120
 SPAN = 10_000_000
-DST = (67, 305)  # 8 March and 1 November 2015
+DST = (67, 305, 438)  # 8 March and 1 November 2015, 13 March 2016 (days since 1 January 2015)
 
 
 def clock(name):
@@ -26,23 +27,28 @@ def clock(name):
 
 
 def offsets(frame):
-    """Airport clock minus Atlanta's, from scheduled times (arrival - departure - duration)."""
-    routes = frame.filter(C("SCHEDULED_TIME") > 0).group_by("SUMMER", "O", "D").agg(
-        ((((clock("SCHEDULED_ARRIVAL") - clock("SCHEDULED_DEPARTURE") - C("SCHEDULED_TIME")) / 60)
-          .round() + 12) % 24 - 12).mode().first().alias("SHIFT"))
+    """Airport clock minus Atlanta's, from scheduled times (arrival - departure - duration).
+
+    Airports are connected through their busiest routes first, so rare odd entries cannot decide
+    an airport's zone and the result does not depend on row order.
+    """
+    counts = frame.filter(C("SCHEDULED_TIME") > 0).group_by("SUMMER", "O", "D", (
+        (((clock("SCHEDULED_ARRIVAL") - clock("SCHEDULED_DEPARTURE") - C("SCHEDULED_TIME")) / 60).round() + 12) % 24 - 12
+    ).alias("SHIFT")).len()
     result = {}
     for summer in (False, True):
-        graph = defaultdict(list)
-        for _, o, d, shift in routes.filter(C("SUMMER") == summer).iter_rows():
-            graph[o].append((d, shift))
-            graph[d].append((o, -shift))
-        found, queue = {"ATL": 0}, deque(["ATL"])
+        votes = defaultdict(lambda: defaultdict(int))
+        for _, o, d, shift, n in counts.filter(C("SUMMER") == summer).iter_rows():
+            votes[o][d, shift] += n
+            votes[d][o, -shift] += n
+        found, queue = {}, [(0, "ATL", 0)]
         while queue:
-            a = queue.popleft()
-            for b, shift in graph[a]:
-                if b not in found:
-                    found[b] = found[a] + shift
-                    queue.append(b)
+            _, a, zone = heapq.heappop(queue)
+            if a not in found:
+                found[a] = zone
+                for (b, shift), n in votes[a].items():
+                    if b not in found:
+                        heapq.heappush(queue, (-n, b, zone + shift))
         result.update({(summer, a): v for a, v in found.items()})
     return result
 
@@ -168,9 +174,10 @@ def hour_sequence(events, left, dd, query, cut, hours=4):
 
 def build(raw, codes, sequences=False):
     """codes maps October's numeric airport identifiers to letters."""
-    day = pl.date(2015, C("MONTH"), C("DAY")).dt.ordinal_day().cast(pl.Int64)
-    frame = raw.select(RAW).with_row_index("ROW").with_columns(
-        day.alias("DOY"), ((day >= DST[0]) & (day < DST[1])).alias("SUMMER"),
+    year = C("YEAR") if "YEAR" in raw.columns else pl.lit(2015)
+    day = (pl.date(year, C("MONTH"), C("DAY")) - pl.date(2014, 12, 31)).dt.total_days().cast(pl.Int64)
+    frame = raw.with_row_index("ROW").with_columns(
+        day.alias("DOY"), (((day >= DST[0]) & (day < DST[1])) | (day >= DST[2])).alias("SUMMER"),
         C("ORIGIN_AIRPORT").replace(codes).alias("O"), C("DESTINATION_AIRPORT").replace(codes).alias("D"))
     shift = offsets(frame)
     airports = sorted(set(frame["O"].unique()) | set(frame["D"].unique()))

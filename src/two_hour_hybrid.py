@@ -11,6 +11,7 @@ so results are exploratory.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -24,8 +25,9 @@ from src.features.pipeline import CATEGORIES
 from src.features.schedule import digest
 from src.improve import CALENDAR, LAG, MANIFEST, add_month_cycle, history_features
 
-WORK = Path("data/two_hour")
-OUT = Path("results/two_hour")
+# src.clean_aircraft points these at corrected copies.
+WORK = Path(os.environ.get("TWO_HOUR_WORK", "data/two_hour"))
+OUT = Path(os.environ.get("TWO_HOUR_OUT", "results/two_hour"))
 # MONTH is left out: July-December values are never seen in January-June.
 TOKENS = ["AIRLINE", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "ROUTE", "FLIGHT_NUMBER",
           "DAY_OF_WEEK", "DEP_HOUR", "PART_OF_DAY",

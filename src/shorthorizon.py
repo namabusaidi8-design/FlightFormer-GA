@@ -41,8 +41,9 @@ def features(raw, horizon_hours):
 
     Times are local minutes. Every comparison is between events on one airport's clock.
     """
-    day = pl.date(2015, C("MONTH"), C("DAY")).dt.ordinal_day().cast(pl.Int64)
-    frame = raw.select(RAW_COLUMNS).with_row_index("FLIGHT_ID").with_columns(
+    year = C("YEAR") if "YEAR" in raw.columns else pl.lit(2015)
+    day = (pl.date(year, C("MONTH"), C("DAY")) - pl.date(2014, 12, 31)).dt.total_days().cast(pl.Int64)
+    frame = raw.with_row_index("FLIGHT_ID").with_columns(
         (day * 1440 + clock("SCHEDULED_DEPARTURE")).alias("DEP"),
         clock("SCHEDULED_ARRIVAL").alias("ARR_CLOCK"),
         pl.col("ORIGIN_AIRPORT", "DESTINATION_AIRPORT").cast(pl.String))

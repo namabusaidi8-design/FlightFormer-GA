@@ -58,7 +58,7 @@ def group_of(name):
 
 
 class FlightFormer(nn.Module):
-    def __init__(self, sizes, groups, dim=32, layers=3, heads=4, dropout=.1, temporal=False):
+    def __init__(self, sizes, groups, dim=32, layers=3, heads=4, dropout=.1, temporal=False, sequences=((4, 8), (4, 3))):
         super().__init__()
         self.register_buffer("offset", torch.tensor(np.r_[0, np.cumsum(sizes[:-1])]))
         self.tokens = nn.Embedding(sum(sizes), dim)
@@ -67,9 +67,10 @@ class FlightFormer(nn.Module):
         # Temporal attention: one token per earlier leg and per recent airport hour, with its position.
         self.temporal = temporal
         if temporal:
-            self.leg = nn.Sequential(nn.Linear(8, 64), nn.GELU(), nn.Linear(64, dim))
-            self.hour = nn.Sequential(nn.Linear(3, 64), nn.GELU(), nn.Linear(64, dim))
-        count = len(sizes) + len(groups) + (8 if temporal else 0)
+            self.leg = nn.Sequential(nn.Linear(sequences[0][1], 64), nn.GELU(), nn.Linear(64, dim))
+            if len(sequences) > 1:
+                self.hour = nn.Sequential(nn.Linear(sequences[1][1], 64), nn.GELU(), nn.Linear(64, dim))
+        count = len(sizes) + len(groups) + (sum(n for n, _ in sequences) if temporal else 0)
         self.place = nn.Parameter(torch.randn(count, dim) * .02)
         self.blocks = nn.Sequential(*(Block(dim, heads, dropout) for _ in range(layers)))
         self.head = nn.Sequential(nn.Linear(dim * count, 128), nn.GELU(), nn.Dropout(dropout), nn.Linear(128, 4))
@@ -81,7 +82,7 @@ class FlightFormer(nn.Module):
         parts = [p(torch.cat((x[:, g], log[:, g], gap[:, g].float()), 1)) for g, p in zip(self.groups, self.project)]
         t = [self.tokens(c + self.offset), torch.stack(parts, 1)]
         if self.temporal:
-            t += [self.leg(legs), self.hour(hours)]
+            t += [self.leg(legs)] + ([self.hour(hours)] if hours is not None else [])
         return self.head(self.blocks(torch.cat(t, 1) + self.place).flatten(1))
 
 
@@ -89,6 +90,7 @@ class Source:
     def __init__(self, raw):
         meta = np.load(WORK / "meta.npz")
         self.month, self.day, self.y = meta["month"], meta["day"], meta["y"]
+        self.usable = ~meta["suspect"] if "suspect" in meta else np.ones(len(self.y), bool)
         schema = json.loads((WORK / "schema.json").read_text())
         live = (WORK / "live.txt").read_text().split("\n")
         self.table, self.live = (np.load(WORK / f, mmap_mode="r") for f in ("tabular.npy", "live.npy"))
@@ -121,17 +123,22 @@ class Source:
         return base + tuple(torch.from_numpy(q[index].astype(np.float32)) for q in self.sequences) if self.temporal else base
 
 
+def make_model(data, setting):
+    groups = list(data.groups)
+    if setting["ft"]:
+        single = [data.names.index(n) for n in getattr(data, "single", SINGLE)]
+        groups = [[i for i in g if i not in single] for g in groups] + [[i] for i in single]
+        groups = [g for g in groups if g]
+    return FlightFormer(data.sizes, groups, setting["dim"], setting["layers"], setting["heads"], setting["dropout"], setting["temporal"],
+                        getattr(data, "shape", ((4, 8), (4, 3))))
+
+
 def fit(data, train, setting, epochs, batch, seed, label, limit=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     data.scale(train)
     data.temporal = setting["temporal"]
-    groups = list(data.groups)
-    if setting["ft"]:
-        single = [data.names.index(n) for n in SINGLE]
-        groups = [[i for i in g if i not in single] for g in groups] + [[i] for i in single]
-        groups = [g for g in groups if g]
-    model = FlightFormer(data.sizes, groups, setting["dim"], setting["layers"], setting["heads"], setting["dropout"], setting["temporal"])
+    model = make_model(data, setting)
     steps = min(epochs * (len(train) // batch), limit or 10**9)
     optimizer = torch.optim.AdamW(model.parameters(), lr=setting["lr"], weight_decay=1e-3)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, setting["lr"], total_steps=steps + 1, pct_start=.1)
@@ -201,23 +208,26 @@ def search(data):
 def train_all(data, args):
     chosen = OUT / "flightformer2_search.json"
     setting = json.loads(chosen.read_text())["best"] if chosen.exists() else BASE
+    tag = ""
+    if args.no_temporal:
+        setting, tag = dict(setting, temporal=False), "_no_temporal"
     result = np.full((len(data.y), 4), np.nan, dtype=np.float32)
     log = []
     ends = {3: 90, 6: 181, 9: OCTOBER_FIRST - 1}
     for fold, (last, scored, epochs) in enumerate(FOLDS):
-        train = np.flatnonzero(data.day <= ends[last] - LAG + 1)
+        train = np.flatnonzero((data.day <= ends[last] - LAG + 1) & data.usable)
         model, seconds = fit(data, train, setting, epochs, args.batch, 42, f"fold {fold}")
         index = np.flatnonzero(np.isin(data.month, scored))
         result[index] = score(model, data, index)
-        torch.save(model.state_dict(), WORK / f"flightformer2_{fold}.pt")
+        torch.save(model.state_dict(), WORK / f"flightformer2{tag}_{fold}.pt")
         check = index[data.month[index] == 10] if last == 9 else index
         rows = np.searchsorted(index, check)
         log.append(dict(trained_to_month=last, scored_months=scored, rows=len(train), epochs=epochs, seconds=seconds,
                         ap=float(average_precision_score(data.y[check], result[index][rows, 0])),
                         ap_months="October" if last == 9 else "all scored"))
         print(log[-1], flush=True)
-    np.save(WORK / "ff2.npy", result)
-    (OUT / "flightformer2.json").write_text(json.dumps(dict(
+    np.save(WORK / f"ff2{tag}.npy", result)
+    (OUT / f"flightformer2{tag}.json").write_text(json.dumps(dict(
         setting=setting, folds=log, parameters=sum(p.numel() for p in model.parameters()), outputs=OUTPUTS,
         groups=data.group_names), indent=2))
 
@@ -228,6 +238,7 @@ def main():
     parser.add_argument("--raw", default="data/raw/flights.csv")
     parser.add_argument("--batch", type=int, default=2048)
     parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--no-temporal", action="store_true", help="ablation: same model without the sequence tokens")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
     data = Source(args.raw)

@@ -1,0 +1,966 @@
+{
+  "xgboost_sequence": [
+    {
+      "feature": "CHAIN_CARRIED_DELAY",
+      "mean_abs": 0.4789109528064728,
+      "direction": 0.0590054815986768
+    },
+    {
+      "feature": "CHAIN_LAST_DELAY",
+      "mean_abs": 0.1746557652950287,
+      "direction": 0.70544780079713
+    },
+    {
+      "feature": "LEG1_KNOWN_DELAY",
+      "mean_abs": 0.1258166879415512,
+      "direction": 0.7511768985467452
+    },
+    {
+      "feature": "FLIGHT_RATE_28D",
+      "mean_abs": 0.11301969736814499,
+      "direction": 0.9386853025993289
+    },
+    {
+      "feature": "CARRIER_MEAN_3H",
+      "mean_abs": 0.09797448664903641,
+      "direction": 0.5099533875670864
+    },
+    {
+      "feature": "LEG1_GROUND_TIME",
+      "mean_abs": 0.0875178799033165,
+      "direction": -0.6341390918672631
+    },
+    {
+      "feature": "FLIGHT_RATE",
+      "mean_abs": 0.08457072079181671,
+      "direction": 0.9556091244690611
+    },
+    {
+      "feature": "ORIGIN_ARR_MEAN_120",
+      "mean_abs": 0.0765739157795906,
+      "direction": 0.3936753382365456
+    },
+    {
+      "feature": "CARRIER_ORIGIN_OVERDUE_SHARE",
+      "mean_abs": 0.07453947514295578,
+      "direction": 0.813122602148824
+    },
+    {
+      "feature": "SYSTEM_OVERDUE_SHARE",
+      "mean_abs": 0.06745944172143936,
+      "direction": 0.8611325961780609
+    },
+    {
+      "feature": "ROUTE_RATE_7D",
+      "mean_abs": 0.06666845828294754,
+      "direction": 0.8783421106222746
+    },
+    {
+      "feature": "ORIGIN_TAXI_OUT_90",
+      "mean_abs": 0.05526033416390419,
+      "direction": 0.8920158809184653
+    },
+    {
+      "feature": "DEPARTURES_HOUR",
+      "mean_abs": 0.05377648398280144,
+      "direction": 0.8723408855369262
+    },
+    {
+      "feature": "ORIGIN_OVERDUE_SHARE",
+      "mean_abs": 0.05345925688743591,
+      "direction": 0.8469520442987436
+    },
+    {
+      "feature": "TURNAROUND",
+      "mean_abs": 0.04754681512713432,
+      "direction": -0.2924424536934615
+    },
+    {
+      "feature": "INBOUND_DEP_DELAY",
+      "mean_abs": 0.04699091240763664,
+      "direction": 0.6326294661029107
+    },
+    {
+      "feature": "CARRIER_ROUTE_RATE",
+      "mean_abs": 0.04572870954871178,
+      "direction": 0.9371879135441227
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_LATE_60",
+      "mean_abs": 0.04472966492176056,
+      "direction": 0.9102624703386764
+    },
+    {
+      "feature": "DEST_OVERDUE_SHARE",
+      "mean_abs": 0.04382657632231712,
+      "direction": 0.8335663409092028
+    },
+    {
+      "feature": "MONTH_COS",
+      "mean_abs": 0.043437302112579346,
+      "direction": null
+    },
+    {
+      "feature": "LEG1_LEFT",
+      "mean_abs": 0.040145326405763626,
+      "direction": 0.5354058860250106
+    },
+    {
+      "feature": "LEG1_OVERDUE",
+      "mean_abs": 0.03734103590250015,
+      "direction": 0.9545698578529834
+    },
+    {
+      "feature": "SCHEDULED_TIME",
+      "mean_abs": 0.037153538316488266,
+      "direction": 0.9021102770182737
+    },
+    {
+      "feature": "SCHEDULED_DEPARTURE",
+      "mean_abs": 0.03588596358895302,
+      "direction": -0.7047771137643761
+    },
+    {
+      "feature": "DEST_ARR_MEAN_120",
+      "mean_abs": 0.034469619393348694,
+      "direction": 0.3358390632790405
+    },
+    {
+      "feature": "ARRIVALS_HOUR",
+      "mean_abs": 0.03353886306285858,
+      "direction": 0.8165680037056708
+    },
+    {
+      "feature": "CARRIER_N_3H",
+      "mean_abs": 0.03338119760155678,
+      "direction": 0.5758355286557796
+    },
+    {
+      "feature": "DESTINATION_AIRPORT_RATE_30D",
+      "mean_abs": 0.03309415280818939,
+      "direction": -0.33893641578934924
+    },
+    {
+      "feature": "ALL_RATE_3D",
+      "mean_abs": 0.032402876764535904,
+      "direction": -0.5965418954480378
+    },
+    {
+      "feature": "DAY",
+      "mean_abs": 0.03161054104566574,
+      "direction": -0.39934786453217885
+    },
+    {
+      "feature": "AIRLINE_ROUTE",
+      "mean_abs": 0.030161254107952118,
+      "direction": -0.4554515747164961
+    },
+    {
+      "feature": "HOUR_COS",
+      "mean_abs": 0.029402369633316994,
+      "direction": -0.8833312804824145
+    },
+    {
+      "feature": "CARRIER_ORIGIN_RATE",
+      "mean_abs": 0.02786814607679844,
+      "direction": 0.8780071054263425
+    },
+    {
+      "feature": "HOUR1_FLIGHTS",
+      "mean_abs": 0.026593957096338272,
+      "direction": -0.7692986752615549
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_MEAN_60",
+      "mean_abs": 0.025930162519216537,
+      "direction": 0.5817016090108522
+    },
+    {
+      "feature": "LEG3_KNOWN_DELAY",
+      "mean_abs": 0.025784580036997795,
+      "direction": 0.771386761071333
+    },
+    {
+      "feature": "INBOUND_OVERDUE",
+      "mean_abs": 0.02555244043469429,
+      "direction": -0.2245143224067217
+    },
+    {
+      "feature": "LEG1_DURATION",
+      "mean_abs": 0.024106120690703392,
+      "direction": 0.6032864208762682
+    },
+    {
+      "feature": "LEG2_GROUND_TIME",
+      "mean_abs": 0.023678887635469437,
+      "direction": 0.5631221799260037
+    },
+    {
+      "feature": "DISTANCE",
+      "mean_abs": 0.023366447538137436,
+      "direction": 0.8004910341832224
+    },
+    {
+      "feature": "FLIGHT_NUMBER",
+      "mean_abs": 0.02309218980371952,
+      "direction": -0.38793625787537794
+    },
+    {
+      "feature": "LEG1_HOURS_BEFORE",
+      "mean_abs": 0.022780658677220345,
+      "direction": -0.2057383105973319
+    },
+    {
+      "feature": "SYSTEM_DEP_MEAN_180",
+      "mean_abs": 0.022575076669454575,
+      "direction": -0.7035981274603258
+    },
+    {
+      "feature": "AIRLINE_RATE_30D",
+      "mean_abs": 0.02248973771929741,
+      "direction": -0.38516243879876555
+    },
+    {
+      "feature": "LEG4_KNOWN_DELAY",
+      "mean_abs": 0.022375034168362617,
+      "direction": 0.7430068924372635
+    },
+    {
+      "feature": "CARRIER_ROUTE_RATE_28D",
+      "mean_abs": 0.021379142999649048,
+      "direction": 0.8105740411731522
+    },
+    {
+      "feature": "DAY_OF_WEEK",
+      "mean_abs": 0.021211180835962296,
+      "direction": 0.16801269239489358
+    },
+    {
+      "feature": "DEST_OVERDUE",
+      "mean_abs": 0.020515277981758118,
+      "direction": 0.8212711057965119
+    },
+    {
+      "feature": "CHAIN_LEGS_WAITING",
+      "mean_abs": 0.020312342792749405,
+      "direction": -0.33250053816755354
+    },
+    {
+      "feature": "INBOUND_FROM_DEP_LATE_180",
+      "mean_abs": 0.020198313519358635,
+      "direction": 0.8066674446033062
+    },
+    {
+      "feature": "ORIGIN_HOUR_RATE",
+      "mean_abs": 0.02008443884551525,
+      "direction": 0.8153301026010235
+    },
+    {
+      "feature": "DEPARTURES_DAY",
+      "mean_abs": 0.019243020564317703,
+      "direction": 0.34383263939032827
+    },
+    {
+      "feature": "ROUTE_MEAN_MINUTES",
+      "mean_abs": 0.01802174746990204,
+      "direction": 0.7972700761173822
+    },
+    {
+      "feature": "ORIGIN_AIRPORT_MEAN_MINUTES",
+      "mean_abs": 0.01796833425760269,
+      "direction": -0.7381282925126278
+    },
+    {
+      "feature": "LEG3_GROUND_TIME",
+      "mean_abs": 0.017551682889461517,
+      "direction": 0.24870762281027237
+    },
+    {
+      "feature": "DESTINATION_AIRPORT_MEAN_MINUTES",
+      "mean_abs": 0.017511921003460884,
+      "direction": 0.3730483083987066
+    },
+    {
+      "feature": "AIRLINE_RATE",
+      "mean_abs": 0.01737898588180542,
+      "direction": -0.5428802236889897
+    },
+    {
+      "feature": "ORIGIN_N_3H",
+      "mean_abs": 0.017136303707957268,
+      "direction": -0.8046053258227143
+    },
+    {
+      "feature": "INBOUND_FROM_DEP_MEAN_180",
+      "mean_abs": 0.016698503866791725,
+      "direction": 0.40380017582056327
+    },
+    {
+      "feature": "LEG2_KNOWN_DELAY",
+      "mean_abs": 0.01644851826131344,
+      "direction": 0.3246589225824878
+    },
+    {
+      "feature": "SCHEDULED_ARRIVAL",
+      "mean_abs": 0.016411246731877327,
+      "direction": 0.21528130843560386
+    },
+    {
+      "feature": "MONTH_SIN",
+      "mean_abs": 0.01624823361635208,
+      "direction": null
+    },
+    {
+      "feature": "SYSTEM_OVERDUE",
+      "mean_abs": 0.01596292294561863,
+      "direction": 0.6320224808169539
+    },
+    {
+      "feature": "ORIGIN_OVERDUE",
+      "mean_abs": 0.015939677134156227,
+      "direction": 0.8317846791223498
+    },
+    {
+      "feature": "HOUR1_MEAN_DELAY",
+      "mean_abs": 0.015021207742393017,
+      "direction": 0.5063647289196676
+    },
+    {
+      "feature": "CHAIN_SLACK",
+      "mean_abs": 0.014863168820738792,
+      "direction": 0.8832314828088338
+    },
+    {
+      "feature": "AIRLINE",
+      "mean_abs": 0.01476161926984787,
+      "direction": -0.4928480982072885
+    },
+    {
+      "feature": "ORIGIN_AIRPORT_RATE_7D",
+      "mean_abs": 0.01472010463476181,
+      "direction": 0.4473936595893427
+    },
+    {
+      "feature": "CARRIER_ORIGIN_OVERDUE",
+      "mean_abs": 0.014636537991464138,
+      "direction": 0.8315513124138038
+    },
+    {
+      "feature": "ORIGIN_HOUR_RATE_28D",
+      "mean_abs": 0.014631679281592369,
+      "direction": 0.8170985653425641
+    },
+    {
+      "feature": "ORIGIN_DEP_MEAN_60",
+      "mean_abs": 0.014120509847998619,
+      "direction": 0.4261875117421405
+    },
+    {
+      "feature": "DESTINATION_AIRPORT",
+      "mean_abs": 0.013757418841123581,
+      "direction": 0.27532046117988535
+    },
+    {
+      "feature": "LEG2_HOURS_BEFORE",
+      "mean_abs": 0.013246447779238224,
+      "direction": 0.42865346723308256
+    },
+    {
+      "feature": "CHAIN_DEPTH",
+      "mean_abs": 0.013030736707150936,
+      "direction": 0.9032298658272783
+    },
+    {
+      "feature": "ORIGIN_DEP_LATE_60",
+      "mean_abs": 0.012904639355838299,
+      "direction": 0.5179641694360149
+    },
+    {
+      "feature": "FLIGHT_HISTORY_COUNT",
+      "mean_abs": 0.012281261384487152,
+      "direction": 0.3997431863099645
+    },
+    {
+      "feature": "SYSTEM_DEP_LATE_180",
+      "mean_abs": 0.011972581967711449,
+      "direction": -0.5017280255523159
+    },
+    {
+      "feature": "ORIGIN_AIRPORT_RATE",
+      "mean_abs": 0.011413071304559708,
+      "direction": -0.6964036509171788
+    },
+    {
+      "feature": "ORIGIN_DEP_MEAN_360",
+      "mean_abs": 0.010798279196023941,
+      "direction": 0.7457406194745825
+    },
+    {
+      "feature": "AIRLINE_RATE_7D",
+      "mean_abs": 0.01074131391942501,
+      "direction": 0.38389332887369376
+    },
+    {
+      "feature": "ROUTE",
+      "mean_abs": 0.01017691008746624,
+      "direction": -0.16030646847095079
+    },
+    {
+      "feature": "AIRLINE_MEAN_MINUTES",
+      "mean_abs": 0.010171575471758842,
+      "direction": -0.5212137623154927
+    },
+    {
+      "feature": "DEST_HOUR_RATE",
+      "mean_abs": 0.009987588971853256,
+      "direction": 0.7706071792269262
+    },
+    {
+      "feature": "LEG2_DURATION",
+      "mean_abs": 0.009603274054825306,
+      "direction": 0.7893515367510354
+    },
+    {
+      "feature": "HOUR2_FLIGHTS",
+      "mean_abs": 0.009529330767691135,
+      "direction": -0.4885950561400708
+    },
+    {
+      "feature": "CARRIER_ORIGIN_RATE_28D",
+      "mean_abs": 0.009477092884480953,
+      "direction": 0.5418612238046864
+    },
+    {
+      "feature": "HOUR4_MEAN_DELAY",
+      "mean_abs": 0.009418955072760582,
+      "direction": 0.4455391763903075
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_LATE_180",
+      "mean_abs": 0.009251842275261879,
+      "direction": 0.5810349634401366
+    },
+    {
+      "feature": "CARRIER_RATE_3H",
+      "mean_abs": 0.00907040573656559,
+      "direction": 0.49990701738582
+    },
+    {
+      "feature": "ORIGIN_DEP_LATE_360",
+      "mean_abs": 0.009054535068571568,
+      "direction": 0.6270108623749364
+    },
+    {
+      "feature": "DEST_DEP_LATE_60",
+      "mean_abs": 0.008966701105237007,
+      "direction": 0.786905672047545
+    },
+    {
+      "feature": "DEP_HOUR",
+      "mean_abs": 0.008889062330126762,
+      "direction": -0.8064685779083275
+    },
+    {
+      "feature": "ORIGIN_AIRPORT",
+      "mean_abs": 0.00830470584332943,
+      "direction": -0.35048882344475496
+    },
+    {
+      "feature": "ORIGIN_RATE_3D",
+      "mean_abs": 0.008163885213434696,
+      "direction": -0.3957091721739662
+    },
+    {
+      "feature": "HOUR4_FLIGHTS",
+      "mean_abs": 0.008063467219471931,
+      "direction": -0.18431931180561775
+    },
+    {
+      "feature": "LEG2_LANDED",
+      "mean_abs": 0.007772144395858049,
+      "direction": -0.557777246120186
+    },
+    {
+      "feature": "HOUR_SIN",
+      "mean_abs": 0.007439177483320236,
+      "direction": 0.8627534840444316
+    },
+    {
+      "feature": "DESTINATION_AIRPORT_RATE",
+      "mean_abs": 0.0071603660471737385,
+      "direction": -0.18834538158541533
+    },
+    {
+      "feature": "CARRIER_RATE_3D",
+      "mean_abs": 0.007028729189187288,
+      "direction": -0.09915429511917476
+    },
+    {
+      "feature": "HOUR3_MEAN_DELAY",
+      "mean_abs": 0.006675229873508215,
+      "direction": 0.0857763710687544
+    },
+    {
+      "feature": "LEG2_OVERDUE",
+      "mean_abs": 0.006517029367387295,
+      "direction": -0.5546569405414764
+    },
+    {
+      "feature": "DESTINATION_AIRPORT_RATE_7D",
+      "mean_abs": 0.006331203505396843,
+      "direction": -0.13830358290514608
+    },
+    {
+      "feature": "ORIGIN_AIRPORT_RATE_30D",
+      "mean_abs": 0.006261761300265789,
+      "direction": 0.07088897848882784
+    },
+    {
+      "feature": "HOUR2_MEAN_DELAY",
+      "mean_abs": 0.005893378052860498,
+      "direction": 0.38434330513100373
+    },
+    {
+      "feature": "ROUTE_RATE_30D",
+      "mean_abs": 0.005734972655773163,
+      "direction": -0.0663506445485965
+    },
+    {
+      "feature": "LEG2_LEFT",
+      "mean_abs": 0.005553766619414091,
+      "direction": 0.8194817324590258
+    },
+    {
+      "feature": "SEASON",
+      "mean_abs": 0.005452845711261034,
+      "direction": null
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_MEAN_180",
+      "mean_abs": 0.005244409665465355,
+      "direction": 0.47691736937288076
+    },
+    {
+      "feature": "DEST_HOUR_RATE_28D",
+      "mean_abs": 0.005111220758408308,
+      "direction": 0.5346695048416567
+    },
+    {
+      "feature": "LEG4_GROUND_TIME",
+      "mean_abs": 0.005049569066613913,
+      "direction": 0.39168959196273684
+    },
+    {
+      "feature": "DEST_DEP_MEAN_180",
+      "mean_abs": 0.004992683883756399,
+      "direction": 0.13522757060446694
+    },
+    {
+      "feature": "ORIGIN_MEAN_3H",
+      "mean_abs": 0.00490046851336956,
+      "direction": 0.051373142637150045
+    },
+    {
+      "feature": "DEST_DEP_MEAN_60",
+      "mean_abs": 0.004733238369226456,
+      "direction": 0.3243184257124846
+    },
+    {
+      "feature": "SYSTEM_DEP_MEAN_60",
+      "mean_abs": 0.00446108914911747,
+      "direction": 0.1499747926806924
+    },
+    {
+      "feature": "ORIGIN_RATE_3H",
+      "mean_abs": 0.004064879380166531,
+      "direction": -0.060359135219393914
+    },
+    {
+      "feature": "LEG4_HOURS_BEFORE",
+      "mean_abs": 0.004049775656312704,
+      "direction": 0.544410932335361
+    },
+    {
+      "feature": "ROUTE_RATE",
+      "mean_abs": 0.004026126116514206,
+      "direction": 0.18944554424821927
+    },
+    {
+      "feature": "LEG3_DURATION",
+      "mean_abs": 0.003834082977846265,
+      "direction": 0.5343885266063281
+    },
+    {
+      "feature": "PART_OF_DAY",
+      "mean_abs": 0.003792699659243226,
+      "direction": 0.21398846336138122
+    },
+    {
+      "feature": "SYSTEM_DEP_LATE_60",
+      "mean_abs": 0.0037897948641330004,
+      "direction": 0.42765489830930487
+    },
+    {
+      "feature": "HOUR3_FLIGHTS",
+      "mean_abs": 0.0037259396631270647,
+      "direction": 0.02663804558626057
+    },
+    {
+      "feature": "LEG3_HOURS_BEFORE",
+      "mean_abs": 0.003499966813251376,
+      "direction": 0.3544428801481803
+    },
+    {
+      "feature": "LEG4_DURATION",
+      "mean_abs": 0.0034122413489967585,
+      "direction": 0.6471899639769673
+    },
+    {
+      "feature": "LEG1_LANDED",
+      "mean_abs": 0.003328139428049326,
+      "direction": -0.5704417270981135
+    },
+    {
+      "feature": "INBOUND_ARR_DELAY",
+      "mean_abs": 0.0032455238979309797,
+      "direction": -0.28754228070918547
+    },
+    {
+      "feature": "HOUR1_LATE_SHARE",
+      "mean_abs": 0.003122600493952632,
+      "direction": 0.4077244029659664
+    },
+    {
+      "feature": "INBOUND_ARRIVED",
+      "mean_abs": 0.0026888945139944553,
+      "direction": -0.7337326544758891
+    },
+    {
+      "feature": "HOUR2_LATE_SHARE",
+      "mean_abs": 0.0023554807994514704,
+      "direction": -0.046915295369620545
+    },
+    {
+      "feature": "ARR_HOUR",
+      "mean_abs": 0.002057173987850547,
+      "direction": 0.13875046863207582
+    },
+    {
+      "feature": "DEST_DEP_LATE_180",
+      "mean_abs": 0.0019918493926525116,
+      "direction": 0.5174379151296171
+    },
+    {
+      "feature": "HOUR4_LATE_SHARE",
+      "mean_abs": 0.0018708428833633661,
+      "direction": 0.2932541431409915
+    },
+    {
+      "feature": "WEEKEND",
+      "mean_abs": 0.0018448147457093,
+      "direction": -0.2727525045743099
+    },
+    {
+      "feature": "HOUR3_LATE_SHARE",
+      "mean_abs": 0.001446353504434228,
+      "direction": -0.254290078985868
+    },
+    {
+      "feature": "PEAK_HOUR",
+      "mean_abs": 0.0013581750681623816,
+      "direction": 0.7210446738040063
+    },
+    {
+      "feature": "LEG3_LANDED",
+      "mean_abs": 0.0011865721317008138,
+      "direction": -0.030612124885525293
+    },
+    {
+      "feature": "US_HOLIDAY",
+      "mean_abs": 0.0010906036477535963,
+      "direction": -0.7915036754611043
+    },
+    {
+      "feature": "LEG4_LANDED",
+      "mean_abs": 0.0006144557264633477,
+      "direction": -0.7477547361877744
+    },
+    {
+      "feature": "LEG3_OVERDUE",
+      "mean_abs": 0.00034277865779586136,
+      "direction": -0.31154817695390846
+    },
+    {
+      "feature": "DISTANCE_BAND",
+      "mean_abs": 0.00014954316429793835,
+      "direction": -0.22059966045211601
+    },
+    {
+      "feature": "LEG1_EXISTS",
+      "mean_abs": 9.288078581448644e-05,
+      "direction": -0.2954650995816467
+    },
+    {
+      "feature": "LEG4_EXISTS",
+      "mean_abs": 4.8317677283193916e-05,
+      "direction": -0.2140915910154263
+    },
+    {
+      "feature": "LEG3_LEFT",
+      "mean_abs": 4.1048195271287113e-05,
+      "direction": 0.2999346764041025
+    },
+    {
+      "feature": "LEG4_OVERDUE",
+      "mean_abs": 6.362116891978076e-06,
+      "direction": -0.0504585627789574
+    },
+    {
+      "feature": "LEG2_EXISTS",
+      "mean_abs": 0.0,
+      "direction": null
+    },
+    {
+      "feature": "LEG3_EXISTS",
+      "mean_abs": 0.0,
+      "direction": null
+    },
+    {
+      "feature": "LEG4_LEFT",
+      "mean_abs": 0.0,
+      "direction": null
+    }
+  ],
+  "hybrid_ga": [
+    {
+      "feature": "T_LATE15",
+      "mean_abs": 0.41555172204971313,
+      "direction": 0.9725296775605544
+    },
+    {
+      "feature": "CHAIN_CARRIED_DELAY",
+      "mean_abs": 0.2812518775463104,
+      "direction": 0.0759698628329086
+    },
+    {
+      "feature": "T_MINUTES",
+      "mean_abs": 0.17264248430728912,
+      "direction": 0.9371654849676615
+    },
+    {
+      "feature": "CHAIN_LAST_DELAY",
+      "mean_abs": 0.1092735156416893,
+      "direction": 0.6758166488775863
+    },
+    {
+      "feature": "MONTH_COS",
+      "mean_abs": 0.10667072981595993,
+      "direction": null
+    },
+    {
+      "feature": "INBOUND_DEP_DELAY",
+      "mean_abs": 0.09429920464754105,
+      "direction": 0.5709352881564199
+    },
+    {
+      "feature": "ROUTE_RATE_30D",
+      "mean_abs": 0.09024786204099655,
+      "direction": 0.9046905175026101
+    },
+    {
+      "feature": "FLIGHT_RATE",
+      "mean_abs": 0.07327789068222046,
+      "direction": 0.9485583457560355
+    },
+    {
+      "feature": "ORIGIN_OVERDUE_SHARE",
+      "mean_abs": 0.06370929628610611,
+      "direction": 0.874063530690362
+    },
+    {
+      "feature": "SCHEDULED_DEPARTURE",
+      "mean_abs": 0.05723617225885391,
+      "direction": -0.6520889835650319
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_MEAN_60",
+      "mean_abs": 0.05331982299685478,
+      "direction": 0.6509756605166374
+    },
+    {
+      "feature": "ORIGIN_DEP_MEAN_360",
+      "mean_abs": 0.05079532787203789,
+      "direction": 0.46677199368292815
+    },
+    {
+      "feature": "SCHEDULED_TIME",
+      "mean_abs": 0.03983866423368454,
+      "direction": 0.7869731424754355
+    },
+    {
+      "feature": "CARRIER_ORIGIN_RATE",
+      "mean_abs": 0.03852509707212448,
+      "direction": 0.8210397210003293
+    },
+    {
+      "feature": "ORIGIN_HOUR_RATE_28D",
+      "mean_abs": 0.03782849758863449,
+      "direction": 0.8790032866231771
+    },
+    {
+      "feature": "TURNAROUND",
+      "mean_abs": 0.03632190823554993,
+      "direction": 0.25993416094617977
+    },
+    {
+      "feature": "AIRLINE_RATE",
+      "mean_abs": 0.03504101559519768,
+      "direction": -0.6952226020477444
+    },
+    {
+      "feature": "ORIGIN_OVERDUE",
+      "mean_abs": 0.034716080874204636,
+      "direction": 0.8617936795234173
+    },
+    {
+      "feature": "SYSTEM_DEP_LATE_60",
+      "mean_abs": 0.03218241035938263,
+      "direction": 0.5206430621558547
+    },
+    {
+      "feature": "MONTH_SIN",
+      "mean_abs": 0.0321236290037632,
+      "direction": null
+    },
+    {
+      "feature": "INBOUND_FROM_DEP_MEAN_180",
+      "mean_abs": 0.03042641095817089,
+      "direction": 0.44798569752035927
+    },
+    {
+      "feature": "T_LATE30",
+      "mean_abs": 0.029386676847934723,
+      "direction": 0.8240867501902833
+    },
+    {
+      "feature": "CHAIN_LEGS_WAITING",
+      "mean_abs": 0.024317007511854172,
+      "direction": 0.6946607307868229
+    },
+    {
+      "feature": "SYSTEM_DEP_MEAN_180",
+      "mean_abs": 0.023353544995188713,
+      "direction": -0.2332173067948907
+    },
+    {
+      "feature": "DEST_DEP_LATE_60",
+      "mean_abs": 0.023344237357378006,
+      "direction": 0.813106975971343
+    },
+    {
+      "feature": "HOUR_COS",
+      "mean_abs": 0.02314171940088272,
+      "direction": -0.9374775289205608
+    },
+    {
+      "feature": "AIRLINE_ALL_DEP_MEAN_180",
+      "mean_abs": 0.022923976182937622,
+      "direction": 0.5282915383773328
+    },
+    {
+      "feature": "ORIGIN_N_3H",
+      "mean_abs": 0.02154708094894886,
+      "direction": -0.4637142041704125
+    },
+    {
+      "feature": "FLIGHT_HISTORY_COUNT",
+      "mean_abs": 0.02133408561348915,
+      "direction": 0.6666967728863746
+    },
+    {
+      "feature": "WEEKEND",
+      "mean_abs": 0.021331412717700005,
+      "direction": -0.9042918894436653
+    },
+    {
+      "feature": "DESTINATION_AIRPORT",
+      "mean_abs": 0.01922294683754444,
+      "direction": 0.014967191108413705
+    },
+    {
+      "feature": "SCHEDULED_ARRIVAL",
+      "mean_abs": 0.018717387691140175,
+      "direction": 0.08154150138029853
+    },
+    {
+      "feature": "FLIGHT_NUMBER",
+      "mean_abs": 0.018701596185564995,
+      "direction": -0.3023034418182521
+    },
+    {
+      "feature": "ROUTE",
+      "mean_abs": 0.018551992252469063,
+      "direction": -0.3654889632946597
+    },
+    {
+      "feature": "ROUTE_RATE",
+      "mean_abs": 0.01848600059747696,
+      "direction": -0.7015570748069925
+    },
+    {
+      "feature": "DESTINATION_AIRPORT_MEAN_MINUTES",
+      "mean_abs": 0.01775222085416317,
+      "direction": -0.12022665180403905
+    },
+    {
+      "feature": "ORIGIN_AIRPORT_RATE_30D",
+      "mean_abs": 0.016445502638816833,
+      "direction": -0.0019584217107515216
+    },
+    {
+      "feature": "SYSTEM_DEP_MEAN_60",
+      "mean_abs": 0.015040592290461063,
+      "direction": 0.4536314948766181
+    },
+    {
+      "feature": "ORIGIN_HOUR_RATE",
+      "mean_abs": 0.013246660120785236,
+      "direction": -0.2957276220730697
+    },
+    {
+      "feature": "DEST_HOUR_RATE",
+      "mean_abs": 0.011347158811986446,
+      "direction": 0.278267211745221
+    },
+    {
+      "feature": "SYSTEM_DEP_LATE_180",
+      "mean_abs": 0.00972374901175499,
+      "direction": 0.26476096843859304
+    },
+    {
+      "feature": "INBOUND_ARR_DELAY",
+      "mean_abs": 0.004126848187297583,
+      "direction": 0.31497440839108815
+    },
+    {
+      "feature": "INBOUND_ARRIVED",
+      "mean_abs": 0.0036007110029459,
+      "direction": -0.823119834798954
+    },
+    {
+      "feature": "DISTANCE_BAND",
+      "mean_abs": 0.0029530252795666456,
+      "direction": -0.3555099219592937
+    },
+    {
+      "feature": "ARR_HOUR",
+      "mean_abs": 0.0029281135648489,
+      "direction": 0.39818775472482343
+    },
+    {
+      "feature": "US_HOLIDAY",
+      "mean_abs": 0.0022331231739372015,
+      "direction": -0.7672723714904354
+    }
+  ]
+}

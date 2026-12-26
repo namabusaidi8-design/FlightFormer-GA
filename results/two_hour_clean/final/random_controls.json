@@ -1,0 +1,10 @@
+{
+  "test_ap": [
+    0.6596,
+    0.6565,
+    0.6601,
+    0.654,
+    0.6611
+  ],
+  "note": "five random subsets with the GA's size, all keeping the same number of Transformer outputs, seed 42"
+}

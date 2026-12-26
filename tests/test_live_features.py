@@ -41,3 +41,4 @@ def test_changing_the_future_changes_nothing():
             np.testing.assert_equal(after[name][i], base[name][i], err_msg=name)
             used += np.isfinite(base[name][i])
     assert used > 100 and legs[:, :, 1:4].any(axis=(0, 1)).all() and hours.any()
+

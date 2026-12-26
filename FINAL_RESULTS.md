@@ -1,3 +1,5 @@
+> **Superseded.** The two-hour scores in this file are inflated by a leak from late aircraft swaps. Use `CORRECTED_RESULTS.md`.
+
 # Final two-hour results
 
 Second research question: prediction two hours before departure. The day-ahead task stays the main experiment and is

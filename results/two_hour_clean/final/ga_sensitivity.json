@@ -1,0 +1,82 @@
+[
+  {
+    "change": "base",
+    "columns": 51,
+    "transformer_outputs": 2,
+    "quality": 0.5627423609977069,
+    "evaluations": 82,
+    "search_seconds": 190.45360965500004,
+    "october_ap": 0.5524054715157763,
+    "october_f1": 0.5058114045770292
+  },
+  {
+    "change": "population 24",
+    "columns": 45,
+    "transformer_outputs": 3,
+    "quality": 0.5632540632784653,
+    "evaluations": 178,
+    "search_seconds": 442.30887806900137,
+    "october_ap": 0.5545550638986104,
+    "october_f1": 0.5083628747922492
+  },
+  {
+    "change": "generations 16",
+    "columns": 51,
+    "transformer_outputs": 2,
+    "quality": 0.5627423609977069,
+    "evaluations": 162,
+    "search_seconds": 398.5978639150053,
+    "october_ap": 0.5524054715157763,
+    "october_f1": 0.5058114045770292
+  },
+  {
+    "change": "mutation 0.01",
+    "columns": 47,
+    "transformer_outputs": 2,
+    "quality": 0.5617022861813992,
+    "evaluations": 66,
+    "search_seconds": 164.87858836800297,
+    "october_ap": 0.5527204974942002,
+    "october_f1": 0.5069467911521341
+  },
+  {
+    "change": "mutation 0.15",
+    "columns": 49,
+    "transformer_outputs": 2,
+    "quality": 0.563065818438534,
+    "evaluations": 82,
+    "search_seconds": 212.66695530700235,
+    "october_ap": 0.5553966656460814,
+    "october_f1": 0.5085753180393247
+  },
+  {
+    "change": "crossover 0.9",
+    "columns": 47,
+    "transformer_outputs": 2,
+    "quality": 0.5629126482346052,
+    "evaluations": 82,
+    "search_seconds": 197.73519811400183,
+    "october_ap": 0.5521016406612888,
+    "october_f1": 0.5056954094999431
+  },
+  {
+    "change": "size penalty 0",
+    "columns": 51,
+    "transformer_outputs": 3,
+    "quality": 0.5633017218849472,
+    "evaluations": 82,
+    "search_seconds": 190.2855067749988,
+    "october_ap": 0.5533371136353337,
+    "october_f1": 0.5065402510754105
+  },
+  {
+    "change": "size penalty 0.02",
+    "columns": 42,
+    "transformer_outputs": 2,
+    "quality": 0.561666427543515,
+    "evaluations": 82,
+    "search_seconds": 177.05380220600637,
+    "october_ap": 0.5524426880057269,
+    "october_f1": 0.5069959006139457
+  }
+]
