@@ -15,6 +15,41 @@ its previous flight was scheduled to end less than 25 minutes before this depart
 16.6% of the rest, so a late swap gave the answer away. The corrected models never train on those flights, and their aircraft inputs are hidden when scoring.
 Swaps that leave a plausible schedule cannot be detected, so some leakage may remain. The model without aircraft inputs is the lower bound.
 
+## Third unseen test: July-September 2016
+
+1,437,963 flights, 19.16% delayed. Scored once under `VALIDATION_PLAN_JUL_SEP_2016.md`, which was committed before these files were opened. Models, routing rules and thresholds were frozen on 2015 data.
+
+| Model | Flights sent to the Transformer | AP | ROC-AUC | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|---|---|---|
+| XGBoost | 0% | 67.60% | 84.13% | 53.48% | 66.27% | 59.19% | 82.49% |
+| LightGBM | 0% | 67.67% | 84.15% | 53.28% | 66.68% | 59.23% | 82.41% |
+| XGBoost + sequences | 0% | 68.13% | 84.44% | 53.93% | 66.86% | 59.70% | 82.71% |
+| FT-Transformer | 100% | 68.37% | 84.46% | 52.68% | 68.08% | 59.40% | 82.17% |
+| FlightFormer-GA | 100% | 68.26% | 84.41% | 50.65% | 69.83% | 58.72% | 81.18% |
+| **FlightFormer-Fusion** | 100% | 68.68% | 84.71% | 54.51% | 66.99% | 60.11% | 82.96% |
+| Selective Fusion, score bands, 50% budget | 66.86% | 68.67% | 84.67% | 54.51% | 66.99% | 60.11% | 82.96% |
+| Selective Fusion, score bands, 10% budget | 20.54% | 68.51% | 84.51% | 54.45% | 66.44% | 59.85% | 82.92% |
+| Selective Fusion, distance rule, 50% budget | 61.73% | 68.56% | 84.67% | 54.51% | 66.99% | 60.11% | 82.96% |
+| Selective Fusion, distance rule, 10% budget | 15.19% | 68.26% | 84.50% | 54.54% | 66.95% | 60.11% | 82.97% |
+
+Always predicting "on time" gives 80.84% accuracy. Random routing of the same number of flights gives 68.50% AP at the 50% budget and 68.25% at 10% (ten seeds).
+
+| Planned comparison | AP difference (95% interval) | Holm p | F1 difference | Holm p |
+|---|---|---|---|---|
+| FlightFormer-Fusion vs XGBoost | +1.080 (+0.986 to +1.178) | 0.001 | +0.918 | 0.001 |
+| FlightFormer-Fusion vs XGBoost + sequences | +0.548 (+0.492 to +0.609) | 0.001 | +0.409 | 0.001 |
+| FlightFormer-Fusion vs FT-Transformer | +0.307 (+0.254 to +0.368) | 0.001 | +0.709 | 0.001 |
+| FlightFormer-Fusion vs FlightFormer-GA | +0.418 (+0.343 to +0.507) | 0.001 | +1.393 | 0.001 |
+| Selective Fusion, score bands, 50% budget vs FlightFormer-Fusion | -0.010 (-0.015 to -0.006) | 0.001 | +0.000 | 1.000 |
+| Selective Fusion, score bands, 50% budget vs Selective Fusion, distance rule, 50% budget | +0.117 (+0.098 to +0.137) | 0.001 | +0.000 | 1.000 |
+| Selective Fusion, score bands, 10% budget vs Selective Fusion, distance rule, 10% budget | +0.248 (+0.203 to +0.285) | 0.001 | -0.260 | 0.001 |
+
+Selective Fusion with score bands at the 50% budget **meets** the test set beforehand: the lower end of its AP difference from full Fusion must be above -0.10 points.
+
+- **Fusion beats XGBoost by about one AP point for the third time.** Its lead over XGBoost with sequences is about 0.5 points, and over the Transformer 0.3.
+- **Selective Fusion at the 50% budget is as good as full Fusion in practice.** On these dates it sent 67% of flights to the Transformer, more than the 50% planned, because more flights had high scores. The speed-up would be smaller than the 1.7x measured on April-June flights.
+- At the 10% budget the score-band rule has a higher AP than the distance rule but a lower F1, so neither is better on both.
+
 ## Second unseen test: April-June 2016
 
 1,417,025 flights, 16.93% delayed. Scored once under `VALIDATION_PLAN_APR_JUN_2016.md`, which was committed before these outcomes were opened. Models and thresholds were frozen on 2015 data. A first run stopped for lack of memory after printing only Random Forest's AP; it was repeated with the simple baselines moved to a separate run and nothing else changed.
@@ -533,9 +568,89 @@ The last three columns are predicted delay probabilities for one randomly chosen
 | Dimension 16 | 42 | 67.22% |
 | Dimension 64 | 42 | 67.46% |
 
-## Selective fusion: a faster version (April-June 2016, exploratory)
+## Where Fusion helps
 
-XGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. The boundary and thresholds come from October 2015. Times are the median of five real runs on 100,000 flights (2 CPU cores), including reading the prepared inputs. Peak memory was about 3,064 MiB for every setting, because both models stay loaded.
+XGBoost here is the version with sequences, the one inside Fusion. Each model uses its own October threshold.
+
+| Period | Models agree | Delays newly caught | Delays newly missed | False alarms removed | False alarms added | Net fewer errors |
+|---|---|---|---|---|---|---|
+| October 2015 | 96.39% | 730 | 1,419 | 4,353 | 1,751 | 1,913 |
+| Nov-Dec 2015 | 94.93% | 2,573 | 3,969 | 11,677 | 6,042 | 4,239 |
+| Jan-Mar 2016 | 94.59% | 5,416 | 3,252 | 10,763 | 14,023 | -1,096 |
+| Apr-Jun 2016 | 94.60% | 5,404 | 3,383 | 12,104 | 15,115 | -990 |
+| Jul-Sep 2016 | 94.19% | 5,010 | 4,657 | 17,514 | 14,140 | 3,727 |
+
+The two models make the same decision on about 95% of flights, so Fusion can only change a few. **At a fixed threshold it does not always make fewer errors.** In 2015 it mainly removed false alarms. In January-June 2016 it caught more delays but gave more false alarms. In July-September 2016 it again mainly removed false alarms.
+
+**October 2015, by which model is right:**
+
+| Group | Delayed flights | Fusion right | On-time flights | Fusion right |
+|---|---|---|---|---|
+| Both right | 24,742 | 24,723 | 355,874 | 355,874 |
+| Only XGBoost right | 2,342 | 942 | 5,150 | 3,399 |
+| Only the Transformer right | 1,751 | 730 | 6,637 | 4,302 |
+| Both wrong | 25,526 | 0 | 18,040 | 51 |
+
+**Same number of flights checked (April-June 2016).** This removes the effect of the threshold. The budgets are examples, not real staffing.
+
+| Checked each day | XGBoost + sequences | FT-Transformer | Fusion |
+|---|---|---|---|
+| 50 per 1,000 | 60,249 delays (85.04% right) | 60,377 delays (85.22% right) | 60,531 delays (85.44% right) |
+| 100 per 1,000 | 97,794 delays (69.01% right) | 98,108 delays (69.24% right) | 98,557 delays (69.55% right) |
+| 200 per 1,000 | 144,176 delays (50.87% right) | 143,826 delays (50.75% right) | 144,766 delays (51.08% right) |
+
+**October groups chosen before looking:**
+
+| Group | Flights | Delayed | XGBoost AP | Fusion AP | Net fewer errors per 10,000 |
+|---|---|---|---|---|---|
+| Morning (before 12:00) | 155,305 | 7.36% | 31.06% | 31.18% | -1 |
+| Evening (from 18:00) | 123,805 | 16.50% | 65.36% | 65.97% | +95 |
+| Incoming flight landed | 90,748 | 6.31% | 17.99% | 18.55% | +22 |
+| Incoming flight still to land | 311,848 | 12.57% | 60.00% | 60.64% | +48 |
+| No incoming-flight information | 37,466 | 25.17% | 54.68% | 55.11% | +59 |
+
+## Selective Fusion: two routing rules
+
+XGBoost scores every flight. The rule then picks which flights also go to the Transformer, using only the XGBoost score.
+
+- **Distance rule:** flights closest to the alert threshold (measured in log-odds) go first.
+- **Score-band rule:** scores are split into ten bands. Bands where Fusion reduced the squared error most go first, then distance.
+
+Both rules, their cutoffs and the thresholds were learned on 1-14 October 2015 (221,109 flights) and compared on 15-28 October (218,953 flights). October had been examined before, so this is development data. Times are medians of ten paired runs on 100,000 flights.
+
+| Rule | Budget | Late October AP | Loss | Apr-Jun 2016: routed | AP | F1 | Seconds | Speed vs full Fusion (95% interval) |
+|---|---|---|---|---|---|---|---|---|
+| None (XGBoost + sequences) | 0% | 55.30% | 0.64 | 0.00% | 64.44% | 57.27% | 0.5 | 15.7x (13.6 to 16.6) |
+| Distance | 10% | 55.47% | 0.46 | 13.42% | 64.56% | 57.32% | 1.5 | 5.5x (4.8 to 5.9) |
+| Distance | 20% | 55.63% | 0.30 | 25.93% | 64.67% | 57.30% | 2.5 | 3.2x (2.9 to 3.4) |
+| Distance | 30% | 55.73% | 0.20 | 37.18% | 64.74% | 57.30% | 3.4 | 2.4x (2.3 to 2.6) |
+| Distance | 50% | 55.82% | 0.12 | 56.87% | 64.82% | 57.30% | 5.1 | 1.7x (1.5 to 1.8) |
+| All (full Fusion) | 100% | 55.94% | 0.00 | 100.00% | 64.91% | 57.30% | 8.2 | 1.0x (1.0 to 1.0) |
+| Score bands | 10% | 55.64% | 0.30 | 16.70% | 64.75% | 57.36% | 1.8 | 4.4x (4.1 to 5.0) |
+| Score bands | 20% | 55.67% | 0.27 | 26.72% | 64.76% | 57.36% | 2.5 | 3.2x (2.7 to 3.6) |
+| Score bands | 30% | 55.74% | 0.20 | 37.83% | 64.79% | 57.36% | 3.3 | 2.5x (2.2 to 2.8) |
+| Score bands | 50% | 55.91% | 0.03 | 60.07% | 64.90% | 57.30% | 5.1 | 1.7x (1.6 to 1.7) |
+
+- **The score-band rule at the 50% budget is the only faster version that passes the limit** of 0.10 AP points on late October.
+- The score-band rule beats the distance rule in AP at every budget, on late October and on April-June 2016.
+- Random routing (ten seeds) on April-June gives 64.51% at 10%, 64.56% at 20%, 64.62% at 30%, 64.71% at 50%. Both rules do better.
+- On April-June, F1 changes by only about 0.1 points across all versions.
+- F1 here differs slightly from other tables because these thresholds come from half of October.
+
+### Speed at three sizes
+
+Intel(R) Xeon(R) Processor @ 2.10GHz, 2 cores, no GPU, 8 GB RAM, 2 threads, Transformer batches of 8,192. Python 3.13.18, PyTorch 2.16.0+cu132, XGBoost 3.5.0. Peak memory about 3,201 MiB for every version. Times cover reading prepared inputs, both models, routing and merging, not building the features from raw data.
+
+| Version | 10,000 flights | 50,000 flights | 100,000 flights (middle half) | Flights per second |
+|---|---|---|---|---|
+| XGBoost + sequences | 0.06 s | 0.26 s | 0.51 s (0.49 to 0.62) | 196,380 |
+| Selective, bands, 10% | 0.17 s | 0.89 s | 1.78 s (1.70 to 1.97) | 56,331 |
+| Selective, bands, 50% | 0.44 s | 2.36 s | 5.09 s (4.89 to 5.25) | 19,631 |
+| Full Fusion | 0.74 s | 3.74 s | 8.20 s (7.72 to 8.59) | 12,189 |
+
+## First Selective Fusion test (distance rule only, April-June 2016)
+
+Kept for the record. The section above repeats it with a fairer design. XGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. The boundary and thresholds come from October 2015. Times are the median of five real runs on 100,000 flights (2 CPU cores), including reading the prepared inputs. Peak memory was about 3,064 MiB for every setting, because both models stay loaded.
 
 | October target | Flights sent to the Transformer | AP | F1 | Accuracy | AP if chosen at random | Seconds per 100,000 flights | Speed vs full Fusion |
 |---|---|---|---|---|---|---|---|

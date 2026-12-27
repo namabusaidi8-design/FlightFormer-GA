@@ -398,6 +398,145 @@ def settings():
     save(fig, "fig13_settings")
 
 
+def canvas(height, top):
+    fig, ax = plt.subplots(figsize=(WIDE, height))
+    ax.set(xlim=(0, 100), ylim=(0, top))
+    ax.axis("off")
+    fig.subplots_adjust(0, 0, 1, 1)
+
+    def box(x, y, w, h, title, text="", edge=GRAY, fill="#f6f7f9"):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1", fc=fill, ec=edge, lw=1.1))
+        ax.text(x + w / 2, y + h - (2.7 if text else h / 2), title, ha="center", va="center", fontsize=8.2, fontweight="bold", color=INK)
+        if text:
+            ax.text(x + w / 2, y + (h - 4) / 2, text, ha="center", va="center", fontsize=7, color=SOFT, linespacing=1.35)
+
+    def arrow(*points, color=SOFT, label=None, at=None, ha="center"):
+        for a, b in zip(points[:-2], points[1:-1]):
+            ax.plot(*zip(a, b), color=color, lw=1.1, solid_capstyle="round")
+        ax.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=9, color=color, lw=1.1, shrinkA=0, shrinkB=0))
+        if label:
+            ax.text(*at, label, fontsize=7, color=INK, ha=ha, va="center")
+    return fig, ax, box, arrow
+
+
+def pipeline():
+    fig, ax, box, arrow = canvas(3.5, 49)
+    ax.plot([4, 96], [38, 38], color=SOFT, lw=1.4)
+    for x, name in ((8, "Days before"), (32, "Aircraft's earlier flights"), (62, "Prediction cutoff"), (90, "Scheduled departure")):
+        ax.scatter(x, 38, s=34, color=ORANGE if x == 62 else SOFT, zorder=3)
+        ax.text(x, 41.3, name, ha="center", fontsize=7.8, fontweight="bold" if x == 62 else "normal", color=INK)
+    ax.plot([62, 62], [1, 38], color=ORANGE, lw=1.3, ls=(0, (4, 3)))
+    ax.annotate("", (89, 46), (63, 46), arrowprops=dict(arrowstyle="<->", color=SOFT, lw=1))
+    ax.text(76, 47.6, "2 hours", ha="center", fontsize=7.8, color=INK)
+    box(1, 19, 17, 14, "Delay history", "Airline, route, airport,\nflight number.\nAt least 2 days old")
+    box(20.5, 19, 19, 14, "Aircraft's flights", "Last 4 flights, with delays\nknown by the cutoff.\nLate swaps hidden")
+    box(42, 19, 17.5, 14, "Airport's last hours", "Delays, overdue flights,\ntaxi times, using events\nup to the cutoff")
+    box(1, 2, 24, 12, "Timetable", "Published times, distance,\nplanned traffic")
+    box(33, 2, 26.5, 12, "Models", "146 columns for XGBoost.\nTokens and sequences for\nthe Transformer", BLUE, "#e9f2fd")
+    for x in (9.5, 30):
+        arrow((x, 19), (x, 16.5), (46, 16.5), (46, 14))
+    arrow((50.7, 19), (50.7, 14)), arrow((25, 8), (33, 8))
+    box(66, 19, 31, 14, "Not used as input", "Anything after the cutoff: this flight's delay,\nlater landings, delay causes,\nobserved weather", GRAY, "#ffffff")
+    box(66, 2, 31, 12, "Output", "Probability of leaving 15 or more\nminutes late, then one alert threshold", ORANGE, "#fef0e8")
+    arrow((59.5, 8), (66, 8))
+    save(fig, "fig15_pipeline")
+
+
+def two_fusions():
+    fig, ax, box, arrow = canvas(4.1, 57)
+    ax.text(1, 54.5, "(a) Full Fusion: every flight uses both models", fontsize=9, fontweight="bold", color=INK, va="center")
+    box(1, 37, 15, 10, "All flights")
+    box(28, 43.5, 22, 8, "XGBoost + sequences", "", BLUE, "#e9f2fd"), box(28, 32.5, 22, 8, "FT-Transformer", "", BLUE, "#e9f2fd")
+    box(60, 37, 17, 10, "Average", "50-50, log-odds", ORANGE, "#fef0e8"), box(84, 37, 15, 10, "Delay score")
+    arrow((16, 42), (22, 42), (22, 47.5), (28, 47.5)), arrow((16, 42), (22, 42), (22, 36.5), (28, 36.5))
+    arrow((50, 47.5), (55, 47.5), (55, 43.5), (60, 43.5)), arrow((50, 36.5), (55, 36.5), (55, 40.5), (60, 40.5)), arrow((77, 42), (84, 42))
+    ax.plot([0, 100], [28.8, 28.8], color=GRID, lw=1)
+    ax.text(1, 26, "(b) Selective Fusion: the Transformer sees only the flights it is likely to help", fontsize=9, fontweight="bold", color=INK, va="center")
+    box(1, 11, 11, 10, "All flights"), box(16, 11, 18, 10, "XGBoost\n+ sequences", "", BLUE, "#e9f2fd")
+    box(39, 9.5, 18, 13, "Routing rule", "Uses only the\nXGBoost score", ORANGE, "#fef0e8")
+    box(63, 2, 16, 9, "FT-Transformer", "", BLUE, "#e9f2fd"), box(84, 2, 15, 9, "Average", "50-50", ORANGE, "#fef0e8"), box(84, 16, 15, 8, "Delay score")
+    arrow((12, 16), (16, 16)), arrow((34, 16), (39, 16))
+    arrow((57, 20), (84, 20), label="Other flights keep the XGBoost score", at=(70.5, 22))
+    arrow((57, 12.5), (60, 12.5), (60, 6.5), (63, 6.5), label="Selected flights", at=(61, 13), ha="left"), arrow((79, 6.5), (84, 6.5)), arrow((91.5, 11), (91.5, 16))
+    save(fig, "fig16_full_and_selective_fusion")
+
+
+EVIDENCE = Path("results/two_hour_clean/evidence")
+
+
+def efficiency():
+    """AP and F1 against measured time for both routing rules and random picks."""
+    d, t = load(EVIDENCE / "routing.json"), load(EVIDENCE / "timing.json")["sizes"]["100000"]
+    part, fig = "april_june_2016", None
+    fig, axes = plt.subplots(1, 2, figsize=(WIDE, 3.3), layout="constrained", width_ratios=[1.35, 1])
+    for ax, m, title in zip(axes, ("ap", "f1"), ("Average precision (%)", "F1 (%)")):
+        for rule, color, marker, label in (("bands", BLUE, "o", "Score-band rule (new)"), ("distance", ORANGE, "s", "Distance rule (old)")):
+            r = d["rules"][rule]
+            time = [t["distance_" + b if b in ("0", "100") else f"{rule}_{b}"]["median"] for b in r]
+            ax.plot(time, [100 * v[part][m] for v in r.values()], color=color, marker=marker, lw=1.8, ms=5, mec="white", mew=.7, label=label)
+            if m == "ap":
+                for b, x, v in zip(r, time, r.values()):
+                    if (rule == "bands") and b != "100" or b == "100" and rule == "distance":
+                        ax.annotate(b + "%", (x, 100 * v[part][m]), (0, 6) if b != "0" else (10, -3), textcoords="offset points", ha="center", fontsize=7.2, color=SOFT)
+        ax.plot([t[f"distance_{b}"]["median"] for b in d["random"]], [100 * v[part][m + "_mean"] for v in d["random"].values()], color=GRAY, marker="^", lw=1.4, ms=5, mec="white", mew=.7, label="Random flights (10 seeds)")
+        ax.set_title(title, fontsize=9, loc="left", fontweight="bold", color=INK)
+        ax.set_xlabel("Seconds per 100,000 flights", fontsize=8, color=SOFT)
+        ax.margins(y=.13)
+        style(ax, "both")
+    low, high = axes[0].get_ylim()
+    middle = 100 * d["rules"]["distance"]["100"][part]["f1"]
+    axes[1].set_ylim(middle - (high - low) / 2, middle + (high - low) / 2)  # same scale in both panels
+    axes[0].legend(frameon=False, fontsize=7.5, loc="lower right")
+    save(fig, "fig17_efficiency")
+
+
+def disagreement():
+    """What Fusion changes compared with XGBoost + sequences, per 10,000 flights."""
+    d = load(EVIDENCE / "disagreement.json")["periods"]
+    last = EVIDENCE / "july_september_2016.json"
+    periods = [("Oct 2015", d["october"]), ("Nov-Dec 2015", d["november_december"]), ("Jan-Mar 2016", d["unseen_2016"]), ("Apr-Jun 2016", d["april_june_2016"])]
+    if last.exists():
+        periods.append(("Jul-Sep 2016", load(last)["disagreement"]))
+    fig, axes = plt.subplots(1, 2, figsize=(WIDE, .5 * len(periods) + 1.1), layout="constrained", sharey=True)
+    for ax, good, bad, title, names in ((axes[0], "delays_rescued", "delays_newly_missed", "Delayed flights", ("Newly caught", "Newly missed")), (axes[1], "false_alarms_removed", "false_alarms_added", "On-time flights", ("False alarms removed", "False alarms added"))):
+        a, b = ([p["fusion_vs_xgboost"][k + "_per_10000"] for _, p in periods] for k in (good, bad))
+        ax.barh(range(len(periods)), a, color=BLUE, height=.55), ax.barh(range(len(periods)), [-v for v in b], color=ORANGE, height=.55)
+        for i, (u, v) in enumerate(zip(a, b)):
+            ax.annotate(f"{u:.0f}", (u, i), (4, 0), textcoords="offset points", va="center", fontsize=7.5, color=INK), ax.annotate(f"{v:.0f}", (-v, i), (-4, 0), textcoords="offset points", va="center", ha="right", fontsize=7.5, color=INK)
+        ax.axvline(0, color=SOFT, lw=.8)
+        wide = 1.25 * max(a + b)
+        ax.set(xlim=(-wide, wide), xlabel="Flights per 10,000")
+        ax.set_xticks([])
+        ax.set_title(title, fontsize=9, loc="left", fontweight="bold", color=INK, pad=16)
+        ax.text(.52, 1.02, names[0], transform=ax.transAxes, fontsize=7.8, color=INK), ax.text(.48, 1.02, names[1], transform=ax.transAxes, fontsize=7.8, color=INK, ha="right")
+        style(ax)
+        ax.spines["bottom"].set_visible(False)
+        ax.xaxis.label.set(size=8, color=SOFT)
+    axes[0].set_yticks(range(len(periods)), [n for n, _ in periods])
+    axes[0].invert_yaxis()
+    save(fig, "fig18_disagreement")
+
+
+def three_tests():
+    """AP of the main models on the three unseen 2016 periods."""
+    parts = [load(FINAL / "unseen.json")["unseen_2016"]["models"], load(STUDY / "april_june_2016.json")["models"], load(EVIDENCE / "july_september_2016.json")["models"]]
+    order = ["fusion", "transformer", "hybrid_ga", "xgboost_sequence", "lightgbm", "xgboost"]
+    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 2.5), layout="constrained", sharey=True)
+    for ax, models, title in zip(axes, parts, ("January-March", "April-June", "July-September")):
+        v = [100 * models[k]["ap"] for k in order]
+        low = min(v) - .45
+        for i, (k, a) in enumerate(zip(order, v)):
+            ax.plot([low, a], [i, i], color=GRID, lw=1.5, zorder=1)
+            ax.scatter(a, i, s=42, color=BLUE if k == "fusion" else GRAY, zorder=3)
+            ax.annotate(f"{a:.1f}", (a, i), (7, 0), textcoords="offset points", va="center", fontsize=7.8, color=INK, fontweight="bold" if k == "fusion" else "normal")
+        ax.set(xlim=(low, low + 2.1), ylim=(len(order) - .5, -.6), xlabel="Average precision (%)")
+        ax.set_title(title, fontsize=9, loc="left", fontweight="bold", color=INK)
+        style(ax)
+        ax.xaxis.label.set(size=8, color=SOFT)
+    axes[0].set_yticks(range(len(order)), [NAMES[k] for k in order])
+    save(fig, "fig19_three_unseen_tests")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Inter", "Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "text.color": INK})
@@ -417,6 +556,11 @@ def main():
     swarm()
     settings()
     two_tests()
+    pipeline()
+    two_fusions()
+    efficiency()
+    disagreement()
+    three_tests()
     print("figures written to", OUT)
 
 

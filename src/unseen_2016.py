@@ -110,8 +110,9 @@ def schedule(raw):
         (C("DEPARTURES_HOUR") >= 30).alias("PEAK_HOUR"), C("DOY").alias("DAY_OF_YEAR"))
 
 
-def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None):
-    """first: earliest day to build. The part before the new period is compared with inputs already in use."""
+def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None, before=None, overlap=3):
+    """first: earliest day to build. The part before the new period is compared with inputs already in use
+    (month `overlap` in folder `before`)."""
     from src import shorthorizon
     save = save or NEW
     save.mkdir(parents=True, exist_ok=True)
@@ -187,13 +188,14 @@ def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None):
         match = np.searchsorted(meta["id"], row[december])
         print("December rows", len(december), "expected", int((meta["month"] == 12).sum()), "same flights", bool(np.array_equal(meta["id"][match], row[december])))
         reference, keep = ORIGINAL, row >= size
-    else:  # March 2016 was built before; its aircraft inputs were hidden for suspect flights, so compare the others
-        old_meta, month = np.load(NEW / "meta.npz"), wanted["MONTH"].to_numpy()
-        december, match = np.flatnonzero(month == 3), np.flatnonzero(old_meta["month"] == 3)
+    else:  # the overlap month was built before; its aircraft inputs were hidden for suspect flights, so compare the others
+        before = before or NEW
+        old_meta, month = np.load(before / "meta.npz"), wanted["MONTH"].to_numpy()
+        december, match = np.flatnonzero(month == overlap), np.flatnonzero(old_meta["month"] == overlap)
         same = np.array_equal(wanted["IS_DELAYED"].to_numpy()[december], old_meta["y"][match])
-        print("March rows", len(december), "expected", len(match), "same flights", same)
+        print(f"Rows of 2016 month {overlap}", len(december), "expected", len(match), "same flights", same)
         fine = ~old_meta["suspect"][match]
-        december, match, reference, keep = december[fine], match[fine], NEW, month > 3
+        december, match, reference, keep = december[fine], match[fine], before, month > overlap
     report = {}
     for name, a in arrays.items():
         b = np.load(reference / f"{name}.npy", mmap_mode="r")[match]

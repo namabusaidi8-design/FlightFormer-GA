@@ -196,7 +196,7 @@ def selective(pct):
         return ""
     d, fast = load(folder / "scores.json"), load(folder / "speed.json")
     slow = fast["100"]["seconds_per_100k"]
-    out = ["## Selective fusion: a faster version (April-June 2016, exploratory)\n\nXGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. "
+    out = ["## First Selective Fusion test (distance rule only, April-June 2016)\n\nKept for the record. The section above repeats it with a fairer design. XGBoost scores every flight. Only flights whose score is close to the alert cutoff also go through the Transformer. "
            "The boundary and thresholds come from October 2015. Times are the median of five real runs on 100,000 flights (2 CPU cores), including reading the prepared inputs. Peak memory was about "
            f"{max(r['peak_mib'] for r in fast.values()):,.0f} MiB for every setting, because both models stay loaded.\n",
            "| October target | Flights sent to the Transformer | AP | F1 | Accuracy | AP if chosen at random | Seconds per 100,000 flights | Speed vs full Fusion |\n|---|---|---|---|---|---|---|---|"]
@@ -208,6 +208,75 @@ def selective(pct):
             "- The rule set before the run asked for October AP and F1 within 0.10 points of full Fusion. No partial setting met it, so **full Fusion stays the main model**.\n"
             "- No setting met all four targets proposed for January-March 2016 (63% AP, 56% F1, at most 20% of flights, at most 5 times the time of XGBoost).\n"]
     return "\n".join(out)
+
+
+def evidence(pct):
+    """Third round: last unseen period, disagreement, routing rules and paired timing."""
+    folder = G.parent / "evidence"
+    if not (folder / "timing.json").exists():
+        return "", ""
+    who, route, speed = (load(folder / f"{n}.json") for n in ("disagreement", "routing", "timing"))
+    show = lambda p: "<0.001" if p <= .001 else f"{p:.3f}"
+    first = ""
+    if (folder / "july_september_2016.json").exists():
+        d = load(folder / "july_september_2016.json")
+        names = dict(xgboost="XGBoost", lightgbm="LightGBM", xgboost_sequence="XGBoost + sequences", transformer="FT-Transformer", hybrid_ga="FlightFormer-GA", fusion="**FlightFormer-Fusion**",
+                     selective_bands_50="Selective Fusion, score bands, 50% budget", selective_bands_10="Selective Fusion, score bands, 10% budget", selective_distance_50="Selective Fusion, distance rule, 50% budget", selective_distance_10="Selective Fusion, distance rule, 10% budget")
+        out = [f"## Third unseen test: July-September 2016\n\n{d['rows']:,} flights, {pct(d['delayed'])} delayed. Scored once under `VALIDATION_PLAN_JUL_SEP_2016.md`, which was committed before these files were opened. Models, routing rules and thresholds were frozen on 2015 data.\n",
+               "| Model | Flights sent to the Transformer | AP | ROC-AUC | Precision | Recall | F1 | Accuracy |\n|---|---|---|---|---|---|---|---|"]
+        for k, n in names.items():
+            m = d["models"][k]
+            sent = pct(m["share_routed"]) if "share_routed" in m else "100%" if k in ("fusion", "transformer", "hybrid_ga") else "0%"
+            out.append(f"| {n} | {sent} | " + " | ".join(pct(m[c]) for c in ("ap", "roc_auc", "precision", "recall", "f1", "accuracy")) + " |")
+        out += [f"\nAlways predicting \"on time\" gives {pct(1 - d['delayed'])} accuracy. Random routing of the same number of flights gives {pct(d['random_routing']['50']['ap_mean'])} AP at the 50% budget and {pct(d['random_routing']['10']['ap_mean'])} at 10% (ten seeds).\n",
+                "| Planned comparison | AP difference (95% interval) | Holm p | F1 difference | Holm p |\n|---|---|---|---|---|"]
+        for a, f in zip(d["significance"]["ap"], d["significance"]["f1"]):
+            u, v = (names[k].strip("*") for k in a["comparison"].split(" - "))
+            out.append(f"| {u} vs {v} | {100 * a['difference']:+.3f} ({100 * a['ci95'][0]:+.3f} to {100 * a['ci95'][1]:+.3f}) | {show(a['p_holm'])} | {100 * f['difference']:+.3f} | {show(f['p_holm'])} |")
+        verdict = "**meets**" if d["selective_equivalent"] else "**does not meet**"
+        out.append(f"\nSelective Fusion with score bands at the 50% budget {verdict} the test set beforehand: the lower end of its AP difference from full Fusion must be above -0.10 points.\n")
+        out.append("- **Fusion beats XGBoost by about one AP point for the third time.** Its lead over XGBoost with sequences is about 0.5 points, and over the Transformer 0.3.\n"
+                   "- **Selective Fusion at the 50% budget is as good as full Fusion in practice.** On these dates it sent 67% of flights to the Transformer, more than the 50% planned, because more flights had high scores. The speed-up would be smaller than the 1.7x measured on April-June flights.\n"
+                   "- At the 10% budget the score-band rule has a higher AP than the distance rule but a lower F1, so neither is better on both.\n")
+        first = "\n".join(out) + "\n"
+    periods = dict(october="October 2015", november_december="Nov-Dec 2015", unseen_2016="Jan-Mar 2016", april_june_2016="Apr-Jun 2016")
+    data = {periods[p]: r for p, r in who["periods"].items()}
+    if first:
+        data["Jul-Sep 2016"] = d["disagreement"]
+    out = ["## Where Fusion helps\n\nXGBoost here is the version with sequences, the one inside Fusion. Each model uses its own October threshold.\n",
+           "| Period | Models agree | Delays newly caught | Delays newly missed | False alarms removed | False alarms added | Net fewer errors |\n|---|---|---|---|---|---|---|"]
+    out += [f"| {p} | {pct(r['agree'])} | " + " | ".join(f"{r['fusion_vs_xgboost'][k]:,}" for k in ("delays_rescued", "delays_newly_missed", "false_alarms_removed", "false_alarms_added", "net_fewer_errors")) + " |" for p, r in data.items()]
+    out += ["\nThe two models make the same decision on about 95% of flights, so Fusion can only change a few. **At a fixed threshold it does not always make fewer errors.** In 2015 it mainly removed false alarms. In January-June 2016 it caught more delays but gave more false alarms. In July-September 2016 it again mainly removed false alarms.\n",
+            "**October 2015, by which model is right:**\n", "| Group | Delayed flights | Fusion right | On-time flights | Fusion right |\n|---|---|---|---|---|"]
+    label = dict(both_correct="Both right", only_xgboost="Only XGBoost right", only_transformer="Only the Transformer right", both_wrong="Both wrong")
+    out += [f"| {label[k]} | {v['delayed']['flights']:,} | {v['delayed']['fusion_correct']:,} | {v['on_time']['flights']:,} | {v['on_time']['fusion_correct']:,} |" for k, v in who["periods"]["october"]["groups"].items()]
+    out += ["\n**Same number of flights checked (April-June 2016).** This removes the effect of the threshold. The budgets are examples, not real staffing.\n", "| Checked each day | XGBoost + sequences | FT-Transformer | Fusion |\n|---|---|---|---|"]
+    out += [f"| {k} per 1,000 | " + " | ".join(f"{v[m]['delays_found']:,} delays ({pct(v[m]['precision'])} right)" for m in ("xgboost", "transformer", "fusion")) + " |" for k, v in who["alert_budget"]["april_june_2016"].items()]
+    out += ["\n**October groups chosen before looking:**\n", "| Group | Flights | Delayed | XGBoost AP | Fusion AP | Net fewer errors per 10,000 |\n|---|---|---|---|---|---|"]
+    out += [f"| {k} | {v['flights']:,} | {pct(v['delayed'])} | {pct(v['xgboost_ap'])} | {pct(v['fusion_ap'])} | {v['net_fewer_errors_per_10000']:+.0f} |" for k, v in who["october_groups"].items()]
+    out += ["\n## Selective Fusion: two routing rules\n\nXGBoost scores every flight. The rule then picks which flights also go to the Transformer, using only the XGBoost score.\n",
+            "- **Distance rule:** flights closest to the alert threshold (measured in log-odds) go first.\n- **Score-band rule:** scores are split into ten bands. Bands where Fusion reduced the squared error most go first, then distance.\n",
+            f"Both rules, their cutoffs and the thresholds were learned on 1-14 October 2015 ({route['early_flights']:,} flights) and compared on 15-28 October ({route['late_flights']:,} flights). October had been examined before, so this is development data. Times are medians of ten paired runs on 100,000 flights.\n",
+            "| Rule | Budget | Late October AP | Loss | Apr-Jun 2016: routed | AP | F1 | Seconds | Speed vs full Fusion (95% interval) |\n|---|---|---|---|---|---|---|---|---|"]
+    fast = speed["sizes"]["100000"]
+    for rule, r in route["rules"].items():
+        for b, v in r.items():
+            if rule == "bands" and b in ("0", "100"):
+                continue
+            t, m = fast[f"{rule}_{b}"], v["april_june_2016"]
+            name = {"0": "None (XGBoost + sequences)", "100": "All (full Fusion)"}.get(b, "Distance" if rule == "distance" else "Score bands")
+            out.append(f"| {name} | {b}% | {pct(v['october']['ap'])} | {100 * route['loss_on_late_october'][rule][b]:.2f} | {pct(m['share_routed'])} | {pct(m['ap'])} | {pct(m['f1'])} | {t['median']:.1f} | {t['speedup_vs_full']:.1f}x ({t['speedup_ci95'][0]:.1f} to {t['speedup_ci95'][1]:.1f}) |")
+    out += [f"\n- **The score-band rule at the 50% budget is the only faster version that passes the limit** of 0.10 AP points on late October.\n- The score-band rule beats the distance rule in AP at every budget, on late October and on April-June 2016.\n"
+            "- Random routing (ten seeds) on April-June gives " + ", ".join(f"{pct(v['april_june_2016']['ap_mean'])} at {b}%" for b, v in route["random"].items()) + ". Both rules do better.\n"
+            "- On April-June, F1 changes by only about 0.1 points across all versions.\n"
+            "- F1 here differs slightly from other tables because these thresholds come from half of October.\n",
+            f"### Speed at three sizes\n\n{speed['machine']['cpu']}, {speed['machine']['cores']} cores, no GPU, {speed['machine']['ram_gb']} GB RAM, {speed['machine']['threads']} threads, Transformer batches of {speed['machine']['transformer_batch']:,}. "
+            f"Python {speed['machine']['python']}, PyTorch {speed['machine']['torch']}, XGBoost {speed['machine']['xgboost']}. Peak memory about {max(v['peak_mib'] for v in fast.values()):,.0f} MiB for every version. Times cover reading prepared inputs, both models, routing and merging, not building the features from raw data.\n",
+            "| Version | 10,000 flights | 50,000 flights | 100,000 flights (middle half) | Flights per second |\n|---|---|---|---|---|"]
+    for k, n in (("distance_0", "XGBoost + sequences"), ("bands_10", "Selective, bands, 10%"), ("bands_50", "Selective, bands, 50%"), ("distance_100", "Full Fusion")):
+        a, b, c = (speed["sizes"][size][k] for size in ("10000", "50000", "100000"))
+        out.append(f"| {n} | {a['median']:.2f} s | {b['median']:.2f} s | {c['median']:.2f} s ({c['middle_half'][0]:.2f} to {c['middle_half'][1]:.2f}) | {c['flights_per_second']:,.0f} |")
+    return first, "\n".join(out) + "\n"
 
 
 def later(pct):
@@ -347,7 +416,11 @@ AP by month:
     out[0] = out[0].replace("## Main result: unseen data", later(pct) + "\n## First unseen test") if later(pct) else out[0]
     out.append(study())
     out.append(second_round(pct))
+    newest, more = evidence(pct)
+    out.append(more)
     out.append(selective(pct))
+    if newest:
+        out[0] = out[0].replace("## Second unseen test", newest + "## Second unseen test", 1)
     out.append("""## Limitations
 
 - Swaps with a plausible schedule cannot be found in this data, and publication times are unknown.

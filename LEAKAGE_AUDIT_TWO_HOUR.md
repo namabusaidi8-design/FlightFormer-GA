@@ -20,6 +20,19 @@ clock (every airport's time zone is worked out from the timetable). Cancelled fl
 | Aircraft's previous flights, ground time, carried delay (columns and four-flight sequence) | Recorded tail number, timetable, actual times | The cutoff | **Partly.** The times are known, but the aircraft assignment may not be | Same test for the times; next section for the aircraft |
 | Fill values, category codes, input scaling | Training period | September 2015 | Yes | Code review |
 
+## If an input arrived too late
+
+| Input | Event time | When it became available | Too late: action | Unknown: action |
+|---|---|---|---|---|
+| Incoming flight's departure or landing | Recorded | **Not in the data** | Treated as "not yet known" when the event is after the cutoff | Marked missing |
+| Airport and airline delay statistics | Recorded | **Not in the data** | Only events up to the cutoff are counted | Left out |
+| Delay history | Recorded | Assumed two days later | Left out | Left out |
+| Aircraft identity | Recorded aircraft only | **Not in the data** | Hidden when it could not have been planned | Scores without aircraft inputs are reported |
+| This flight's delay | Recorded | After the event | Label only | Flight excluded |
+
+A landing at 11:55 reported at 12:05 would count as known at 12:00 here. The data has no report times, so this cannot be checked. Assignment logs are not public, so late swaps with a
+plausible schedule cannot be ruled out. Routing uses only the XGBoost score, so it adds no new information.
+
 ## Aircraft
 
 The recorded aircraft can differ from the planned one after a late swap. When the previous flight of the recorded aircraft was scheduled to end less than 25 minutes before
@@ -40,6 +53,7 @@ departure, that aircraft cannot have been the plan, so the swap itself reveals t
 | Nov-Dec 2015 | Test, looked at repeatedly | 947,202 | 12,662 | 934,540 | 17.9% | 23,453 | 69.2% |
 | Jan-Mar 2016 | Unseen test, scored once | 1,348,838 | 23,221 | 1,325,617 | 16.1% | 34,424 | 63.7% |
 | Apr-Jun 2016 | Second unseen test, scored once | 1,428,625 | 11,600 | 1,417,025 | 16.9% | 32,605 | 73.6% |
+| Jul-Sep 2016 | Third unseen test, scored once | 1,455,682 | 17,719 | 1,437,963 | 19.2% | 38,767 | 75.0% |
 
 Training stops on 27 September and decisions use 1-28 October (440,062 flights), so there is a gap of a few days before each later period. After the gap and the
 hidden flights are removed, 4,129,737 flights are used for training.

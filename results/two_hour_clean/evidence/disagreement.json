@@ -1,0 +1,642 @@
+{
+  "thresholds": {
+    "xgboost": 0.20226348936557773,
+    "transformer": 0.19075254656938306,
+    "fusion": 0.2009351033383
+  },
+  "periods": {
+    "october": {
+      "flights": 440062,
+      "groups": {
+        "both_correct": {
+          "delayed": {
+            "flights": 24742,
+            "per_10000": 562.2389572378438,
+            "fusion_correct": 24723,
+            "fusion_wrong": 19
+          },
+          "on_time": {
+            "flights": 355874,
+            "per_10000": 8086.905935981748,
+            "fusion_correct": 355874,
+            "fusion_wrong": 0
+          }
+        },
+        "only_xgboost": {
+          "delayed": {
+            "flights": 2342,
+            "per_10000": 53.219773577359554,
+            "fusion_correct": 942,
+            "fusion_wrong": 1400
+          },
+          "on_time": {
+            "flights": 5150,
+            "per_10000": 117.02896410051311,
+            "fusion_correct": 3399,
+            "fusion_wrong": 1751
+          }
+        },
+        "only_transformer": {
+          "delayed": {
+            "flights": 1751,
+            "per_10000": 39.789847794174456,
+            "fusion_correct": 730,
+            "fusion_wrong": 1021
+          },
+          "on_time": {
+            "flights": 6637,
+            "per_10000": 150.81965723011757,
+            "fusion_correct": 4302,
+            "fusion_wrong": 2335
+          }
+        },
+        "both_wrong": {
+          "delayed": {
+            "flights": 25526,
+            "per_10000": 580.0546286659606,
+            "fusion_correct": 0,
+            "fusion_wrong": 25526
+          },
+          "on_time": {
+            "flights": 18040,
+            "per_10000": 409.9422354122828,
+            "fusion_correct": 51,
+            "fusion_wrong": 17989
+          }
+        }
+      },
+      "fusion_vs_xgboost": {
+        "delays_rescued": 730,
+        "delays_newly_missed": 1419,
+        "false_alarms_removed": 4353,
+        "false_alarms_added": 1751,
+        "net_fewer_errors": 1913,
+        "delays_rescued_per_10000": 16.588571610363996,
+        "delays_newly_missed_per_10000": 32.24545632206371,
+        "false_alarms_removed_per_10000": 98.91787975330749,
+        "false_alarms_added_per_10000": 39.789847794174456,
+        "net_fewer_errors_per_10000": 43.471147247433315
+      },
+      "agree": 0.9639141757297836
+    },
+    "november_december": {
+      "flights": 934540,
+      "groups": {
+        "both_correct": {
+          "delayed": {
+            "flights": 96490,
+            "per_10000": 1032.4865709332935,
+            "fusion_correct": 96421,
+            "fusion_wrong": 69
+          },
+          "on_time": {
+            "flights": 669155,
+            "per_10000": 7160.260662999978,
+            "fusion_correct": 669155,
+            "fusion_wrong": 0
+          }
+        },
+        "only_xgboost": {
+          "delayed": {
+            "flights": 6851,
+            "per_10000": 73.30879363109123,
+            "fusion_correct": 2951,
+            "fusion_wrong": 3900
+          },
+          "on_time": {
+            "flights": 16774,
+            "per_10000": 179.48937445160186,
+            "fusion_correct": 10732,
+            "fusion_wrong": 6042
+          }
+        },
+        "only_transformer": {
+          "delayed": {
+            "flights": 5901,
+            "per_10000": 63.14336464998823,
+            "fusion_correct": 2573,
+            "fusion_wrong": 3328
+          },
+          "on_time": {
+            "flights": 17901,
+            "per_10000": 191.54878335865774,
+            "fusion_correct": 11497,
+            "fusion_wrong": 6404
+          }
+        },
+        "both_wrong": {
+          "delayed": {
+            "flights": 58302,
+            "per_10000": 623.8577267960708,
+            "fusion_correct": 0,
+            "fusion_wrong": 58302
+          },
+          "on_time": {
+            "flights": 63166,
+            "per_10000": 675.9047231793181,
+            "fusion_correct": 180,
+            "fusion_wrong": 62986
+          }
+        }
+      },
+      "fusion_vs_xgboost": {
+        "delays_rescued": 2573,
+        "delays_newly_missed": 3969,
+        "false_alarms_removed": 11677,
+        "false_alarms_added": 6042,
+        "net_fewer_errors": 4239,
+        "delays_rescued_per_10000": 27.532261861450554,
+        "delays_newly_missed_per_10000": 42.47009223789244,
+        "false_alarms_removed_per_10000": 124.94917285509449,
+        "false_alarms_added_per_10000": 64.65212831981509,
+        "net_fewer_errors_per_10000": 45.3592141588375
+      },
+      "agree": 0.9492509683908661
+    },
+    "unseen_2016": {
+      "flights": 1325617,
+      "groups": {
+        "both_correct": {
+          "delayed": {
+            "flights": 119096,
+            "per_10000": 898.419377542684,
+            "fusion_correct": 119009,
+            "fusion_wrong": 87
+          },
+          "on_time": {
+            "flights": 968848,
+            "per_10000": 7308.657025370073,
+            "fusion_correct": 968848,
+            "fusion_wrong": 0
+          }
+        },
+        "only_xgboost": {
+          "delayed": {
+            "flights": 5419,
+            "per_10000": 40.879077440919964,
+            "fusion_correct": 2254,
+            "fusion_wrong": 3165
+          },
+          "on_time": {
+            "flights": 38093,
+            "per_10000": 287.36052721110246,
+            "fusion_correct": 24070,
+            "fusion_wrong": 14023
+          }
+        },
+        "only_transformer": {
+          "delayed": {
+            "flights": 11949,
+            "per_10000": 90.13915784121659,
+            "fusion_correct": 5416,
+            "fusion_wrong": 6533
+          },
+          "on_time": {
+            "flights": 16296,
+            "per_10000": 122.93143494689643,
+            "fusion_correct": 10522,
+            "fusion_wrong": 5774
+          }
+        },
+        "both_wrong": {
+          "delayed": {
+            "flights": 76643,
+            "per_10000": 578.1685056845228,
+            "fusion_correct": 0,
+            "fusion_wrong": 76643
+          },
+          "on_time": {
+            "flights": 89273,
+            "per_10000": 673.444893962585,
+            "fusion_correct": 241,
+            "fusion_wrong": 89032
+          }
+        }
+      },
+      "fusion_vs_xgboost": {
+        "delays_rescued": 5416,
+        "delays_newly_missed": 3252,
+        "false_alarms_removed": 10763,
+        "false_alarms_added": 14023,
+        "net_fewer_errors": -1096,
+        "delays_rescued_per_10000": 40.85644646983254,
+        "delays_newly_missed_per_10000": 24.531972658769465,
+        "false_alarms_removed_per_10000": 81.19238060465429,
+        "false_alarms_added_per_10000": 105.78470251965689,
+        "net_fewer_errors_per_10000": -8.267848103939524
+      },
+      "agree": 0.9458689802559864
+    },
+    "april_june_2016": {
+      "flights": 1417025,
+      "groups": {
+        "both_correct": {
+          "delayed": {
+            "flights": 142206,
+            "per_10000": 1003.5532188916922,
+            "fusion_correct": 142117,
+            "fusion_wrong": 89
+          },
+          "on_time": {
+            "flights": 1007316,
+            "per_10000": 7108.66780755456,
+            "fusion_correct": 1007316,
+            "fusion_wrong": 0
+          }
+        },
+        "only_xgboost": {
+          "delayed": {
+            "flights": 5548,
+            "per_10000": 39.1524496744941,
+            "fusion_correct": 2254,
+            "fusion_wrong": 3294
+          },
+          "on_time": {
+            "flights": 40646,
+            "per_10000": 286.8403874314144,
+            "fusion_correct": 25531,
+            "fusion_wrong": 15115
+          }
+        },
+        "only_transformer": {
+          "delayed": {
+            "flights": 12022,
+            "per_10000": 84.8397170127556,
+            "fusion_correct": 5404,
+            "fusion_wrong": 6618
+          },
+          "on_time": {
+            "flights": 18247,
+            "per_10000": 128.76978176108395,
+            "fusion_correct": 11824,
+            "fusion_wrong": 6423
+          }
+        },
+        "both_wrong": {
+          "delayed": {
+            "flights": 80073,
+            "per_10000": 565.0782449145216,
+            "fusion_correct": 0,
+            "fusion_wrong": 80073
+          },
+          "on_time": {
+            "flights": 110967,
+            "per_10000": 783.0983927594784,
+            "fusion_correct": 280,
+            "fusion_wrong": 110687
+          }
+        }
+      },
+      "fusion_vs_xgboost": {
+        "delays_rescued": 5404,
+        "delays_newly_missed": 3383,
+        "false_alarms_removed": 12104,
+        "false_alarms_added": 15115,
+        "net_fewer_errors": -990,
+        "delays_rescued_per_10000": 38.13623612850867,
+        "delays_newly_missed_per_10000": 23.87396129214375,
+        "false_alarms_removed_per_10000": 85.41839417088619,
+        "false_alarms_added_per_10000": 106.66713713590092,
+        "net_fewer_errors_per_10000": -6.986468128649812
+      },
+      "agree": 0.9460397664120251
+    }
+  },
+  "alert_budget": {
+    "october": {
+      "50": {
+        "xgboost": {
+          "checked": 22001,
+          "delays_found": 15850,
+          "precision": 0.7204217990091359,
+          "recall": 0.29156932359596033
+        },
+        "transformer": {
+          "checked": 22001,
+          "delays_found": 15907,
+          "precision": 0.7230125903368029,
+          "recall": 0.2926178694284505
+        },
+        "fusion": {
+          "checked": 22001,
+          "delays_found": 15984,
+          "precision": 0.7265124312531248,
+          "recall": 0.29403432607935837
+        }
+      },
+      "100": {
+        "xgboost": {
+          "checked": 44006,
+          "delays_found": 23920,
+          "precision": 0.543562241512521,
+          "recall": 0.44002133882746824
+        },
+        "transformer": {
+          "checked": 44006,
+          "delays_found": 23924,
+          "precision": 0.5436531382084261,
+          "recall": 0.4400949209911518
+        },
+        "fusion": {
+          "checked": 44006,
+          "delays_found": 24129,
+          "precision": 0.5483115938735627,
+          "recall": 0.44386600687993233
+        }
+      },
+      "200": {
+        "xgboost": {
+          "checked": 88013,
+          "delays_found": 33051,
+          "precision": 0.37552407030779544,
+          "recall": 0.6079910229760306
+        },
+        "transformer": {
+          "checked": 88013,
+          "delays_found": 33027,
+          "precision": 0.37525138331837343,
+          "recall": 0.6075495299939295
+        },
+        "fusion": {
+          "checked": 88013,
+          "delays_found": 33349,
+          "precision": 0.3789099337597855,
+          "recall": 0.613472894170453
+        }
+      }
+    },
+    "november_december": {
+      "50": {
+        "xgboost": {
+          "checked": 46733,
+          "delays_found": 38686,
+          "precision": 0.8278090428605054,
+          "recall": 0.23090053955975745
+        },
+        "transformer": {
+          "checked": 46733,
+          "delays_found": 38719,
+          "precision": 0.8285151819913124,
+          "recall": 0.23109750274554744
+        },
+        "fusion": {
+          "checked": 46733,
+          "delays_found": 38821,
+          "precision": 0.8306977938501701,
+          "recall": 0.23170629804708018
+        }
+      },
+      "100": {
+        "xgboost": {
+          "checked": 93453,
+          "delays_found": 63121,
+          "precision": 0.6754304302697612,
+          "recall": 0.37674282576517215
+        },
+        "transformer": {
+          "checked": 93453,
+          "delays_found": 63070,
+          "precision": 0.6748847014007041,
+          "recall": 0.37643842811440575
+        },
+        "fusion": {
+          "checked": 93453,
+          "delays_found": 63410,
+          "precision": 0.6785228938610852,
+          "recall": 0.37846774578618153
+        }
+      },
+      "200": {
+        "xgboost": {
+          "checked": 186909,
+          "delays_found": 94917,
+          "precision": 0.507824663338844,
+          "recall": 0.5665198395645323
+        },
+        "transformer": {
+          "checked": 186909,
+          "delays_found": 94468,
+          "precision": 0.5054224248163545,
+          "recall": 0.5638399465215108
+        },
+        "fusion": {
+          "checked": 186909,
+          "delays_found": 95259,
+          "precision": 0.5096544307657738,
+          "recall": 0.5685610943990832
+        }
+      }
+    },
+    "unseen_2016": {
+      "50": {
+        "xgboost": {
+          "checked": 66283,
+          "delays_found": 54850,
+          "precision": 0.8275123334791726,
+          "recall": 0.25738244168422436
+        },
+        "transformer": {
+          "checked": 66283,
+          "delays_found": 54880,
+          "precision": 0.8279649382194529,
+          "recall": 0.2575232160370143
+        },
+        "fusion": {
+          "checked": 66283,
+          "delays_found": 55043,
+          "precision": 0.8304240906416427,
+          "recall": 0.2582880900205061
+        }
+      },
+      "100": {
+        "xgboost": {
+          "checked": 132563,
+          "delays_found": 87935,
+          "precision": 0.6633449755965088,
+          "recall": 0.4126330904193668
+        },
+        "transformer": {
+          "checked": 132563,
+          "delays_found": 87830,
+          "precision": 0.6625528993761457,
+          "recall": 0.4121403801846021
+        },
+        "fusion": {
+          "checked": 132563,
+          "delays_found": 88474,
+          "precision": 0.6674109668610396,
+          "recall": 0.4151623362911589
+        }
+      },
+      "200": {
+        "xgboost": {
+          "checked": 265121,
+          "delays_found": 128664,
+          "precision": 0.4853029371494525,
+          "recall": 0.6037530442453791
+        },
+        "transformer": {
+          "checked": 265121,
+          "delays_found": 128177,
+          "precision": 0.48346604003455024,
+          "recall": 0.6014678072517562
+        },
+        "fusion": {
+          "checked": 265121,
+          "delays_found": 129291,
+          "precision": 0.4876678950366059,
+          "recall": 0.6066952282186883
+        }
+      }
+    },
+    "april_june_2016": {
+      "50": {
+        "xgboost": {
+          "checked": 70847,
+          "delays_found": 60249,
+          "precision": 0.8504100385337418,
+          "recall": 0.2511955438630138
+        },
+        "transformer": {
+          "checked": 70847,
+          "delays_found": 60377,
+          "precision": 0.8522167487684729,
+          "recall": 0.251729212963156
+        },
+        "fusion": {
+          "checked": 70847,
+          "delays_found": 60531,
+          "precision": 0.8543904470196338,
+          "recall": 0.25237128359926453
+        }
+      },
+      "100": {
+        "xgboost": {
+          "checked": 141702,
+          "delays_found": 97794,
+          "precision": 0.6901384595841978,
+          "recall": 0.40773153108830973
+        },
+        "transformer": {
+          "checked": 141702,
+          "delays_found": 98108,
+          "precision": 0.6923543774964361,
+          "recall": 0.409040688099596
+        },
+        "fusion": {
+          "checked": 141702,
+          "delays_found": 98557,
+          "precision": 0.6955229989696687,
+          "recall": 0.41091269923993845
+        }
+      },
+      "200": {
+        "xgboost": {
+          "checked": 283406,
+          "delays_found": 144176,
+          "precision": 0.5087259973324488,
+          "recall": 0.6011115326726398
+        },
+        "transformer": {
+          "checked": 283406,
+          "delays_found": 143826,
+          "precision": 0.5074910199501775,
+          "recall": 0.5996522812269386
+        },
+        "fusion": {
+          "checked": 283406,
+          "delays_found": 144766,
+          "precision": 0.5108078163482778,
+          "recall": 0.6035714136811077
+        }
+      }
+    }
+  },
+  "october_groups": {
+    "Morning (before 12:00)": {
+      "flights": 155305,
+      "delayed": 0.07357135958275651,
+      "agree": 0.9856347187791764,
+      "delays_rescued": 127,
+      "delays_newly_missed": 173,
+      "false_alarms_removed": 367,
+      "false_alarms_added": 337,
+      "net_fewer_errors": -16,
+      "delays_rescued_per_10000": 8.17745726151766,
+      "delays_newly_missed_per_10000": 11.139370915295709,
+      "false_alarms_removed_per_10000": 23.630919802968354,
+      "false_alarms_added_per_10000": 21.699236985287016,
+      "net_fewer_errors_per_10000": -1.030230836096713,
+      "xgboost_ap": 0.31059033781978673,
+      "fusion_ap": 0.3118360323907599
+    },
+    "Evening (from 18:00)": {
+      "flights": 123805,
+      "delayed": 0.16500141351318606,
+      "agree": 0.9469165219498404,
+      "delays_rescued": 223,
+      "delays_newly_missed": 633,
+      "false_alarms_removed": 2154,
+      "false_alarms_added": 572,
+      "net_fewer_errors": 1172,
+      "delays_rescued_per_10000": 18.012196599491133,
+      "delays_newly_missed_per_10000": 51.12879124429546,
+      "false_alarms_removed_per_10000": 173.98328015831348,
+      "false_alarms_added_per_10000": 46.201688138605064,
+      "net_fewer_errors_per_10000": 94.66499737490409,
+      "xgboost_ap": 0.6536209093696526,
+      "fusion_ap": 0.6597057123141808
+    },
+    "Incoming flight landed": {
+      "flights": 90748,
+      "delayed": 0.06310882884471283,
+      "agree": 0.9826883237096135,
+      "delays_rescued": 67,
+      "delays_newly_missed": 142,
+      "false_alarms_removed": 441,
+      "false_alarms_added": 167,
+      "net_fewer_errors": 199,
+      "delays_rescued_per_10000": 7.383082822761934,
+      "delays_newly_missed_per_10000": 15.647727773614845,
+      "false_alarms_removed_per_10000": 48.59611231101512,
+      "false_alarms_added_per_10000": 18.40260942389915,
+      "net_fewer_errors_per_10000": 21.928857936263057,
+      "xgboost_ap": 0.17987418316024112,
+      "fusion_ap": 0.18547104374287832
+    },
+    "Incoming flight still to land": {
+      "flights": 311848,
+      "delayed": 0.12571509196788178,
+      "agree": 0.9662912701059491,
+      "delays_rescued": 455,
+      "delays_newly_missed": 699,
+      "false_alarms_removed": 2996,
+      "false_alarms_added": 1260,
+      "net_fewer_errors": 1492,
+      "delays_rescued_per_10000": 14.590441497139633,
+      "delays_newly_missed_per_10000": 22.414766168133195,
+      "false_alarms_removed_per_10000": 96.07244555039635,
+      "false_alarms_added_per_10000": 40.40429953054052,
+      "net_fewer_errors_per_10000": 47.843821348862264,
+      "xgboost_ap": 0.5999597154675844,
+      "fusion_ap": 0.6063808409476995
+    },
+    "No incoming-flight information": {
+      "flights": 37466,
+      "delayed": 0.2516948700154807,
+      "agree": 0.8986547803341697,
+      "delays_rescued": 208,
+      "delays_newly_missed": 578,
+      "false_alarms_removed": 916,
+      "false_alarms_added": 324,
+      "net_fewer_errors": 222,
+      "delays_rescued_per_10000": 55.517002081887576,
+      "delays_newly_missed_per_10000": 154.27320770832222,
+      "false_alarms_removed_per_10000": 244.48833609138953,
+      "false_alarms_added_per_10000": 86.4784070890941,
+      "net_fewer_errors_per_10000": 59.25372337586078,
+      "xgboost_ap": 0.5468452473783676,
+      "fusion_ap": 0.5510503423543794
+    }
+  }
+}
