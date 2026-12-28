@@ -4,17 +4,18 @@ This is the main experiment. The original day-ahead study has its own instructio
 
 | You want to | Command | Data needed | Time |
 |---|---|---|---|
-| Read the results | open `CORRECTED_RESULTS.md` | none | - |
+| Read the final results | open `RICHER_INPUTS_RESULTS.md` | none | - |
+| Read the earlier version's results | open `CORRECTED_RESULTS.md` | none | - |
 | Redraw the figures and tables | `python -m src.make_figures` and `python -m src.write_report` | none | under a minute |
-| Rebuild the scores from the trained models | `python -m src.reproduce saved` | all files below | about 30 minutes on 2 CPU cores |
-| Retrain everything | `python -m src.reproduce full` | all files below | about 8 hours on 2 CPU cores (estimate) |
+| Rebuild the earlier version's scores from the trained models | `python -m src.reproduce saved` | all files below | about 30 minutes on 2 CPU cores |
+| Retrain the earlier version | `python -m src.reproduce full` | all files below | about 8 hours on 2 CPU cores (estimate) |
 
 ## 1. Install
 
 Use Python 3.11 or newer, with Git and Git LFS.
 
 ```bash
-git clone -b validation-2016 https://github.com/snazish245/FlightFormer-GA.git
+git clone -b richer-inputs https://github.com/snazish245/FlightFormer-GA.git
 cd FlightFormer-GA
 git lfs install
 git lfs pull --include="data/processed/features_v1.parquet"
@@ -63,7 +64,7 @@ for s in gate ablation swarm retune lengths; do python -m src.roadmap $s; done
 ## 4. Tests
 
 ```bash
-python -m pytest -q tests/test_two_hour.py tests/test_fusion_modes.py tests/test_column_order.py tests/test_routing_rules.py tests/test_clean_aircraft.py tests/test_live_features.py tests/test_blocks.py tests/test_improve.py tests/test_improve_ga.py tests/test_shorthorizon.py
+python -m pytest -q tests/test_two_hour.py tests/test_fusion_modes.py tests/test_column_order.py tests/test_routing_rules.py tests/test_extra_features.py tests/test_weather.py tests/test_flight_keys.py tests/test_alerts.py tests/test_richer_policy.py tests/test_clean_aircraft.py tests/test_live_features.py tests/test_blocks.py tests/test_improve.py tests/test_improve_ga.py tests/test_shorthorizon.py
 ```
 
 ## Choosing a hybrid
@@ -99,6 +100,40 @@ python -m src.final_2016 check
 python -m src.final_2016 score    # refuses to run if the result file exists
 ```
 
+## The final model: weather and richer inputs
+
+Needs the 12 monthly flight files of 2016 in `data/raw/2016`, and airport weather in `data/weather`. `bash tools/get_new_data.sh` downloads October-December 2016 and the weather (several hours; it can be
+stopped and continued). The results here used the 43 busiest airports in its list.
+
+```bash
+python -m src.flight_keys archives                          # checks every monthly file
+python -m src.flight_keys identify                          # flight identities for the periods already built
+python -m src.richer build_last                             # October-December 2016
+python -m src.extra_features --last 12                      # aircraft timing, airport load, history
+python -m src.extra_features --legs --last 12               # connected aircraft sequences
+python -m src.weather_features --last 12
+python -m src.broken_links prepare                          # hides aircraft inputs of broken links, writes data/linked
+for p in "two_hour_clean 2015" "unseen 2016_1" "unseen_later 2016_2" "unseen_last 2016_3" "unseen_final 2016_4"; do set -- $p; cp data/$1/weather.npy data/linked/$2/; done
+cp data/two_hour_clean/weather.json data/linked/2015/
+
+export TWO_HOUR_WORK=data/linked/2015 TWO_HOUR_OUT=results/two_hour_linked
+python -m src.richer screen && python -m src.richer weather && python -m src.richer tune    # which inputs and settings help
+python -m src.richer_transformer train                      # about 60 minutes on two cores
+python -m src.richer_final fit                              # about 25 minutes
+python -m src.richer_final check                            # January-September 2016
+python -m src.richer_final score                            # October-December 2016, once
+python -m src.alerts times && python -m src.alerts richer   # real-time alerts
+python -m src.richer_ablation run && python -m src.richer_ablation report   # which inputs matter, about 75 minutes
+python -m src.richer_policy run                             # Selective Fusion, calibration, alert settings
+python -m src.richer_benchmark predict                      # speed and memory
+for n in 500000 1000000 2000000; do python -m src.richer_benchmark size $n; done   # training size, about 60 minutes
+python -m src.richer_more transformers && python -m src.richer_more trees && python -m src.richer_more score   # three training runs, no-aircraft models, about 4 hours
+python -m src.late_reports 15 && python -m src.late_reports 30                      # reports arriving late
+python -m src.richer_report && python -m src.make_figures
+```
+
+With 8 GB of memory, run one step at a time. The trained models are in `models/richer`; copy them to `data/linked/2015` to skip the two training steps.
+
 ## How the code fits together
 
 | Step | File | What it does |
@@ -132,6 +167,7 @@ python -m src.final_2016 score    # refuses to run if the result file exists
 | Sensitivity (plot) | `fig4_sensitivity`, `fig8_fusion_weights`, `fig13_settings` |
 | SHAP (chart) | `fig9_fusion_shap` (whole model), `fig5_shap` and `fig12_shap_direction` (single inputs, XGBoost part) |
 | Unseen data | `fig14_two_unseen_tests`, `fig10_curves` (precision-recall and calibration), `fig11_groups` (airlines, airports, times) |
+| Final model | `RICHER_INPUTS_RESULTS.md`, `fig20` to `fig23` |
 | Leakage | `LEAKAGE_AUDIT_TWO_HOUR.md` |
 | Data pipeline and both Fusion designs | `fig15_pipeline`, `fig16_full_and_selective_fusion` |
 | Three unseen tests | `fig19_three_unseen_tests` |

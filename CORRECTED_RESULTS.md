@@ -1,4 +1,6 @@
-# FlightFormer-Fusion: two-hour results
+# FlightFormer-Fusion: results of the earlier version
+
+**The final model is in `RICHER_INPUTS_RESULTS.md`.** It is the same hybrid with weather and richer inputs. This page keeps the earlier version, the leak that was fixed, and all tests done on the way.
 
 **These replace `FINAL_RESULTS.md` and `TWO_HOUR_RESULTS.md`, whose scores were inflated by a leak.**
 
@@ -495,10 +497,10 @@ FlightFormer-Fusion has a higher AP than XGBoost in 32 of 32 groups, and beats b
 | Month: January | 434,162 | 16.35% | 60.31% | 61.54% |
 | Month: February | 417,066 | 14.81% | 61.42% | 62.66% |
 | Month: March | 474,389 | 16.94% | 63.86% | 64.83% |
-| Departure: Night, 0-5 | 6,149 | 14.46% | 67.86% | 68.53% |
-| Departure: Morning, 6-11 | 457,784 | 9.60% | 34.86% | 36.50% |
-| Departure: Afternoon, 12-17 | 479,601 | 17.65% | 64.06% | 65.30% |
-| Departure: Evening, 18-23 | 382,083 | 21.89% | 71.75% | 72.62% |
+| Departure: Night, 0-5 | 36,955 | 6.82% | 35.10% | 35.91% |
+| Departure: Morning, 6-11 | 510,073 | 10.68% | 40.08% | 41.74% |
+| Departure: Afternoon, 12-17 | 486,924 | 18.76% | 66.53% | 67.67% |
+| Departure: Evening, 18-23 | 291,665 | 22.20% | 72.24% | 73.08% |
 | Airline: AA | 221,985 | 15.07% | 55.29% | 56.51% |
 | Airline: AS | 42,059 | 9.36% | 46.01% | 47.03% |
 | Airline: B6 | 67,045 | 26.44% | 76.59% | 77.40% |
@@ -603,8 +605,8 @@ The two models make the same decision on about 95% of flights, so Fusion can onl
 
 | Group | Flights | Delayed | XGBoost AP | Fusion AP | Net fewer errors per 10,000 |
 |---|---|---|---|---|---|
-| Morning (before 12:00) | 155,305 | 7.36% | 31.06% | 31.18% | -1 |
-| Evening (from 18:00) | 123,805 | 16.50% | 65.36% | 65.97% | +95 |
+| Morning (before 12:00) | 183,064 | 8.02% | 35.60% | 35.87% | -0 |
+| Evening (from 18:00) | 93,821 | 16.58% | 65.54% | 66.05% | +88 |
 | Incoming flight landed | 90,748 | 6.31% | 17.99% | 18.55% | +22 |
 | Incoming flight still to land | 311,848 | 12.57% | 60.00% | 60.64% | +48 |
 | No incoming-flight information | 37,466 | 25.17% | 54.68% | 55.11% | +59 |

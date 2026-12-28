@@ -64,7 +64,23 @@ hidden flights are removed, 4,129,737 flights are used for training.
 - **Column order:** the first adaptive-fusion test gave 2016 inputs to its gate in a different order from training. Its 2016 score (62.67% AP) was wrong; corrected, it is
   63.11%, level with FlightFormer-Fusion. No other model was affected, and a test now covers it.
 
+- **Wrong airport** (found 27 December): some recorded aircraft had a previous flight scheduled to end at another airport, or overlapping this one, so they were swapped in later. About 0.8% of 2016 flights, up to 43% of them late. The time test missed them.
+  They raised the published Fusion AP by 0.12 to 0.16 points. `src/broken_links.py` hides their aircraft inputs; the version with richer inputs is trained and tested that way.
+- **Departure hour groups:** the morning and evening tables compared a category number with clock hours and were one hour off. They now use the timetable. No score or ranking of models changed.
+
+## Weather (final model)
+
+| Input | Known at the cutoff because | Not checked |
+|---|---|---|
+| Observations | Report time at least 10 minutes before the cutoff | When the report was really received |
+| Forecasts | Issue time at least 5 minutes before the cutoff | Same |
+| Usual turnaround, flight time, airport capacity | Earlier calendar months only | - |
+
+Late reports were tested too: with all live information 15 or 30 minutes older, Fusion's AP falls from 65.4% to 63.7% and 61.5% (`src/late_reports.py`).
+
+Tests change every event after the cutoff and confirm that no new input moves (`tests/test_extra_features.py`, `tests/test_weather.py`).
+
 ## Not solved
 
 - No planned aircraft assignments and no publication times are in the data.
-- No weather. Archived forecasts with issue times were not available, and later observed weather would leak.
+- Weather covers the 43 busiest airports.
