@@ -1,0 +1,1 @@
+{"hide": 0.0, "xgboost": {"rounds": 800, "eta": 0.03}, "groups": ["aircraft", "airport", "history", "weather", "forecast"], "why": "chosen on August-October 2015 (XGBoost) and July 2015 (Transformer)"}

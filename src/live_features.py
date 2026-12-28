@@ -19,7 +19,7 @@ RAW = ["MONTH", "DAY", "AIRLINE", "TAIL_NUMBER", "ORIGIN_AIRPORT", "DESTINATION_
        "ARRIVAL_DELAY", "TAXI_OUT"]
 CUTOFF = 120
 SPAN = 10_000_000
-DST = (67, 305, 438)  # 8 March and 1 November 2015, 13 March 2016 (days since 1 January 2015)
+DST = (67, 305, 438, 676)  # 8 March and 1 November 2015, 13 March and 6 November 2016 (days since 1 January 2015)
 
 
 def clock(name):
@@ -131,13 +131,18 @@ LEG = ["EXISTS", "LANDED", "LEFT", "OVERDUE", "KNOWN_DELAY", "HOURS_BEFORE", "GR
 HOUR = ["MEAN_DELAY", "LATE_SHARE", "FLIGHTS"]
 
 
-def leg_sequence(frame, cut, legs=4):
-    """The aircraft's last four scheduled legs, newest first, as known at the cutoff."""
+def leg_sequence(frame, cut, legs=4, connected=False):
+    """The aircraft's last four scheduled legs, newest first, as known at the cutoff.
+
+    connected: stop at the first leg that does not end where the next one starts, or that overlaps it, as chain() does."""
     n = frame.height
     order = frame.select(pl.struct("TAIL", "DEP", "ROW").rank("ordinal")).to_series().to_numpy() - 1
     seq = np.empty(n, dtype=np.int64)
     seq[order] = np.arange(n)
     tail, dep, arr, dd, ad = (frame[c].to_numpy()[seq] for c in ("TAIL", "DEP", "ARR", "DEPARTURE_DELAY", "ARRIVAL_DELAY"))
+    if connected:
+        o, d = frame["OI"].to_numpy()[seq], frame["DI"].to_numpy()[seq]
+        next_origin, linked = o.copy(), np.ones(n, dtype=bool)
     cut, own = cut[seq], dep
     out = np.zeros((n, legs, len(LEG)), dtype=np.float16)
     next_dep = dep
@@ -146,6 +151,9 @@ def leg_sequence(frame, cut, legs=4):
         ok = (tail >= 0) & (j >= 0)
         j = np.maximum(j, 0)
         ok &= (tail[j] == tail) & (own - dep[j] <= 1440)
+        if connected:
+            linked &= ok & (d[j] == next_origin) & (next_dep - arr[j] >= 0)
+            ok, next_origin = linked, o[j]
         landed = ok & (arr[j] + ad[j] <= cut)
         left = ok & ~landed & (dep[j] + dd[j] <= cut)
         overdue = ok & ~landed & ~left & (dep[j] <= cut)
@@ -177,7 +185,7 @@ def build(raw, codes, sequences=False):
     year = C("YEAR") if "YEAR" in raw.columns else pl.lit(2015)
     day = (pl.date(year, C("MONTH"), C("DAY")) - pl.date(2014, 12, 31)).dt.total_days().cast(pl.Int64)
     frame = raw.with_row_index("ROW").with_columns(
-        day.alias("DOY"), (((day >= DST[0]) & (day < DST[1])) | (day >= DST[2])).alias("SUMMER"),
+        day.alias("DOY"), (((day >= DST[0]) & (day < DST[1])) | ((day >= DST[2]) & (day < DST[3]))).alias("SUMMER"),
         C("ORIGIN_AIRPORT").replace(codes).alias("O"), C("DESTINATION_AIRPORT").replace(codes).alias("D"))
     shift = offsets(frame)
     airports = sorted(set(frame["O"].unique()) | set(frame["D"].unique()))

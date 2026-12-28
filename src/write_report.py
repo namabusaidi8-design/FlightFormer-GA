@@ -312,7 +312,9 @@ def main():
     done = (F / "unseen.json").exists()
     rand = load(F / "random_controls.json")["test_ap"]
     c, m = nd["complement"], nd["models"]
-    out = [f"""# FlightFormer-Fusion: two-hour results
+    out = [f"""# FlightFormer-Fusion: results of the earlier version
+
+**The final model is in `RICHER_INPUTS_RESULTS.md`.** It is the same hybrid with weather and richer inputs. This page keeps the earlier version, the leak that was fixed, and all tests done on the way.
 
 **These replace `FINAL_RESULTS.md` and `TWO_HOUR_RESULTS.md`, whose scores were inflated by a leak.**
 

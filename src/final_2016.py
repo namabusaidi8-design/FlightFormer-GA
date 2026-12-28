@@ -3,6 +3,7 @@
     python -m src.final_2016 build    # rebuilds June 2016 too and checks it matches
     python -m src.final_2016 check    # same scoring code on April-June, must give the published scores
     python -m src.final_2016 score    # once
+    python -m src.final_2016 verify   # the same per-flight scores as the official run
 """
 import argparse
 import json
@@ -17,8 +18,9 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from src import evidence, unseen_2016
 from src import fusion_study as study
 from src.later_2016 import LATER, run_transformer
+from src.sequence_control import flat
 from src.significance_blocks import compare
-from src.two_hour_compare import OUT, WORK, confusion, thresholds
+from src.two_hour_compare import MISSING, OUT, WORK, confusion, thresholds
 from src.two_hour_final import FINAL, logit
 
 LAST, RESULT, PART = Path("data/unseen_last"), OUT / "evidence" / "july_september_2016.json", "unseen_2016"
@@ -26,8 +28,9 @@ PAIRS = [("fusion", "xgboost"), ("fusion", "xgboost_sequence"), ("fusion", "tran
          ("selective_bands_50", "selective_distance_50"), ("selective_bands_10", "selective_distance_10")]
 
 
-def score(check):
-    if RESULT.exists() and not check:
+def score(check, verify=False):
+    """check: April-June against the published table. verify: July-September against the per-flight scores saved in the one official run."""
+    if RESULT.exists() and not (check or verify):
         raise SystemExit("July-September 2016 was already scored. It is scored once.")
     study.NEW = LATER if check else LAST
     world, meta = study.World(), np.load(study.NEW / "meta.npz")
@@ -36,7 +39,15 @@ def score(check):
     outputs = run_transformer("flightformer2_2.pt")
     mask = np.array(json.loads((FINAL / "ga_search.json").read_text())["mask"], dtype=bool)
     october = lambda name: logit(np.load(WORK / f"fit_model_{name}_42.npz")["october"])
-    inputs = lambda i, cols: world.rows(PART, cols[:1]) is not None and world.new[i:i + 200_000][:, cols]
+    parts = [np.load(study.NEW / f"{f}.npy", mmap_mode="r") for f in ("tabular", "live", "legs", "hours")]
+
+    def inputs(i, cols):
+        """One batch, read from disk, with only the arrays its columns need."""
+        some = parts if cols[-1] >= n else parts[:2]
+        cut = [np.asarray(p[i:i + 200_000]) for p in some]
+        batch = [np.nan_to_num(c, nan=MISSING) for c in cut[:2]] + ([flat(*cut[2:])] if len(cut) > 2 else [])
+        batch = np.concatenate(batch, axis=1).astype(np.float32)
+        return batch if len(cols) == batch.shape[1] else batch[:, cols]
 
     def trees(name, make):
         model = xgb.Booster(model_file=WORK / f"fit_model_{name}_42.ubj")
@@ -47,6 +58,12 @@ def score(check):
     t = outputs[:, 0]
     new = dict(xgboost=trees("xgboost", lambda i: inputs(i, plain)), lightgbm=logit(np.concatenate([light.predict(inputs(i, plain)) for i in rows])), xgboost_sequence=x, transformer=t,
                hybrid_ga=trees("hybrid_ga", lambda i: np.concatenate([inputs(i, plain), outputs[i:i + 200_000].astype(np.float32)], axis=1)[:, mask]), fusion=(x + t) / 2)
+    if verify:
+        saved = np.load(WORK / "scores_july_september.npz")
+        gaps = {k: float(np.abs(v - saved[k]).max()) for k, v in new.items()}
+        print("largest score difference from the official run", gaps)
+        assert np.array_equal(saved["y"], y) and max(gaps.values()) < 1e-3
+        return
     dev = dict(xgboost=october("xgboost"), lightgbm=october("lightgbm"), xgboost_sequence=old["x"], transformer=old["t"], hybrid_ga=october("hybrid_ga"), fusion=(old["x"] + old["t"]) / 2)
     rules = evidence.frozen_rules(dict(october=old["x"]), dict(october=old["t"]), world.y, world.day)
     routed = {}
@@ -89,7 +106,7 @@ def score(check):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["build", "check", "score"])
+    parser.add_argument("stage", choices=["build", "check", "score", "verify"])
     parser.add_argument("--features", default="data/processed/features_v1.parquet")
     parser.add_argument("--raw", default="data/raw/flights.csv")
     parser.add_argument("--bts", default="data/raw/2016", help="folder with the nine monthly zips, January-September 2016")
@@ -98,4 +115,4 @@ if __name__ == "__main__":
     if args.stage == "build":
         unseen_2016.build(args, months=tuple(range(1, 10)), first=518, since=(2016, 5, 28), save=LAST, before=LATER, overlap=6)
     else:
-        score(args.stage == "check")
+        score(args.stage == "check", args.stage == "verify")

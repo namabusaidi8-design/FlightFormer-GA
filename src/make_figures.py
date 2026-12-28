@@ -44,7 +44,8 @@ def save(fig, name):
     plt.close(fig)
 
 
-def architecture():
+def architecture(final=False):
+    """final: the model with weather and richer inputs; otherwise the earlier version."""
     fig, ax = plt.subplots(figsize=(WIDE, 4.3))
     ax.set(xlim=(0, 100), ylim=(0, 60))
     ax.axis("off")
@@ -60,10 +61,15 @@ def architecture():
             ax.plot(*zip(a, b), color=SOFT, lw=1.1, solid_capstyle="round")
         ax.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=9, color=SOFT, lw=1.1, shrinkA=0, shrinkB=0))
 
-    box(1, 21, 16, 18, "US flight records", "2015 to build and test\n(5.7 M flights)\n2016 held out\n(1.3 M flights)")
-    box(21, 17, 20, 26, "Leak-aware features", "Schedule and congestion\nDelay history\nLive airport delays\nAircraft's last 4 flights\nAirport's last 4 hours\nLate aircraft swaps hidden")
+    box(1, 21, 16, 18, "US flight records", "2015 to build and test\n(5.7 M flights)\n2016 held out\n(5.6 M flights)" if final else "2015 to build and test\n(5.7 M flights)\n2016 held out\n(1.3 M flights)")
+    if final:
+        box(1, 3, 16, 12, "Weather", "43 busiest airports\nReports and forecasts")
+        ax.plot([17, 19, 19], [9, 9, 30], color=SOFT, lw=1.1)
+        box(21, 15, 20, 30, "255 inputs", "Schedule and delay history\nLive airport delays and load\nAircraft's last 4 flights\nWhen the aircraft is ready\nWeather and forecasts\nAirport's last 4 hours\nLate aircraft swaps hidden")
+    else:
+        box(21, 17, 20, 26, "Leak-aware features", "Schedule and congestion\nDelay history\nLive airport delays\nAircraft's last 4 flights\nAirport's last 4 hours\nLate aircraft swaps hidden")
     box(47, 34, 24, 24, "Temporal FT-Transformer", "Category and numeric tokens\nAttention over the aircraft's flights\nand the airport's recent hours\nLearns four tasks: delays over\n15, 30, 60 min and delay length", BLUE, "#e9f2fd")
-    box(47, 3, 24, 22, "Sequence XGBoost", "Gradient-boosted trees\n146 columns, with the same\nsequences as plain inputs", BLUE, "#e9f2fd")
+    box(47, 3, 24, 22, "Sequence XGBoost", f"Gradient-boosted trees\n{255 if final else 146} columns, with the same\nsequences as plain inputs", BLUE, "#e9f2fd")
     box(77, 21, 21, 18, "Log-odds fusion", "Average of both scores\n(50-50, checked on October)\nThen one alert threshold", ORANGE, "#fef0e8")
     box(77, 3, 21, 9, "Delay probability", "2 hours before departure")
     arrow((17, 30), (21, 30))
@@ -74,9 +80,9 @@ def architecture():
     arrow((71, 14), (74, 14), (74, 30), (77, 30))
     arrow((87.5, 21), (87.5, 12))
     ax.text(77, 55.5, "FlightFormer-Fusion", fontsize=10.5, fontweight="bold", color=INK, va="center")
-    ax.text(77, 51.8, "Proposed hybrid", fontsize=8, color=SOFT, va="center")
+    ax.text(77, 51.8, "Final hybrid" if final else "Proposed hybrid", fontsize=8, color=SOFT, va="center")
     fig.subplots_adjust(0, 0, 1, 1)
-    save(fig, "fig1_architecture")
+    save(fig, "fig21_final_architecture" if final else "fig1_architecture")
 
 
 def weights():
@@ -419,7 +425,7 @@ def canvas(height, top):
     return fig, ax, box, arrow
 
 
-def pipeline():
+def pipeline(final=False):
     fig, ax, box, arrow = canvas(3.5, 49)
     ax.plot([4, 96], [38, 38], color=SOFT, lw=1.4)
     for x, name in ((8, "Days before"), (32, "Aircraft's earlier flights"), (62, "Prediction cutoff"), (90, "Scheduled departure")):
@@ -428,18 +434,24 @@ def pipeline():
     ax.plot([62, 62], [1, 38], color=ORANGE, lw=1.3, ls=(0, (4, 3)))
     ax.annotate("", (89, 46), (63, 46), arrowprops=dict(arrowstyle="<->", color=SOFT, lw=1))
     ax.text(76, 47.6, "2 hours", ha="center", fontsize=7.8, color=INK)
-    box(1, 19, 17, 14, "Delay history", "Airline, route, airport,\nflight number.\nAt least 2 days old")
-    box(20.5, 19, 19, 14, "Aircraft's flights", "Last 4 flights, with delays\nknown by the cutoff.\nLate swaps hidden")
-    box(42, 19, 17.5, 14, "Airport's last hours", "Delays, overdue flights,\ntaxi times, using events\nup to the cutoff")
+    if final:
+        box(1, 19, 14, 14, "Delay history", "Airline, route,\nairport, hour.\nAt least 2 days old")
+        box(16.2, 19, 14, 14, "Aircraft", "Last 4 flights and\nwhen it is ready.\nLate swaps hidden")
+        box(31.4, 19, 14, 14, "Airport", "Delays, backlog and\nflights due, against\nnormal capacity")
+        box(46.6, 19, 13.4, 14, "Weather", "Latest report, and\nforecast for the\ndeparture time")
+    else:
+        box(1, 19, 17, 14, "Delay history", "Airline, route, airport,\nflight number.\nAt least 2 days old")
+        box(20.5, 19, 19, 14, "Aircraft's flights", "Last 4 flights, with delays\nknown by the cutoff.\nLate swaps hidden")
+        box(42, 19, 17.5, 14, "Airport's last hours", "Delays, overdue flights,\ntaxi times, using events\nup to the cutoff")
     box(1, 2, 24, 12, "Timetable", "Published times, distance,\nplanned traffic")
-    box(33, 2, 26.5, 12, "Models", "146 columns for XGBoost.\nTokens and sequences for\nthe Transformer", BLUE, "#e9f2fd")
-    for x in (9.5, 30):
+    box(33, 2, 26.5, 12, "Models", f"{255 if final else 146} columns for XGBoost.\nTokens and sequences for\nthe Transformer", BLUE, "#e9f2fd")
+    for x in ((8, 23.2, 38.4) if final else (9.5, 30)):
         arrow((x, 19), (x, 16.5), (46, 16.5), (46, 14))
-    arrow((50.7, 19), (50.7, 14)), arrow((25, 8), (33, 8))
-    box(66, 19, 31, 14, "Not used as input", "Anything after the cutoff: this flight's delay,\nlater landings, delay causes,\nobserved weather", GRAY, "#ffffff")
+    arrow((53.3 if final else 50.7, 19), (53.3 if final else 50.7, 14)), arrow((25, 8), (33, 8))
+    box(66, 19, 31, 14, "Not used as input", "Anything after the cutoff: this flight's delay,\nlater landings, delay causes,\n" + ("later weather reports" if final else "observed weather"), GRAY, "#ffffff")
     box(66, 2, 31, 12, "Output", "Probability of leaving 15 or more\nminutes late, then one alert threshold", ORANGE, "#fef0e8")
     arrow((59.5, 8), (66, 8))
-    save(fig, "fig15_pipeline")
+    save(fig, "fig22_final_pipeline" if final else "fig15_pipeline")
 
 
 def two_fusions():
@@ -537,6 +549,66 @@ def three_tests():
     save(fig, "fig19_three_unseen_tests")
 
 
+def richer():
+    """Current and new Fusion on the four quarters of 2016, and what each group of inputs added."""
+    folder = Path("results/two_hour_linked/richer")
+    early, last, screen, weather = (load(folder / f"{f}.json") for f in ("january_september_2016", "october_december_2016", "screen", "weather"))
+    quarters = [*early["periods"].values(), *last["periods"].values()]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDE, 3), layout="constrained", width_ratios=[1.25, 1])
+    for i, q in enumerate(quarters):
+        for k, color in (("plain_xgboost", GRAY), ("current_fusion", ORANGE), ("new_fusion", BLUE)):
+            v = 100 * q["models"][k]["ap"]
+            a.plot([i - .3, i + .3], [v, v], color=color, lw=3, solid_capstyle="round")
+            a.annotate(f"{v:.1f}", (i, v), (0, 4), textcoords="offset points", ha="center", fontsize=7.5, color=INK, fontweight="bold" if k == "new_fusion" else "normal")
+    a.set_xticks(range(4), ["Jan-Mar", "Apr-Jun", "Jul-Sep", "Oct-Dec\n(final test)"])
+    a.margins(y=.12)
+    a.set_title("Average precision in 2016 (%)", fontsize=9, loc="left", fontweight="bold", color=INK, pad=20)
+    a.legend(handles=[plt.Line2D([], [], color=c, lw=3, label=l) for c, l in ((GRAY, "XGBoost"), (ORANGE, "Current Fusion"), (BLUE, "New Fusion"))], loc="lower left", bbox_to_anchor=(-.02, .985), ncols=3, frameon=False, fontsize=7.8, handlelength=1.2)
+    style(a, "y")
+    steps = [("Aircraft timing", screen[1]), ("Airport load", screen[2]), ("Delay history", screen[3]), ("These three together", screen[4]), ("+ weather and\nforecasts", weather[2])]
+    for i, (label, r) in enumerate(steps):
+        gain = [100 * (r[m]["ap"] - screen[0][m]["ap"]) for m in ("august", "october")]
+        b.plot(gain, [i, i], color=GRID, lw=2, zorder=1)
+        b.scatter(gain, [i, i], s=34, color=[SOFT, BLUE], zorder=3)
+    b.axvline(0, color=SOFT, lw=.8)
+    b.set_yticks(range(len(steps)), [n for n, _ in steps])
+    b.invert_yaxis()
+    b.set_xlabel("AP points gained by XGBoost, 2015", fontsize=8, color=SOFT)
+    b.set_title("What each input group added", fontsize=9, loc="left", fontweight="bold", color=INK, pad=20)
+    b.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=c, ms=6, label=l) for c, l in ((SOFT, "August"), (BLUE, "October"))], loc="lower left", bbox_to_anchor=(-.02, .985), ncols=2, frameon=False, fontsize=7.8)
+    style(b)
+    save(fig, "fig20_richer_inputs")
+
+
+def ablation_and_speed():
+    """What the hybrid loses without each group of inputs, and the cost of full and Selective Fusion."""
+    folder = Path("results/two_hour_linked/richer")
+    r, speed, policy = load(folder / "ablation.json"), load(folder / "benchmark.json")["predict"]["1000000"], load(folder / "policy.json")["selective"]["bands"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDE, 2.8), layout="constrained", width_ratios=[1.2, 1])
+    tests = sorted(r["tests"]["last"]["ap"], key=lambda t: t["difference"])
+    names = {"current inputs only": "All new inputs", "without weather and forecasts": "Weather and forecasts", "without delay history": "Delay history", "without airport load": "Airport load", "without aircraft timing": "Aircraft timing"}
+    for i, t in enumerate(tests):
+        low, mid, high = (100 * v for v in (t["ci95"][0], t["difference"], t["ci95"][1]))
+        a.plot([low, high], [i, i], color=BLUE, lw=2, solid_capstyle="round")
+        a.scatter(mid, i, s=38, color=BLUE, zorder=3)
+        a.annotate(f"{mid:+.2f}", (mid, i), (0, 6), textcoords="offset points", ha="center", fontsize=7.8, color=INK)
+    a.set_yticks(range(len(tests)), [names[t["comparison"].split(" - ")[1]] for t in tests])
+    a.set_ylim(-.5, len(tests) - .4)
+    a.axvline(0, color=SOFT, lw=.8)
+    a.set_xlabel("AP points the hybrid loses without them", fontsize=8, color=SOFT)
+    a.set_title("What each new input group adds", fontsize=9, loc="left", fontweight="bold", color=INK)
+    style(a)
+    for k, label, color in (("0", "XGBoost only", GRAY), ("50", "Selective, 50%", ORANGE), ("100", "Full Fusion", BLUE)):
+        x, y = speed[k]["median"], 100 * policy[k]["2016_4"]["ap"]
+        b.scatter(x, y, s=60, color=color, zorder=3)
+        b.annotate(f"{label}\n{x:.0f} s, {y:.2f}%", (x, y), (8, 0) if k == "0" else (0, -10), textcoords="offset points", ha="left" if k == "0" else "center", va="center" if k == "0" else "top", fontsize=7.5, color=INK, linespacing=1.3)
+    b.set(xlim=(0, 95), ylim=(64.7, 65.5))
+    b.set_xlabel("Seconds for a million flights, 2 CPU cores", fontsize=8, color=SOFT)
+    b.set_title("Average precision and speed (%)", fontsize=9, loc="left", fontweight="bold", color=INK)
+    style(b, "y")
+    save(fig, "fig23_ablation_and_speed")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Inter", "Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "text.color": INK})
@@ -561,6 +633,10 @@ def main():
     efficiency()
     disagreement()
     three_tests()
+    richer()
+    architecture(final=True)
+    pipeline(final=True)
+    ablation_and_speed()
     print("figures written to", OUT)
 
 

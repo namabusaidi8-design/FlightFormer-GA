@@ -1,0 +1,50 @@
+[
+  {
+    "label": "current inputs",
+    "seed": 42,
+    "july_ap": 0.671146981289385,
+    "july_ap_no_aircraft": 0.6470904360569194,
+    "seconds": 103.9126338470005,
+    "parameters": 617380
+  },
+  {
+    "label": "new inputs",
+    "seed": 42,
+    "july_ap": 0.6770982593713333,
+    "july_ap_no_aircraft": 0.6460569404186983,
+    "seconds": 105.05272699800025,
+    "parameters": 713572
+  },
+  {
+    "label": "new inputs, 10% hidden",
+    "seed": 42,
+    "july_ap": 0.6679936810233611,
+    "july_ap_no_aircraft": 0.6194293686304598,
+    "seconds": 105.96985427800064,
+    "parameters": 713572
+  },
+  {
+    "label": "current inputs",
+    "seed": 43,
+    "july_ap": 0.6701878091152539,
+    "july_ap_no_aircraft": 0.6420524972484383,
+    "seconds": 89.74901235099969,
+    "parameters": 617380
+  },
+  {
+    "label": "new inputs",
+    "seed": 43,
+    "july_ap": 0.6736087336795429,
+    "july_ap_no_aircraft": 0.63315742275427,
+    "seconds": 112.14156435299992,
+    "parameters": 713572
+  },
+  {
+    "label": "new inputs, 10% hidden",
+    "seed": 43,
+    "july_ap": 0.6687171740610913,
+    "july_ap_no_aircraft": 0.6210086409948441,
+    "seconds": 112.61959965999995,
+    "parameters": 713572
+  }
+]

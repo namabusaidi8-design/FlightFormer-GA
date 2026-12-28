@@ -1,0 +1,73 @@
+{
+  "groups": {
+    "Aircraft's earlier flights": 0.30048638582229614,
+    "New: aircraft timing": 0.5673730373382568,
+    "New: airport load": 0.1250533014535904,
+    "New: delay history": 0.12328555434942245,
+    "New: weather forecasts": 0.12174905091524124,
+    "New: weather observations": 0.08708154410123825,
+    "Other current inputs": 0.4334239363670349
+  },
+  "top": [
+    [
+      "AIRCRAFT_READY_LATE",
+      0.4326520264148712
+    ],
+    [
+      "CHAIN_CARRIED_DELAY",
+      0.14433637261390686
+    ],
+    [
+      "AIRCRAFT_READY_LATE_MEDIAN",
+      0.10831378400325775
+    ],
+    [
+      "LEG1_KNOWN_DELAY",
+      0.10274509340524673
+    ],
+    [
+      "FLIGHT_RATE_28D",
+      0.0823000967502594
+    ],
+    [
+      "FLIGHT_RATE",
+      0.07656541466712952
+    ],
+    [
+      "CARRIER_ORIGIN_OVERDUE_SHARE",
+      0.06522023677825928
+    ],
+    [
+      "LOAD_CARRIER_NEXT_120",
+      0.058695465326309204
+    ],
+    [
+      "LIVE_CARRIER_ORIGIN_MEAN_180",
+      0.05842282995581627
+    ],
+    [
+      "SYSTEM_OVERDUE_SHARE",
+      0.05811726301908493
+    ],
+    [
+      "HIST_ROUTE_PART_MINUTES_28",
+      0.05676605552434921
+    ],
+    [
+      "AIRLINE_ALL_DEP_LATE_60",
+      0.053265005350112915
+    ],
+    [
+      "ORIGIN_ARR_MEAN_120",
+      0.051058411598205566
+    ],
+    [
+      "ARRIVALS_HOUR",
+      0.046648863703012466
+    ],
+    [
+      "ROUTE_RATE_7D",
+      0.045522402971982956
+    ]
+  ]
+}

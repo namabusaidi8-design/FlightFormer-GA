@@ -1,0 +1,50 @@
+[
+  {
+    "label": "all new + observations",
+    "columns": 229,
+    "august": {
+      "ap": 0.6552551175285346,
+      "f1": 0.5830717755886343,
+      "ap_no_aircraft": 0.6280535043671926,
+      "ap_weather_airports": 0.6532814604532953
+    },
+    "october": {
+      "ap": 0.5518544658165492,
+      "f1": 0.5040544682748307,
+      "ap_no_aircraft": 0.49504415604137186,
+      "ap_weather_airports": 0.5468891399805523
+    }
+  },
+  {
+    "label": "all new + forecasts",
+    "columns": 221,
+    "august": {
+      "ap": 0.6564209279065629,
+      "f1": 0.5839302126173863,
+      "ap_no_aircraft": 0.625248253361416,
+      "ap_weather_airports": 0.6552628369077715
+    },
+    "october": {
+      "ap": 0.5523478358826248,
+      "f1": 0.5036690877015183,
+      "ap_no_aircraft": 0.5043272165800614,
+      "ap_weather_airports": 0.5463110789226762
+    }
+  },
+  {
+    "label": "all new + both",
+    "columns": 255,
+    "august": {
+      "ap": 0.6581713116440238,
+      "f1": 0.5848744929454377,
+      "ap_no_aircraft": 0.6305604725188412,
+      "ap_weather_airports": 0.6571102892046857
+    },
+    "october": {
+      "ap": 0.5538177494536218,
+      "f1": 0.5056576685494077,
+      "ap_no_aircraft": 0.5023946375582097,
+      "ap_weather_airports": 0.5474285921630959
+    }
+  }
+]

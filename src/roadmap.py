@@ -167,7 +167,8 @@ def ablation():
     get = lambda c: world.rows(part, np.array([world.data.columns.index(c)]))[:, 0]
     labels = {c: clean[c].unique().sort().to_list() for c in ("AIRLINE", "ORIGIN_AIRPORT")}
     code = {c: get(c).astype(int) for c in labels}
-    hour, landed = get("DEP_HOUR"), get("INBOUND_ARRIVED")
+    from src.evidence import clock_hour
+    hour, landed = clock_hour(get("SCHEDULED_DEPARTURE")), get("INBOUND_ARRIVED")
     from src.unseen_2016 import NEW
     month = np.load(NEW / "meta.npz")["month"]
     top = np.argsort(-np.bincount(code["ORIGIN_AIRPORT"]))[:10]

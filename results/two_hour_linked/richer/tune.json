@@ -1,0 +1,82 @@
+[
+  {
+    "label": "fewer columns per tree",
+    "columns": 255,
+    "august": {
+      "ap": 0.6568512686053074,
+      "f1": 0.5839209016165908,
+      "ap_no_aircraft": 0.6252084341514188,
+      "ap_weather_airports": 0.6556670004644249
+    },
+    "october": {
+      "ap": 0.5535267007955582,
+      "f1": 0.5046777740504678,
+      "ap_no_aircraft": 0.5012600228539031,
+      "ap_weather_airports": 0.5480031934856797
+    }
+  },
+  {
+    "label": "larger leaves",
+    "columns": 255,
+    "august": {
+      "ap": 0.6574880089186592,
+      "f1": 0.5844091939795768,
+      "ap_no_aircraft": 0.6261708743599087,
+      "ap_weather_airports": 0.6569648228108749
+    },
+    "october": {
+      "ap": 0.553615659441246,
+      "f1": 0.5044708082520016,
+      "ap_no_aircraft": 0.5030808349816078,
+      "ap_weather_airports": 0.5478849887661672
+    }
+  },
+  {
+    "label": "slower and longer",
+    "columns": 255,
+    "august": {
+      "ap": 0.6587030424204293,
+      "f1": 0.5855140958434804,
+      "ap_no_aircraft": 0.6280743751147253,
+      "ap_weather_airports": 0.6576341964298256
+    },
+    "october": {
+      "ap": 0.5552040910721983,
+      "f1": 0.5062738883191945,
+      "ap_no_aircraft": 0.5031250761069219,
+      "ap_weather_airports": 0.5494914348596821
+    }
+  },
+  {
+    "label": "longer",
+    "columns": 255,
+    "august": {
+      "ap": 0.6589511773677352,
+      "f1": 0.5863402193318031,
+      "ap_no_aircraft": 0.6325856922493754,
+      "ap_weather_airports": 0.6575122763418344
+    },
+    "october": {
+      "ap": 0.5539321159183725,
+      "f1": 0.5055236822072448,
+      "ap_no_aircraft": 0.5011136300290281,
+      "ap_weather_airports": 0.5474621416692138
+    }
+  },
+  {
+    "label": "stronger regularisation",
+    "columns": 255,
+    "august": {
+      "ap": 0.6580047791482238,
+      "f1": 0.585522275358671,
+      "ap_no_aircraft": 0.628201977893518,
+      "ap_weather_airports": 0.6567087278479826
+    },
+    "october": {
+      "ap": 0.5530805230772624,
+      "f1": 0.5042667853726451,
+      "ap_no_aircraft": 0.5000743337573442,
+      "ap_weather_airports": 0.5468780559064967
+    }
+  }
+]

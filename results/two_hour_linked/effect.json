@@ -1,0 +1,34 @@
+{
+  "Nov-Dec 2015": {
+    "share": 0.97,
+    "delayed": 38.0,
+    "fusion": 66.52,
+    "fusion_without": 66.38,
+    "xgboost": 65.63,
+    "xgboost_without": 65.57
+  },
+  "Jan-Mar 2016": {
+    "share": 0.84,
+    "delayed": 36.1,
+    "fusion": 63.12,
+    "fusion_without": 63.0,
+    "xgboost": 61.97,
+    "xgboost_without": 61.97
+  },
+  "Apr-Jun 2016": {
+    "share": 0.75,
+    "delayed": 38.2,
+    "fusion": 64.91,
+    "fusion_without": 64.79,
+    "xgboost": null,
+    "xgboost_without": null
+  },
+  "Jul-Sep 2016": {
+    "share": 0.8,
+    "delayed": 43.2,
+    "fusion": 68.68,
+    "fusion_without": 68.52,
+    "xgboost": 67.6,
+    "xgboost_without": 67.54
+  }
+}

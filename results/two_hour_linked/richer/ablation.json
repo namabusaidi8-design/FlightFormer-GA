@@ -1,0 +1,425 @@
+{
+  "training_flights": 1000000,
+  "versions": {
+    "all new inputs": {
+      "columns": 255,
+      "transformer_seconds": 375.6466796130003,
+      "xgboost_seconds": 277.1334934839997,
+      "october": {
+        "xgboost": 0.5597053046840917,
+        "transformer": 0.559551307543326,
+        "fusion": 0.5630221684432779,
+        "fusion_f1": 0.5149616095219527
+      },
+      "last": {
+        "xgboost": 0.643186078379932,
+        "transformer": 0.6443009763785983,
+        "fusion": 0.6469732062897722,
+        "fusion_f1": 0.5773861905567778
+      }
+    },
+    "without aircraft timing": {
+      "columns": 245,
+      "transformer_seconds": 347.1069752559997,
+      "xgboost_seconds": 297.0137167619996,
+      "october": {
+        "xgboost": 0.5577550992051313,
+        "transformer": 0.5592727089012,
+        "fusion": 0.5623307139275651,
+        "fusion_f1": 0.5140553336292351
+      },
+      "last": {
+        "xgboost": 0.6422658308997314,
+        "transformer": 0.644600943272347,
+        "fusion": 0.6471726630049288,
+        "fusion_f1": 0.5775758589372022
+      }
+    },
+    "without airport load": {
+      "columns": 236,
+      "transformer_seconds": 401.52162696100004,
+      "xgboost_seconds": 336.7620460879998,
+      "october": {
+        "xgboost": 0.5597769339323608,
+        "transformer": 0.5597664943727518,
+        "fusion": 0.5631672388558012,
+        "fusion_f1": 0.5147221924081427
+      },
+      "last": {
+        "xgboost": 0.6428292325113829,
+        "transformer": 0.6437992832612205,
+        "fusion": 0.6464321474722665,
+        "fusion_f1": 0.5743672851131059
+      }
+    },
+    "without delay history": {
+      "columns": 235,
+      "transformer_seconds": 404.07431185899986,
+      "xgboost_seconds": 245.08084281500032,
+      "october": {
+        "xgboost": 0.559421772443084,
+        "transformer": 0.5562735933857261,
+        "fusion": 0.5612714615651269,
+        "fusion_f1": 0.511135450894487
+      },
+      "last": {
+        "xgboost": 0.6422335339322698,
+        "transformer": 0.6405897257171294,
+        "fusion": 0.644637743632432,
+        "fusion_f1": 0.5727207778088405
+      }
+    },
+    "without weather and forecasts": {
+      "columns": 195,
+      "transformer_seconds": 364.50710458999947,
+      "xgboost_seconds": 212.0398399530004,
+      "october": {
+        "xgboost": 0.551493631810113,
+        "transformer": 0.5493563644175258,
+        "fusion": 0.5537748297654804,
+        "fusion_f1": 0.5069240764804158
+      },
+      "last": {
+        "xgboost": 0.6357238883410061,
+        "transformer": 0.634394485931707,
+        "fusion": 0.638201852172651,
+        "fusion_f1": 0.5682853441430901
+      }
+    },
+    "current inputs only": {
+      "columns": 146,
+      "transformer_seconds": 324.7295268119997,
+      "xgboost_seconds": 174.90925777300072,
+      "october": {
+        "xgboost": 0.5488651883550498,
+        "transformer": 0.5524311126767961,
+        "fusion": 0.5543830878840348,
+        "fusion_f1": 0.5090035361320155
+      },
+      "last": {
+        "xgboost": 0.6332562343797562,
+        "transformer": 0.6352010168720525,
+        "fusion": 0.6379494588115862,
+        "fusion_f1": 0.5675481605082805
+      }
+    }
+  },
+  "tests": {
+    "october": {
+      "ap": [
+        {
+          "comparison": "all new inputs - without aircraft timing",
+          "difference": 0.0006935949858475343,
+          "ci95": [
+            -0.0002824430747214862,
+            0.001600994580333836
+          ],
+          "p": 0.14642678660669664,
+          "p_holm": 0.2928535732133933
+        },
+        {
+          "comparison": "all new inputs - without airport load",
+          "difference": -0.00014659456077215083,
+          "ci95": [
+            -0.0006012136023818421,
+            0.0002742191464296407
+          ],
+          "p": 0.4942528735632184,
+          "p_holm": 0.4942528735632184
+        },
+        {
+          "comparison": "all new inputs - without delay history",
+          "difference": 0.0017523197755815456,
+          "ci95": [
+            0.0012925986525508942,
+            0.002220067682946488
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - without weather and forecasts",
+          "difference": 0.009249545213657062,
+          "ci95": [
+            0.006177008887893781,
+            0.013121418167081117
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - current inputs only",
+          "difference": 0.008640350229468075,
+          "ci95": [
+            0.005547426990894505,
+            0.012554611030999729
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        }
+      ],
+      "f1": [
+        {
+          "comparison": "all new inputs - without aircraft timing",
+          "difference": 0.000906275892717634,
+          "ci95": [
+            -0.0005742762675827407,
+            0.0023447064773104128
+          ],
+          "p": 0.21889055472263869,
+          "p_holm": 0.43778110944527737
+        },
+        {
+          "comparison": "all new inputs - without airport load",
+          "difference": 0.00023941711380981445,
+          "ci95": [
+            -0.0017441635580765294,
+            0.0018337493575503888
+          ],
+          "p": 0.7756121939030485,
+          "p_holm": 0.7756121939030485
+        },
+        {
+          "comparison": "all new inputs - without delay history",
+          "difference": 0.0038261586274656034,
+          "ci95": [
+            0.0024114436946387095,
+            0.0053444689881918
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - without weather and forecasts",
+          "difference": 0.00803753304153687,
+          "ci95": [
+            0.005014377022847171,
+            0.011295750900742089
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - current inputs only",
+          "difference": 0.005958073389937146,
+          "ci95": [
+            0.0031226928669774805,
+            0.009030515151160101
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        }
+      ],
+      "ap_intervals": {
+        "all new inputs": [
+          0.5278803103277275,
+          0.5945792871465596
+        ],
+        "without aircraft timing": [
+          0.5270679828387965,
+          0.5942590244110402
+        ],
+        "without airport load": [
+          0.5283149479010114,
+          0.5946791233272104
+        ],
+        "without delay history": [
+          0.5261479300331623,
+          0.5930826334583928
+        ],
+        "without weather and forecasts": [
+          0.5196166100039515,
+          0.5841191422101669
+        ],
+        "current inputs only": [
+          0.520305710018576,
+          0.5850535920690196
+        ]
+      },
+      "f1_intervals": {
+        "all new inputs": [
+          0.48852534538793263,
+          0.5379160408633928
+        ],
+        "without aircraft timing": [
+          0.487290259728342,
+          0.5376615607398316
+        ],
+        "without airport load": [
+          0.4896881338581207,
+          0.5368704612998056
+        ],
+        "without delay history": [
+          0.48511042915342406,
+          0.5343024229787874
+        ],
+        "without weather and forecasts": [
+          0.4813747670768434,
+          0.5294972012536973
+        ],
+        "current inputs only": [
+          0.48437426756943386,
+          0.530299586534173
+        ]
+      }
+    },
+    "last": {
+      "ap": [
+        {
+          "comparison": "all new inputs - without aircraft timing",
+          "difference": -0.00019927140770359397,
+          "ci95": [
+            -0.001004584006843562,
+            0.0005801645436185941
+          ],
+          "p": 0.6176911544227887,
+          "p_holm": 0.6176911544227887
+        },
+        {
+          "comparison": "all new inputs - without airport load",
+          "difference": 0.0005423325404220192,
+          "ci95": [
+            1.4273997807068294e-05,
+            0.0010746141056503925
+          ],
+          "p": 0.046476761619190406,
+          "p_holm": 0.09295352323838081
+        },
+        {
+          "comparison": "all new inputs - without delay history",
+          "difference": 0.002334582807056007,
+          "ci95": [
+            0.0016602820524762335,
+            0.00300117456283967
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - without weather and forecasts",
+          "difference": 0.008772532894017582,
+          "ci95": [
+            0.006940516654326873,
+            0.011651763069026712
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - current inputs only",
+          "difference": 0.009023254347854892,
+          "ci95": [
+            0.0070227088028984395,
+            0.011999745994649976
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        }
+      ],
+      "f1": [
+        {
+          "comparison": "all new inputs - without aircraft timing",
+          "difference": -0.0001896683804244459,
+          "ci95": [
+            -0.0012858759034105466,
+            0.0009692377253852659
+          ],
+          "p": 0.7461269365317341,
+          "p_holm": 0.7461269365317341
+        },
+        {
+          "comparison": "all new inputs - without airport load",
+          "difference": 0.003018905443671893,
+          "ci95": [
+            0.0007582123051215111,
+            0.004804169889478617
+          ],
+          "p": 0.001999000499750125,
+          "p_holm": 0.00399800099950025
+        },
+        {
+          "comparison": "all new inputs - without delay history",
+          "difference": 0.004665412747937303,
+          "ci95": [
+            0.003777071547378655,
+            0.005524405894027942
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - without weather and forecasts",
+          "difference": 0.009100846413687802,
+          "ci95": [
+            0.007758258312955737,
+            0.011823672291725634
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        },
+        {
+          "comparison": "all new inputs - current inputs only",
+          "difference": 0.00983803004849737,
+          "ci95": [
+            0.008802936144873336,
+            0.011734306496881864
+          ],
+          "p": 0.0004997501249375312,
+          "p_holm": 0.002498750624687656
+        }
+      ],
+      "ap_intervals": {
+        "all new inputs": [
+          0.5885283510484159,
+          0.7038971416076504
+        ],
+        "without aircraft timing": [
+          0.5885295348500676,
+          0.7043671993519602
+        ],
+        "without airport load": [
+          0.588135220894976,
+          0.7032757993737193
+        ],
+        "without delay history": [
+          0.586117700919057,
+          0.7019994822178091
+        ],
+        "without weather and forecasts": [
+          0.5782314001134021,
+          0.6959294998146198
+        ],
+        "current inputs only": [
+          0.5777757779377124,
+          0.696176371239116
+        ]
+      },
+      "f1_intervals": {
+        "all new inputs": [
+          0.5346648358225581,
+          0.6190303831928728
+        ],
+        "without aircraft timing": [
+          0.5346388757672712,
+          0.6188997357957899
+        ],
+        "without airport load": [
+          0.5337768358623175,
+          0.6151884506052834
+        ],
+        "without delay history": [
+          0.5301116683962547,
+          0.6147992711488567
+        ],
+        "without weather and forecasts": [
+          0.5238961476439128,
+          0.6107256457105426
+        ],
+        "current inputs only": [
+          0.5243469163719746,
+          0.6087900318550724
+        ]
+      }
+    }
+  }
+}

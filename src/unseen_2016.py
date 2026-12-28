@@ -4,16 +4,17 @@
     python -m src.unseen_2016 score    # once; see VALIDATION_PLAN_2016.md
 """
 import argparse
+import io
 import json
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 
 from src import live_features as live
-from src.clean_aircraft import redact
+from src.clean_aircraft import redact, suspects
 from src.features.history import GROUPS
+from src.flight_keys import NUMERIC_AGREEMENT, check_month, check_overlap, flight_keys, read_records, require_unique, select_archives
 from src.features.pipeline import CATEGORIES
 from src.improve import CALENDAR, history_features
 from src.two_hour_hybrid import TOKENS
@@ -30,12 +31,12 @@ TYPES = {**{c: pl.Int64 for c in KEEP}, **{c: pl.String for c in ("AIRLINE", "TA
          **{c: pl.Float64 for c in ("SCHEDULED_TIME", "DEPARTURE_DELAY", "ARRIVAL_DELAY", "TAXI_OUT", "DISTANCE")}}
 
 
-def read_bts(folder, months=(1, 2, 3)):
+def read_bts(folder, months=(1, 2, 3), manifest=None):
+    """The requested months of 2016, one archive each. Stops on duplicated, mixed or malformed files (see src.flight_keys)."""
     parts = []
-    for path in sorted(Path(folder).glob("*.zip")):
-        with zipfile.ZipFile(path) as z:
-            name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
-            frame = pl.read_csv(z.read(name), infer_schema=False, truncate_ragged_lines=True, encoding="utf8-lossy")
+    wanted = {*BTS, "Reporting_Airline", "UniqueCarrier", "Carrier", "Flight_Number_Reporting_Airline", "FlightNum"}
+    for month, path in sorted(select_archives(folder, months).items()):
+        frame = read_records(path, wanted)
         # The carrier and flight number columns were renamed over the years.
         names = dict(BTS)
         names[next(c for c in ("Reporting_Airline", "UniqueCarrier", "Carrier") if c in frame.columns)] = "AIRLINE"
@@ -43,12 +44,15 @@ def read_bts(folder, months=(1, 2, 3)):
         frame = frame.select([C(k).alias(v) for k, v in names.items()])
         frame = frame.with_columns([(C(c).replace("", None).cast(pl.Float64).cast(t) if t != pl.String else C(c).replace("", None))
                                     for c, t in TYPES.items()]).select(KEEP)
-        if frame["MONTH"][0] in months:  # other months may be in the same folder
-            parts.append(frame)
-    frame = pl.concat(parts)
-    if frame.select((C("YEAR") != 2016).any()).item() or set(frame["MONTH"].unique()) != set(months):
-        raise ValueError(f"Expected months {months} of 2016")
-    return frame
+        counts = check_month(frame, path, 2016, month)
+        if manifest is not None:
+            manifest.append(counts)
+        store = io.BytesIO()  # a compact copy, so the text columns do not keep the whole file in memory
+        frame.write_parquet(store)
+        store.seek(0)
+        parts.append(pl.read_parquet(store))
+        del frame
+    return pl.concat(parts)
 
 
 def rates(events, keys, last, prior=None, smoothing=20):
@@ -123,14 +127,23 @@ def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None, be
     for side in ("ORIGIN_AIRPORT", "DESTINATION_AIRPORT"):
         pairs = pl.DataFrame({"RAW": old[side].gather(ids), "CLEAN": clean[side]}).unique()
         codes.update({r: c for r, c in pairs.iter_rows() if r != c})
+    train, early = clean.filter(C("MONTH") <= 9), clean.filter(C("MONTH") <= 6)
+    types = {n: train[n].dtype for n in CATEGORIES}
+    seen = {n: train[n].unique().sort().to_list() for n in CATEGORIES}
+    frequent = {n: early[n].value_counts().filter(C("count") >= 20)[n].sort().to_list() for n in TOKENS[:8]}
+    del clean, train, early
     old = old.select(KEEP).with_columns(C("ORIGIN_AIRPORT", "DESTINATION_AIRPORT").replace(codes))
     small = [C(c).cast(pl.Int32) for c, t in TYPES.items() if t == pl.Int64] + [C(c).cast(pl.Float32) for c, t in TYPES.items() if t == pl.Float64]
     old = old.with_columns(small)
-    raw = pl.concat([old, read_bts(args.bts, months).with_columns(small)])
-    size = old.height
-    del old
-    date = pl.date("YEAR", "MONTH", "DAY")
-    recent = raw.with_row_index("ROW").filter(date >= pl.date(*since))
+    new, size, date = read_bts(args.bts, months).with_columns(small), old.height, pl.date("YEAR", "MONTH", "DAY")
+    if since[0] == 2016:  # older flights then only feed the delay history, which needs few columns
+        recent = new.with_row_index("ROW", offset=size).filter(date >= pl.date(*since))
+        slim = ["YEAR", "MONTH", "DAY", "AIRLINE", "FLIGHT_NUMBER", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "SCHEDULED_DEPARTURE", "SCHEDULED_ARRIVAL", "DEPARTURE_DELAY", "CANCELLED"]
+        raw = pl.concat([old.select(slim), new.select(slim)])
+    else:
+        raw = pl.concat([old, new])
+        recent = raw.with_row_index("ROW").filter(date >= pl.date(*since))
+    del old, new
     ok = (C("CANCELLED") == 0) & C("DEPARTURE_DELAY").is_not_null()
     # Outcomes of the whole period feed the history; only recent rows need every column.
     eligible = raw.lazy().with_row_index("ROW").filter(ok).select(
@@ -166,53 +179,51 @@ def build(args, months=(1, 2, 3), first=335, since=(2015, 11, 28), save=None, be
     late = shorthorizon.features(recent.select("YEAR", *shorthorizon.RAW_COLUMNS), 2)
     wanted = pl.concat([wanted, late.drop("FLIGHT_ID")[place]], how="horizontal")
     names = json.loads((ORIGINAL / "schema.json").read_text())["columns"]
-    train = clean.filter(C("MONTH") <= 9)
     table = np.empty((wanted.height, len(names)), dtype=np.float32)
     for i, name in enumerate(names):
         column = wanted[name]
         if name in CATEGORIES:
-            known = train[name].unique().sort().to_list()
-            column = column.cast(train[name].dtype).replace_strict({v: j for j, v in enumerate(known, 1)}, default=0, return_dtype=pl.Int32)
+            known = seen[name]
+            column = column.cast(types[name]).replace_strict({v: j for j, v in enumerate(known, 1)}, default=0, return_dtype=pl.Int32)
         table[:, i] = column.cast(pl.Float32).fill_null(np.nan).to_numpy()
     tokens = np.zeros((wanted.height, 8), dtype=np.int16)
-    early = clean.filter(C("MONTH") <= 6)
     for i, name in enumerate(TOKENS[:8]):
-        counts = early[name].value_counts().filter(C("count") >= 20)
-        known = counts[name].sort().to_list()
-        tokens[:, i] = wanted[name].cast(early[name].dtype).replace_strict({v: j for j, v in enumerate(known, 1)}, default=0, return_dtype=pl.Int32).to_numpy()
+        known = frequent[name]
+        tokens[:, i] = wanted[name].cast(types[name]).replace_strict({v: j for j, v in enumerate(known, 1)}, default=0, return_dtype=pl.Int32).to_numpy()
     arrays = dict(tabular=table, live=np.column_stack([v[place] for v in out.values()]), legs=legs[place], hours=hours[place], tokens=tokens)
-    row = wanted["ROW"].to_numpy()
-    if save == NEW:
-        row, meta = wanted["ROW"].to_numpy(), np.load(ORIGINAL / "meta.npz")
-        december = np.flatnonzero(row < size)
-        match = np.searchsorted(meta["id"], row[december])
-        print("December rows", len(december), "expected", int((meta["month"] == 12).sum()), "same flights", bool(np.array_equal(meta["id"][match], row[december])))
-        reference, keep = ORIGINAL, row >= size
-    else:  # the overlap month was built before; its aircraft inputs were hidden for suspect flights, so compare the others
+    row, keys = wanted["ROW"].to_numpy(), flight_keys(wanted)
+    require_unique(keys)
+    if save == NEW:  # December 2015 is identified by its row in the 2015 file
+        meta = np.load(ORIGINAL / "meta.npz")
+        december, match = np.flatnonzero(row < size), np.flatnonzero(meta["month"] == 12)
+        ours, theirs, reference, keep = np.column_stack([row[december]] * 2), np.column_stack([meta["id"][match]] * 2), ORIGINAL, row >= size
+    else:
         before = before or NEW
-        old_meta, month = np.load(before / "meta.npz"), wanted["MONTH"].to_numpy()
-        december, match = np.flatnonzero(month == overlap), np.flatnonzero(old_meta["month"] == overlap)
-        same = np.array_equal(wanted["IS_DELAYED"].to_numpy()[december], old_meta["y"][match])
-        print(f"Rows of 2016 month {overlap}", len(december), "expected", len(match), "same flights", same)
-        fine = ~old_meta["suspect"][match]
-        december, match, reference, keep = december[fine], match[fine], before, month > overlap
+        meta, month = np.load(before / "meta.npz"), wanted["MONTH"].to_numpy()
+        december, match = np.flatnonzero(month == overlap), np.flatnonzero(meta["month"] == overlap)
+        ours, theirs, reference, keep = keys[december], np.load(before / "keys.npy")[match], before, month > overlap
+    label = wanted["IS_DELAYED"].to_numpy()
+    check_overlap(ours, theirs, label[december], meta["y"][match])  # the same flights, in the same order, with the same outcome
+    # Aircraft inputs of suspect flights were hidden in the saved month. The same flights must be found again; then compare the rest.
+    if "suspect" in meta:
+        hidden = suspects(arrays["legs"][december], table[december, names.index("TURNAROUND")])
+        if (hidden != meta["suspect"][match]).mean() > 1 - NUMERIC_AGREEMENT:
+            raise ValueError("Different flights would have hidden aircraft inputs")
+        fine = ~hidden & ~meta["suspect"][match]
+        december, match, ours, theirs = december[fine], match[fine], ours[fine], theirs[fine]
     report = {}
     for name, a in arrays.items():
         b = np.load(reference / f"{name}.npy", mmap_mode="r")[match]
-        b = b[:, :a.shape[1]] if name == "tokens" else b
-        a = a[december]
-        same = (np.isclose(a.astype(np.float32), b.astype(np.float32), rtol=1e-4, atol=1e-4, equal_nan=True)).reshape(len(a), a.shape[1], -1).all(axis=2).mean(axis=0)
-        report[name] = float(same.min())
-        if name == "live":
-            gap = np.nanmax(np.abs(a - b), axis=0), np.nanmean(np.abs(a - b), axis=0)
-            print("live: largest mean difference", gap[1].max(), "for", list(out)[int(gap[1].argmax())])
-        labels = names if name == "tabular" else list(out) if name == "live" else TOKENS[:8] if name == "tokens" else range(a.shape[1])
-        print(name, "lowest column agreement", same.min(), [(l, round(float(s), 5)) for l, s in zip(labels, same) if s < .9999])
+        labels = names if name == "tabular" else list(out) if name == "live" else TOKENS[:8] if name == "tokens" else [f"{name} {i + 1}" for i in range(a.shape[1])]
+        columns = [(l, a[december, i], b[:, i], name == "tokens" or l in CATEGORIES) for i, l in enumerate(labels)]
+        report[name] = min(check_overlap(ours, theirs, label[december], meta["y"][match], columns).values())
+        print(name, "lowest column agreement", report[name], flush=True)
     arrays = {name: a[keep] for name, a in arrays.items()}
     bad = redact(arrays, names, list(out))
     for name, a in arrays.items():
         np.save(save / f"{name}.npy", a)
     kept = wanted.filter(pl.Series(keep))
+    np.save(save / "keys.npy", keys[keep])
     np.savez(save / "meta.npz", y=kept["IS_DELAYED"].to_numpy(), day=kept["DOY"].to_numpy(), month=kept["MONTH"].to_numpy(), suspect=bad)
     (save / "build.json").write_text(json.dumps(dict(rows=int(keep.sum()), scheduled=total - size, delayed=float(kept["IS_DELAYED"].mean()), suspect_share=float(bad.mean()), suspect_delay_rate=float(kept["IS_DELAYED"].to_numpy()[bad].mean()), december_agreement=report,
                                                    airlines=sorted(kept["AIRLINE"].unique().to_list())), indent=2))

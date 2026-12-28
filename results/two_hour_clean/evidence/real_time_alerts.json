@@ -1,0 +1,342 @@
+{
+  "april_june_2016": {
+    "50": {
+      "xgboost": {
+        "real_time": {
+          "checked": 70828,
+          "delays_found": 55450,
+          "false_alarms": 15378,
+          "precision": 0.7828824758570057,
+          "recall": 0.2311871218975272,
+          "allowance": 70847,
+          "unused": 19
+        },
+        "hindsight": {
+          "checked": 70847,
+          "delays_found": 60249,
+          "false_alarms": 10598,
+          "precision": 0.8504100385337418,
+          "recall": 0.2511955438630138
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 70832,
+          "delays_found": 54200,
+          "false_alarms": 16632,
+          "precision": 0.765190874181161,
+          "recall": 0.2259755095914513,
+          "allowance": 70847,
+          "unused": 15
+        },
+        "hindsight": {
+          "checked": 70847,
+          "delays_found": 60377,
+          "false_alarms": 10470,
+          "precision": 0.8522167487684729,
+          "recall": 0.251729212963156
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 70828,
+          "delays_found": 55159,
+          "false_alarms": 15669,
+          "precision": 0.7787739312136444,
+          "recall": 0.22997385855267272,
+          "allowance": 70847,
+          "unused": 19
+        },
+        "hindsight": {
+          "checked": 70847,
+          "delays_found": 60531,
+          "false_alarms": 10316,
+          "precision": 0.8543904470196338,
+          "recall": 0.25237128359926453
+        }
+      }
+    },
+    "100": {
+      "xgboost": {
+        "real_time": {
+          "checked": 141684,
+          "delays_found": 85827,
+          "false_alarms": 55857,
+          "precision": 0.6057635301092572,
+          "recall": 0.3578376395148614,
+          "allowance": 141702,
+          "unused": 18
+        },
+        "hindsight": {
+          "checked": 141702,
+          "delays_found": 97794,
+          "false_alarms": 43908,
+          "precision": 0.6901384595841978,
+          "recall": 0.40773153108830973
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 141684,
+          "delays_found": 82068,
+          "false_alarms": 59616,
+          "precision": 0.5792326585923605,
+          "recall": 0.34216527898802995,
+          "allowance": 141702,
+          "unused": 18
+        },
+        "hindsight": {
+          "checked": 141702,
+          "delays_found": 98108,
+          "false_alarms": 43594,
+          "precision": 0.6923543774964361,
+          "recall": 0.409040688099596
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 141680,
+          "delays_found": 84707,
+          "false_alarms": 56973,
+          "precision": 0.5978754940711463,
+          "recall": 0.3531680348886174,
+          "allowance": 141702,
+          "unused": 22
+        },
+        "hindsight": {
+          "checked": 141702,
+          "delays_found": 98557,
+          "false_alarms": 43145,
+          "precision": 0.6955229989696687,
+          "recall": 0.41091269923993845
+        }
+      }
+    },
+    "200": {
+      "xgboost": {
+        "real_time": {
+          "checked": 283386,
+          "delays_found": 124446,
+          "false_alarms": 158940,
+          "precision": 0.43913954817810336,
+          "recall": 0.5188514440335378,
+          "allowance": 283406,
+          "unused": 20
+        },
+        "hindsight": {
+          "checked": 283406,
+          "delays_found": 144176,
+          "false_alarms": 139230,
+          "precision": 0.5087259973324488,
+          "recall": 0.6011115326726398
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 283384,
+          "delays_found": 117481,
+          "false_alarms": 165903,
+          "precision": 0.4145646896084465,
+          "recall": 0.4898123402640828,
+          "allowance": 283406,
+          "unused": 22
+        },
+        "hindsight": {
+          "checked": 283406,
+          "delays_found": 143826,
+          "false_alarms": 139580,
+          "precision": 0.5074910199501775,
+          "recall": 0.5996522812269386
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 283384,
+          "delays_found": 121804,
+          "false_alarms": 161580,
+          "precision": 0.42981960872879205,
+          "recall": 0.5078361802634157,
+          "allowance": 283406,
+          "unused": 22
+        },
+        "hindsight": {
+          "checked": 283406,
+          "delays_found": 144766,
+          "false_alarms": 138640,
+          "precision": 0.5108078163482778,
+          "recall": 0.6035714136811077
+        }
+      }
+    }
+  },
+  "july_september_2016": {
+    "50": {
+      "xgboost": {
+        "real_time": {
+          "checked": 71852,
+          "delays_found": 57009,
+          "false_alarms": 14843,
+          "precision": 0.7934225908812559,
+          "recall": 0.20691119466906693,
+          "allowance": 71895,
+          "unused": 43
+        },
+        "hindsight": {
+          "checked": 71895,
+          "delays_found": 62852,
+          "false_alarms": 9043,
+          "precision": 0.8742193476597816,
+          "recall": 0.22811805868091345
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 71847,
+          "delays_found": 55755,
+          "false_alarms": 16092,
+          "precision": 0.7760240511086058,
+          "recall": 0.20235986701702938,
+          "allowance": 71895,
+          "unused": 48
+        },
+        "hindsight": {
+          "checked": 71895,
+          "delays_found": 63020,
+          "false_alarms": 8875,
+          "precision": 0.8765560887405244,
+          "recall": 0.22872780592616251
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 71851,
+          "delays_found": 56793,
+          "false_alarms": 15058,
+          "precision": 0.7904274122837539,
+          "recall": 0.2061272339251753,
+          "allowance": 71895,
+          "unused": 44
+        },
+        "hindsight": {
+          "checked": 71895,
+          "delays_found": 63109,
+          "false_alarms": 8786,
+          "precision": 0.877794005146394,
+          "recall": 0.22905082678822897
+        }
+      }
+    },
+    "100": {
+      "xgboost": {
+        "real_time": {
+          "checked": 143751,
+          "delays_found": 89087,
+          "false_alarms": 54664,
+          "precision": 0.619731340999367,
+          "recall": 0.32333662403275215,
+          "allowance": 143795,
+          "unused": 44
+        },
+        "hindsight": {
+          "checked": 143795,
+          "delays_found": 105751,
+          "false_alarms": 38044,
+          "precision": 0.7354289092110295,
+          "recall": 0.38381774364483673
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 143757,
+          "delays_found": 84701,
+          "false_alarms": 59056,
+          "precision": 0.5891956565593328,
+          "recall": 0.3074178655942858,
+          "allowance": 143795,
+          "unused": 38
+        },
+        "hindsight": {
+          "checked": 143795,
+          "delays_found": 106115,
+          "false_alarms": 37680,
+          "precision": 0.7379602906916096,
+          "recall": 0.38513886267620967
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 143759,
+          "delays_found": 87495,
+          "false_alarms": 56264,
+          "precision": 0.6086227644877886,
+          "recall": 0.3175585429944397,
+          "allowance": 143795,
+          "unused": 36
+        },
+        "hindsight": {
+          "checked": 143795,
+          "delays_found": 106479,
+          "false_alarms": 37316,
+          "precision": 0.7404916721721896,
+          "recall": 0.38645998170758267
+        }
+      }
+    },
+    "200": {
+      "xgboost": {
+        "real_time": {
+          "checked": 287546,
+          "delays_found": 129890,
+          "false_alarms": 157656,
+          "precision": 0.45171902930313756,
+          "recall": 0.4714289862226158,
+          "allowance": 287594,
+          "unused": 48
+        },
+        "hindsight": {
+          "checked": 287594,
+          "delays_found": 161024,
+          "false_alarms": 126570,
+          "precision": 0.5599004151686058,
+          "recall": 0.5844282167796635
+        }
+      },
+      "transformer": {
+        "real_time": {
+          "checked": 287556,
+          "delays_found": 122563,
+          "false_alarms": 164993,
+          "precision": 0.42622306611581745,
+          "recall": 0.44483602154440266,
+          "allowance": 287594,
+          "unused": 38
+        },
+        "hindsight": {
+          "checked": 287594,
+          "delays_found": 161386,
+          "false_alarms": 126208,
+          "precision": 0.5611591340570388,
+          "recall": 0.5857420769152597
+        }
+      },
+      "fusion": {
+        "real_time": {
+          "checked": 287557,
+          "delays_found": 127137,
+          "false_alarms": 160420,
+          "precision": 0.44212799549306747,
+          "recall": 0.4614371161858858,
+          "allowance": 287594,
+          "unused": 37
+        },
+        "hindsight": {
+          "checked": 287594,
+          "delays_found": 162177,
+          "false_alarms": 125417,
+          "precision": 0.5639095391419848,
+          "recall": 0.5886129701949739
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "file": "bts_2016_1.zip",
+    "sha256": "b43b3fc96070a8611525e8afffc13ebe9611cb1f5e5dd60a038af7890cad1ca6",
+    "year": 2016,
+    "month": 1,
+    "flights": 445827,
+    "cancelled": 11665,
+    "no_departure_delay": 0,
+    "used": 434162
+  },
+  {
+    "file": "bts_2016_2.zip",
+    "sha256": "5d970bde6fd575308c446d88321ed3f7ce948a065631b025fb52c55e488bb0d6",
+    "year": 2016,
+    "month": 2,
+    "flights": 423889,
+    "cancelled": 6823,
+    "no_departure_delay": 0,
+    "used": 417066
+  },
+  {
+    "file": "bts_2016_3.zip",
+    "sha256": "e1470fa6fd0ccea8918c1bf40df24cd1ed3b50324cd92f2f49888f8a15dedc25",
+    "year": 2016,
+    "month": 3,
+    "flights": 479122,
+    "cancelled": 4733,
+    "no_departure_delay": 0,
+    "used": 474389
+  },
+  {
+    "file": "bts_2016_4.zip",
+    "sha256": "d8da8ca68cfa9073e15f95bc71f9a1f781a8d02519b9ceb2fff3970eab9ccc3f",
+    "year": 2016,
+    "month": 4,
+    "flights": 461630,
+    "cancelled": 4109,
+    "no_departure_delay": 0,
+    "used": 457521
+  },
+  {
+    "file": "bts_2016_5.zip",
+    "sha256": "410798763940aea213aff4b87d51e72807e4589f8ca2aa7a64ea2fb70a241832",
+    "year": 2016,
+    "month": 5,
+    "flights": 479358,
+    "cancelled": 2509,
+    "no_departure_delay": 0,
+    "used": 476849
+  },
+  {
+    "file": "bts_2016_6.zip",
+    "sha256": "1265d9c22b2c3e3803424fc47b6836f9cad50060e6fe445590c26fc02451790e",
+    "year": 2016,
+    "month": 6,
+    "flights": 487637,
+    "cancelled": 4982,
+    "no_departure_delay": 0,
+    "used": 482655
+  },
+  {
+    "file": "bts_2016_7.zip",
+    "sha256": "1c54e91116cd8809a58708e23c9f44902f6098f06c033c9fa358c1998421dd07",
+    "year": 2016,
+    "month": 7,
+    "flights": 502457,
+    "cancelled": 9309,
+    "no_departure_delay": 0,
+    "used": 493148
+  },
+  {
+    "file": "bts_2016_8.zip",
+    "sha256": "3d50251088a6cd09e1ffae71207665a13e1e1d6d48505ee646f9a4838656b346",
+    "year": 2016,
+    "month": 8,
+    "flights": 498347,
+    "cancelled": 6893,
+    "no_departure_delay": 0,
+    "used": 491454
+  },
+  {
+    "file": "bts_2016_9.zip",
+    "sha256": "bd8827b519c2f103a8cb60a19db0d96e0837466b4b863039aa1160e4721385f1",
+    "year": 2016,
+    "month": 9,
+    "flights": 454878,
+    "cancelled": 1517,
+    "no_departure_delay": 0,
+    "used": 453361
+  },
+  {
+    "file": "bts_2016_10.zip",
+    "sha256": "b8e0b3e2c97a4b45a40e1c94970b369eb401d5b6b755d356cf831605e33db78e",
+    "year": 2016,
+    "month": 10,
+    "flights": 472626,
+    "cancelled": 4547,
+    "no_departure_delay": 0,
+    "used": 468079
+  },
+  {
+    "file": "bts_2016_11.zip",
+    "sha256": "54fc94f0abcb2207c3f36b3067d870bb3f32c08c0647b4eb21abb8bedf65bbed",
+    "year": 2016,
+    "month": 11,
+    "flights": 450938,
+    "cancelled": 1310,
+    "no_departure_delay": 0,
+    "used": 449628
+  },
+  {
+    "file": "bts_2016_12.zip",
+    "sha256": "42bdb4ee36dbdc2888ca2e1a85ea7f6a3bf65cc58e7206629dc42bf5d3127735",
+    "year": 2016,
+    "month": 12,
+    "flights": 460949,
+    "cancelled": 7464,
+    "no_departure_delay": 0,
+    "used": 453485
+  }
+]

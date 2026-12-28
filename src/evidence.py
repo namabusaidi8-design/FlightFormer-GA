@@ -62,14 +62,29 @@ def four_groups(y, x, t, f, cuts):
     return dict(flights=n, groups=out, fusion_vs_xgboost=change | {f"{k}_per_10000": 1e4 * v / n for k, v in change.items()}, agree=float((a == b).mean()))
 
 
+def rates_of(found, checked, late):
+    """Precision and recall, or None when nothing was checked or nothing was late."""
+    return dict(checked=int(checked), delays_found=int(found), false_alarms=int(checked - found), precision=found / checked if checked else None, recall=found / late if late else None)
+
+
 def found_in_top(y, day, score, share):
-    """Delays among each day's highest-risk flights; ties keep flight order."""
+    """Offline reference: delays among each day's highest-risk flights, ranked with hindsight over the whole day.
+
+    A real alert must be sent before later flights have a score; src.alerts simulates that.
+    """
     hit = total = 0
     for d in np.unique(day):
         k = np.flatnonzero(day == d)
         n = int(round(share * len(k)))
         hit, total = hit + int(y[k][np.argsort(-score[k], kind="stable")[:n]].sum()), total + n
-    return dict(checked=total, delays_found=hit, precision=hit / total, recall=hit / int(y.sum()))
+    return rates_of(hit, total, int(y.sum()))
+
+
+def clock_hour(scheduled):
+    """Local departure hour from the timetable (HHMM). The DEP_HOUR input is a category number, not an hour."""
+    scheduled = np.asarray(scheduled, dtype=float)
+    ok = np.isfinite(scheduled) & (scheduled >= 0)
+    return np.where(ok, np.where(ok, scheduled, 0) // 100 % 24, np.nan)
 
 
 def disagreement():
@@ -84,8 +99,9 @@ def disagreement():
         out["periods"][p] = four_groups(y[p], x[p], t[p], f[p], cuts)
         out["alert_budget"][p] = {str(int(1000 * s)): {k: found_in_top(y[p], day[p], v[p], s) for k, v in (("xgboost", x), ("transformer", t), ("fusion", f))} for s in (.05, .1, .2)}
     # Groups fixed before looking: morning or evening departure, incoming flight landed or not.
-    cols = [world.data.columns.index(c) for c in ("DEP_HOUR", "INBOUND_ARRIVED")]
+    cols = [world.data.columns.index(c) for c in ("SCHEDULED_DEPARTURE", "INBOUND_ARRIVED")]
     hour, landed = world.rows("october", np.array(cols)).T
+    hour = clock_hour(hour)
     groups = {"Morning (before 12:00)": hour < 12, "Evening (from 18:00)": hour >= 18, "Incoming flight landed": landed == 1, "Incoming flight still to land": landed == 0, "No incoming-flight information": landed < 0}
     out["october_groups"] = {}
     for name, k in groups.items():
@@ -104,27 +120,45 @@ def disagreement():
 
 # ---- routing ----------------------------------------------------------------------------------
 class Rule:
-    """Picks flights from the XGBoost score alone. Fitted on 1-14 October, then frozen."""
+    """Picks flights from the XGBoost score alone. Fitted on 1-14 October, then frozen.
 
-    def __init__(self, x, t, y, kind):
-        self.kind, self.cut = kind, thresholds(y, x)["best_f1"]
+    Repeated score values can make bands collapse, so equal edges are merged and empty bands dropped. Bands with fewer than `support`
+    flights are pulled towards the average gain. With fewer than two usable bands the distance rule is used.
+    """
+
+    def __init__(self, x, t, y, kind, support=1000):
+        x, t, y = np.asarray(x, dtype=float), np.asarray(t, dtype=float), np.asarray(y)
+        if not len(x) or not (np.isfinite(x).all() and np.isfinite(t).all()):
+            raise ValueError("Routing needs at least one flight and finite scores")
+        self.kind, self.cut = kind, thresholds(y, x)["best_f1"] if y.any() else float(x.max())
         if kind == "bands":
-            self.edges = np.quantile(x, np.linspace(0, 1, 11)[1:-1])
+            self.edges = np.unique(np.quantile(x, np.linspace(0, 1, 11)[1:-1]))
             band = np.searchsorted(self.edges, x, side="right")
             gain = (sigmoid(x) - y) ** 2 - (sigmoid((x + t) / 2) - y) ** 2
-            self.gain = np.array([gain[band == b].mean() for b in range(10)])
-            self.place = np.empty(10)
-            self.place[np.argsort(-self.gain)] = np.arange(10)
-        self.widest = float(np.abs(x - self.cut).max()) * 2
+            self.count = np.bincount(band, minlength=len(self.edges) + 1)
+            total = np.bincount(band, weights=gain, minlength=len(self.count))
+            weight = np.minimum(self.count / support, 1)
+            self.gain = weight * total / np.maximum(self.count, 1) + (1 - weight) * gain.mean()
+            if (self.count >= support).sum() < 2:
+                self.kind = "distance"
+            self.place = np.empty(len(self.gain))
+            self.place[np.argsort(-self.gain, kind="stable")] = np.arange(len(self.gain))
+        self.widest = max(float(np.abs(x - self.cut).max()) * 2, 1e-9)
         self.order = np.sort(self.rank(x))
 
     def rank(self, x):
         """Small values go to the Transformer first."""
+        x = np.asarray(x, dtype=float)
+        if not np.isfinite(x).all():
+            raise ValueError("Routing needs finite scores")
         near = np.abs(x - self.cut)
         return near if self.kind == "distance" else self.place[np.searchsorted(self.edges, x, side="right")] + np.minimum(near / self.widest, .999)
 
     def limit(self, budget):
-        return -1. if budget == 0 else np.inf if budget == 100 else float(self.order[int(round(budget / 100 * len(self.order))) - 1])
+        if not 0 <= budget <= 100:
+            raise ValueError("Budget must be between 0 and 100")
+        count = int(round(budget / 100 * len(self.order)))
+        return -1. if count == 0 else np.inf if budget == 100 else float(self.order[count - 1])
 
     def pick(self, x, budget):
         return self.rank(x) <= self.limit(budget)

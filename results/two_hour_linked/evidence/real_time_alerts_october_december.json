@@ -1,0 +1,170 @@
+{
+  "50": {
+    "plain_xgboost": {
+      "real_time": {
+        "checked": 68304,
+        "delays_found": 50024,
+        "false_alarms": 18280,
+        "precision": 0.7323729210587959,
+        "recall": 0.22357594583119175,
+        "allowance": 68560,
+        "unused": 256
+      },
+      "hindsight": {
+        "checked": 68560,
+        "delays_found": 53823,
+        "false_alarms": 14737,
+        "precision": 0.7850495915985998,
+        "recall": 0.24055509620326712
+      }
+    },
+    "current_fusion": {
+      "real_time": {
+        "checked": 68327,
+        "delays_found": 50793,
+        "false_alarms": 17534,
+        "precision": 0.7433810938574795,
+        "recall": 0.22701289414288586,
+        "allowance": 68560,
+        "unused": 233
+      },
+      "hindsight": {
+        "checked": 68560,
+        "delays_found": 54731,
+        "false_alarms": 13829,
+        "precision": 0.7982934655775963,
+        "recall": 0.2446132874477642
+      }
+    },
+    "new_fusion": {
+      "real_time": {
+        "checked": 68314,
+        "delays_found": 51257,
+        "false_alarms": 17057,
+        "precision": 0.7503147231899757,
+        "recall": 0.2290866835013073,
+        "allowance": 68560,
+        "unused": 246
+      },
+      "hindsight": {
+        "checked": 68560,
+        "delays_found": 55100,
+        "false_alarms": 13460,
+        "precision": 0.8036756126021003,
+        "recall": 0.2462624863125433
+      }
+    }
+  },
+  "100": {
+    "plain_xgboost": {
+      "real_time": {
+        "checked": 136457,
+        "delays_found": 76692,
+        "false_alarms": 59765,
+        "precision": 0.5620232014480753,
+        "recall": 0.3427652014570158,
+        "allowance": 137119,
+        "unused": 662
+      },
+      "hindsight": {
+        "checked": 137119,
+        "delays_found": 85796,
+        "false_alarms": 51323,
+        "precision": 0.6257046798766035,
+        "recall": 0.3834543788688015
+      }
+    },
+    "current_fusion": {
+      "real_time": {
+        "checked": 136578,
+        "delays_found": 78937,
+        "false_alarms": 57641,
+        "precision": 0.5779627758496976,
+        "recall": 0.35279894522782634,
+        "allowance": 137119,
+        "unused": 541
+      },
+      "hindsight": {
+        "checked": 137119,
+        "delays_found": 88202,
+        "false_alarms": 48917,
+        "precision": 0.6432514822891066,
+        "recall": 0.39420769179199533
+      }
+    },
+    "new_fusion": {
+      "real_time": {
+        "checked": 136502,
+        "delays_found": 80192,
+        "false_alarms": 56310,
+        "precision": 0.5874785717425386,
+        "recall": 0.3584080091175222,
+        "allowance": 137119,
+        "unused": 617
+      },
+      "hindsight": {
+        "checked": 137119,
+        "delays_found": 89293,
+        "false_alarms": 47826,
+        "precision": 0.6512080747380014,
+        "recall": 0.39908377840845605
+      }
+    }
+  },
+  "200": {
+    "plain_xgboost": {
+      "real_time": {
+        "checked": 273083,
+        "delays_found": 110910,
+        "false_alarms": 162173,
+        "precision": 0.4061402577238422,
+        "recall": 0.49569822789336077,
+        "allowance": 274234,
+        "unused": 1151
+      },
+      "hindsight": {
+        "checked": 274234,
+        "delays_found": 126551,
+        "false_alarms": 147683,
+        "precision": 0.46147086065185206,
+        "recall": 0.5656037006413551
+      }
+    },
+    "current_fusion": {
+      "real_time": {
+        "checked": 273206,
+        "delays_found": 114543,
+        "false_alarms": 158663,
+        "precision": 0.41925506760466463,
+        "recall": 0.5119354622449663,
+        "allowance": 274234,
+        "unused": 1028
+      },
+      "hindsight": {
+        "checked": 274234,
+        "delays_found": 130252,
+        "false_alarms": 143982,
+        "precision": 0.47496663433418174,
+        "recall": 0.5821448523989363
+      }
+    },
+    "new_fusion": {
+      "real_time": {
+        "checked": 273171,
+        "delays_found": 116213,
+        "false_alarms": 156958,
+        "precision": 0.4254221714603673,
+        "recall": 0.5193993161858366,
+        "allowance": 274234,
+        "unused": 1063
+      },
+      "hindsight": {
+        "checked": 274234,
+        "delays_found": 132058,
+        "false_alarms": 142176,
+        "precision": 0.48155225099732346,
+        "recall": 0.5902165411517576
+      }
+    }
+  }
+}

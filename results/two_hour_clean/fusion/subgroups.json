@@ -32,42 +32,42 @@
   {
     "kind": "departure",
     "group": "Night, 0-5",
-    "flights": 6149,
-    "delayed": 0.14457635387867945,
-    "xgboost": 0.678575786319298,
-    "xgboost_sequence": 0.6828475444330089,
-    "transformer": 0.682039694372056,
-    "fusion": 0.6852527550334132
+    "flights": 36955,
+    "delayed": 0.06816398322283859,
+    "xgboost": 0.35100687743868164,
+    "xgboost_sequence": 0.35768185207386244,
+    "transformer": 0.3526019089912213,
+    "fusion": 0.35905663091446677
   },
   {
     "kind": "departure",
     "group": "Morning, 6-11",
-    "flights": 457784,
-    "delayed": 0.0959863166908411,
-    "xgboost": 0.34860986698037166,
-    "xgboost_sequence": 0.3633920381899126,
-    "transformer": 0.3560652301981916,
-    "fusion": 0.36504979981107344
+    "flights": 510073,
+    "delayed": 0.10684549074348182,
+    "xgboost": 0.40080157554946794,
+    "xgboost_sequence": 0.4152528683052237,
+    "transformer": 0.40904464647857974,
+    "fusion": 0.41744629218794965
   },
   {
     "kind": "departure",
     "group": "Afternoon, 12-17",
-    "flights": 479601,
-    "delayed": 0.17649879795913687,
-    "xgboost": 0.6405943320744458,
-    "xgboost_sequence": 0.6475366750369569,
-    "transformer": 0.6491499482489216,
-    "fusion": 0.652963075016532
+    "flights": 486924,
+    "delayed": 0.18761038683654943,
+    "xgboost": 0.6653240123426329,
+    "xgboost_sequence": 0.6706910579844007,
+    "transformer": 0.6739375690172356,
+    "fusion": 0.6767452151942439
   },
   {
     "kind": "departure",
     "group": "Evening, 18-23",
-    "flights": 382083,
-    "delayed": 0.21887390959555908,
-    "xgboost": 0.7174637974026261,
-    "xgboost_sequence": 0.7208377328888314,
-    "transformer": 0.7229205391224929,
-    "fusion": 0.726161896327276
+    "flights": 291665,
+    "delayed": 0.22195669689541084,
+    "xgboost": 0.7224462380166218,
+    "xgboost_sequence": 0.7259562134773814,
+    "transformer": 0.7271296281453455,
+    "fusion": 0.7308324440304632
   },
   {
     "kind": "airline",
