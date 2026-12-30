@@ -129,10 +129,15 @@ The architecture is the same: a 50-50 average of a temporal FT-Transformer and X
     for k, n in NAMES.items():
         m = d["models"][k]
         out.append(f"| {n} | " + " | ".join(pct(m[c]) for c in ("ap", "roc_auc", "precision", "recall", "f1", "accuracy")) + f" | {m['log_loss']:.4f} | {m['brier']:.4f} |")
+    simple = load(F / "simple_baselines.json")["models"]
+    for k, n in (("random_forest", "Random Forest*"), ("logistic_regression", "Logistic Regression*")):
+        m = simple[k]
+        out.append(f"| {n} | " + " | ".join(pct(m[c]) for c in ("ap", "roc_auc", "precision", "recall", "f1", "accuracy")) + f" | {m['log_loss']:.4f} | {m['brier']:.4f} |")
     o = old["fusion"]
     out.append(f"| Published Fusion, unchanged | {pct(o['ap'])} | - | {pct(o['precision'])} | {pct(o['recall'])} | {pct(o['f1'])} | {pct(o['accuracy'])} | - | - |")
     o = old["plain_xgboost"]
     out.append(f"| Published XGBoost, unchanged | {pct(o['ap'])} | - | {pct(o['precision'])} | {pct(o['recall'])} | {pct(o['f1'])} | {pct(o['accuracy'])} | - | - |")
+    out.append("\n*Added after the main test, with the same 102 inputs as XGBoost (Logistic Regression without route, airline-route and flight number, which have thousands of values each), settings from the earlier study, and thresholds from October 2015. Trained on a random 500,000 flights because of memory.")
     out.append(f"\nAlways predicting \"on time\" gives {pct(1 - d['delayed'])} accuracy. Accuracy does not improve: the new Fusion catches more delays ({d['models']['new_fusion']['TP']:,} against {d['models']['current_fusion']['TP']:,}) with about as many errors overall.\n\n"
                "| Comparison | AP difference (95% interval) | Holm p | F1 difference | Holm p |\n|---|---|---|---|---|")
     for key, r in ap.items():

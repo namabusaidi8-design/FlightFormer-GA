@@ -98,6 +98,18 @@ def importance():
     print(groups)
 
 
+def swarm():
+    """TreeSHAP of the final XGBoost, per flight, for the plot that shows direction (3,000 October flights)."""
+    import xgboost as xgb
+    data = Richer(tuple(GROUPS))
+    rows, cols = np.sort(np.random.default_rng(3).choice(data.october, 3000, replace=False)), np.arange(len(data.columns))
+    x = data.rows(rows, cols)
+    phi = xgb.Booster(model_file=WORK / "richer_xgboost_new.ubj").predict(xgb.DMatrix(x), pred_contribs=True)[:, :-1]
+    top = np.argsort(-np.abs(phi).mean(0))[:10]
+    (FOLDER / "swarm.json").write_text(json.dumps([dict(name=data.columns[i], shap=phi[:, i].round(4).tolist(), value=[None if v == MISSING else round(float(v), 4) for v in x[:, i]]) for i in top]))
+    print("SWARM DONE", [data.columns[i] for i in top], flush=True)
+
+
 def build_last():
     """Inputs of October-December 2016, with September rebuilt as a check. Outcomes are not scored here."""
     from pathlib import Path
@@ -109,4 +121,4 @@ def build_last():
 
 
 if __name__ == "__main__":
-    dict(screen=screen, weather=weather, tune=tune, build_last=build_last, importance=importance)[sys.argv[1]]()
+    dict(screen=screen, weather=weather, tune=tune, build_last=build_last, importance=importance, swarm=swarm)[sys.argv[1]]()

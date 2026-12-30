@@ -125,6 +125,8 @@ python -m src.richer_final score                            # October-December 2
 python -m src.alerts times && python -m src.alerts richer   # real-time alerts
 python -m src.richer_ablation run && python -m src.richer_ablation report   # which inputs matter, about 75 minutes
 python -m src.richer_policy run                             # Selective Fusion, calibration, alert settings
+python -m src.richer_baselines                              # Random Forest and Logistic Regression on the final test
+python -m src.richer importance && python -m src.richer swarm   # SHAP values of the final XGBoost
 python -m src.richer_benchmark predict                      # speed and memory
 for n in 500000 1000000 2000000; do python -m src.richer_benchmark size $n; done   # training size, about 60 minutes
 python -m src.richer_more transformers && python -m src.richer_more trees && python -m src.richer_more score   # three training runs, no-aircraft models, about 4 hours
@@ -167,7 +169,7 @@ With 8 GB of memory, run one step at a time. The trained models are in `models/r
 | Sensitivity (plot) | `fig4_sensitivity`, `fig8_fusion_weights`, `fig13_settings` |
 | SHAP (chart) | `fig9_fusion_shap` (whole model), `fig5_shap` and `fig12_shap_direction` (single inputs, XGBoost part) |
 | Unseen data | `fig14_two_unseen_tests`, `fig10_curves` (precision-recall and calibration), `fig11_groups` (airlines, airports, times) |
-| Final model | `RICHER_INPUTS_RESULTS.md`, `fig20` to `fig23` |
+| Final model | `RICHER_INPUTS_RESULTS.md`, `fig20` to `fig29` |
 | Leakage | `LEAKAGE_AUDIT_TWO_HOUR.md` |
 | Data pipeline and both Fusion designs | `fig15_pipeline`, `fig16_full_and_selective_fusion` |
 | Three unseen tests | `fig19_three_unseen_tests` |

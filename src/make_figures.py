@@ -13,7 +13,7 @@ import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 FINAL, OUT = Path("results/two_hour_clean/final"), Path("results/figures/two_hour")
-STUDY = Path("results/two_hour_clean/fusion")
+STUDY, RICHER = Path("results/two_hour_clean/fusion"), Path("results/two_hour_linked/richer")
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 INK, SOFT, GRID, GRAY = "#191919", "#5c5c5c", "#e4e4e4", "#b5b5b5"
 WIDE = 7.16  # IEEE two-column width in inches
@@ -162,8 +162,8 @@ def results(old, new):
     save(fig, "fig2_results")
 
 
-def confusion(new):
-    c = new["models"]["fusion"]["points"]["best_f1"]
+def confusion(new, final=False):
+    c = load(RICHER / "october_december_2016.json")["periods"]["2016_4"]["models"]["new_fusion"] if final else new["models"]["fusion"]["points"]["best_f1"]
     cells = np.array([[c["TN"], c["FP"]], [c["FN"], c["TP"]]])
     share = cells / cells.sum(1, keepdims=True)
     fig, ax = plt.subplots(figsize=(3.5, 2.8))
@@ -173,11 +173,11 @@ def confusion(new):
             ax.text(j, i, f"{cells[i, j]:,}\n{share[i, j]:.0%} of row", ha="center", va="center", fontsize=8.5, color="white" if share[i, j] > .55 else INK)
     ax.set_xticks([0, 1], ["Predicted on time", "Predicted delayed"], fontsize=8)
     ax.set_yticks([0, 1], ["On time", "Delayed"], fontsize=8)
-    ax.set_title("Fusion model, January-March 2016", fontsize=9, loc="left", color=INK)
+    ax.set_title("Final test, October-December 2016" if final else "Fusion model, January-March 2016", fontsize=9, loc="left", color=INK)
     ax.tick_params(length=0, colors=SOFT)
     ax.spines[:].set_visible(False)
     fig.tight_layout()
-    save(fig, "fig3_confusion_matrix")
+    save(fig, "fig26_confusion_final" if final else "fig3_confusion_matrix")
 
 
 def sensitivity():
@@ -325,12 +325,28 @@ def subgroups():
     save(fig, "fig11_groups")
 
 
-def swarm():
+def swarm(final=False):
+    """final: the final XGBoost, with the effect of each group of inputs beside it; otherwise the earlier version."""
     from matplotlib.colors import LinearSegmentedColormap
-    rows, rng = load(STUDY / "swarm.json"), np.random.default_rng(0)
-    more = dict(SCHEDULED_DEPARTURE="Scheduled departure time", ROUTE_RATE_7D="Route delay rate, 7 days", ORIGIN_TAXI_OUT_90="Taxi-out time at origin, 90 min")
+    rows, rng = load(RICHER / "swarm.json" if final else STUDY / "swarm.json"), np.random.default_rng(0)
+    more = dict(SCHEDULED_DEPARTURE="Scheduled departure time", ROUTE_RATE_7D="Route delay rate, 7 days", ORIGIN_TAXI_OUT_90="Taxi-out time at origin, 90 min",
+                AIRCRAFT_READY_LATE="How late the aircraft will be ready", AIRCRAFT_READY_LATE_MEDIAN="Same, with usual turnaround", LOAD_CARRIER_NEXT_120="Airline's flights due, next 2 h",
+                LIVE_CARRIER_ORIGIN_MEAN_180="Airline's delay at origin, 3 h", HIST_ROUTE_PART_MINUTES_28="Route's mean delay, 28 days", AIRLINE_ALL_DEP_LATE_60="Airline's late share, 1 h")
     ramp = LinearSegmentedColormap.from_list("value", [BLUE, "#d9d9d9", ORANGE])
-    fig, ax = plt.subplots(figsize=(WIDE, 4.2), layout="constrained")
+    if final:
+        fig, (ax, groups) = plt.subplots(1, 2, figsize=(WIDE, 3.7), layout="constrained", width_ratios=[1.6, 1])
+        found = sorted(load(RICHER / "importance.json")["groups"].items(), key=lambda g: g[1])
+        groups.barh([k.replace("New: ", "").capitalize().replace("Other current inputs", "All other inputs") for k, _ in found], [v for _, v in found], height=.62, color=[BLUE if k.startswith("New") else GRAY for k, _ in found])
+        for i, (_, v) in enumerate(found):
+            groups.annotate(f"{v:.2f}", (v, i), (3, 0), textcoords="offset points", va="center", fontsize=7.5, color=INK)
+        groups.set_xlim(0, .92)
+        groups.set_xlabel("Mean effect (log-odds)", fontsize=8, color=SOFT)
+        groups.set_title("(b) By group", fontsize=9, loc="left", color=INK)
+        groups.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=l) for c, l in ((BLUE, "Added last"), (GRAY, "Earlier inputs"))], loc="lower right", frameon=False, fontsize=7, handlelength=.9, handletextpad=.5, bbox_to_anchor=(1.06, .16))
+        style(groups)
+        ax.set_title("(a) Ten strongest inputs", fontsize=9, loc="left", color=INK)
+    else:
+        fig, ax = plt.subplots(figsize=(WIDE, 4.2), layout="constrained")
     for i, r in enumerate(rows):
         s, v = np.array(r["shap"]), np.array([np.nan if x is None else x for x in r["value"]])
         rank = np.full(len(v), np.nan)
@@ -345,13 +361,13 @@ def swarm():
     ax.axvline(0, color=SOFT, lw=.8)
     ax.set_yticks(range(len(rows)), [FEATURES.get(r["name"], more.get(r["name"], r["name"])) for r in rows])
     ax.invert_yaxis()
-    ax.set_xlabel("Effect on the score (log-odds): left lowers the delay risk, right raises it", fontsize=8, color=SOFT)
+    ax.set_xlabel("Effect on the score (log-odds); right = more delay risk" if final else "Effect on the score (log-odds): left lowers the delay risk, right raises it", fontsize=8, color=SOFT)
     style(ax)
     bar = fig.colorbar(plt.cm.ScalarMappable(cmap=ramp), ax=ax, ticks=[0, 1], aspect=30, pad=.02)
     bar.ax.set_yticklabels(["Low", "High"], fontsize=8, color=SOFT)
-    bar.set_label("Input value (pale: missing)", fontsize=8, color=SOFT)
+    bar.set_label("Input value" if final else "Input value (pale: missing)", fontsize=8, color=SOFT)
     bar.outline.set_visible(False)
-    save(fig, "fig12_shap_direction")
+    save(fig, "fig24_shap_final" if final else "fig12_shap_direction")
 
 
 def two_tests():
@@ -563,7 +579,7 @@ def richer():
     a.set_xticks(range(4), ["Jan-Mar", "Apr-Jun", "Jul-Sep", "Oct-Dec\n(final test)"])
     a.margins(y=.12)
     a.set_title("Average precision in 2016 (%)", fontsize=9, loc="left", fontweight="bold", color=INK, pad=20)
-    a.legend(handles=[plt.Line2D([], [], color=c, lw=3, label=l) for c, l in ((GRAY, "XGBoost"), (ORANGE, "Current Fusion"), (BLUE, "New Fusion"))], loc="lower left", bbox_to_anchor=(-.02, .985), ncols=3, frameon=False, fontsize=7.8, handlelength=1.2)
+    a.legend(handles=[plt.Line2D([], [], color=c, lw=3, label=l) for c, l in ((GRAY, "XGBoost"), (ORANGE, "Earlier version"), (BLUE, "FlightFormer-Fusion"))], loc="lower left", bbox_to_anchor=(-.02, .985), ncols=3, frameon=False, fontsize=7.8, handlelength=1.2)
     style(a, "y")
     steps = [("Aircraft timing", screen[1]), ("Airport load", screen[2]), ("Delay history", screen[3]), ("These three together", screen[4]), ("+ weather and\nforecasts", weather[2])]
     for i, (label, r) in enumerate(steps):
@@ -609,6 +625,113 @@ def ablation_and_speed():
     save(fig, "fig23_ablation_and_speed")
 
 
+def final_sensitivity():
+    """How the final model reacts to the fusion weight, the amount of training data and late reports."""
+    policy, size, late, last = (load(RICHER / f"{f}.json") for f in ("policy", "benchmark", "late_reports", "october_december_2016"))
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(WIDE, 2.7), layout="constrained")
+    shares = sorted(policy["weights"], key=float)
+    a.plot([100 * float(w) for w in shares], [100 * policy["weights"][w]["2016_4"] for w in shares], marker="o", color=BLUE, lw=2, ms=5)
+    a.scatter(50, 100 * policy["weights"]["0.5"]["2016_4"], s=70, facecolor="white", edgecolor=BLUE, lw=2, zorder=3)
+    a.annotate("used: 50%", (50, 100 * policy["weights"]["0.5"]["2016_4"]), (0, -16), textcoords="offset points", ha="center", fontsize=7.5, color=INK)
+    a.set(ylim=(64.6, 65.8), xticks=[30, 40, 50, 60, 70])
+    a.set_xlabel("Transformer's share (%)", fontsize=8, color=SOFT)
+    a.set_ylabel("Average precision (%)", fontsize=8, color=SOFT)
+    a.set_title("(a) Fusion weight", fontsize=9, loc="left", color=INK)
+    rows = sorted((v for k, v in size.items() if k.startswith("size_")), key=lambda v: v["flights"])
+    dev = last["october_2015"]
+    for key, color, mark, label in (("fusion", BLUE, "o", "Fusion"), ("transformer", AQUA, "D", "Transformer"), ("xgboost", ORANGE, "s", "XGBoost")):
+        b.plot([v["flights"] / 1e6 for v in rows] + [4.085421], [100 * v[f"{key}_ap"] for v in rows] + [100 * dev[f"new_{key}"]], marker=mark, color=color, lw=2, ms=4.5, label=label)
+    b.legend(fontsize=7.5, frameon=False, loc="lower right")
+    b.set_xlabel("Training flights (millions)", fontsize=8, color=SOFT)
+    b.set_title("(b) Training size, October 2015", fontsize=9, loc="left", color=INK)
+    now = last["periods"]["2016_4"]["models"]
+    for key, color, mark, label, dx in (("new_fusion", BLUE, "o", "Fusion", 0), ("new_xgboost", ORANGE, "s", "XGBoost", 0)):
+        c.plot([0, 15, 30], [100 * now[key]["ap"]] + [100 * late[m][key]["ap"] for m in ("15", "30")], marker=mark, color=color, lw=2, ms=5, label=label)
+    c.set_xticks([0, 15, 30])
+    c.set_xlabel("Live reports arrive late by (minutes)", fontsize=8, color=SOFT)
+    c.set_title("(c) Late reports", fontsize=9, loc="left", color=INK)
+    c.legend(fontsize=7.5, frameon=False, loc="lower left")
+    for ax in (a, b, c):
+        style(ax, "y")
+    save(fig, "fig25_sensitivity_final")
+
+
+def final_scalability():
+    """Training time and scoring speed of the final model on two CPU cores."""
+    r = load(RICHER / "benchmark.json")
+    rows = sorted((v for k, v in r.items() if k.startswith("size_")), key=lambda v: v["flights"])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDE, 2.7), layout="constrained")
+    for key, color, mark, label in (("transformer", AQUA, "D", "Transformer"), ("xgboost", ORANGE, "s", "XGBoost")):
+        x, y = [v["flights"] / 1e6 for v in rows], [v[f"{key}_seconds"] / 60 for v in rows]
+        a.plot(x, y, marker=mark, color=color, lw=2, ms=5, label=label)
+        a.annotate(f"{y[-1]:.0f} min", (x[-1], y[-1]), (6, 0), textcoords="offset points", va="center", fontsize=7.5, color=INK)
+    a.set(xlim=(0, 2.35), ylim=(0, 14.5))
+    a.set_xlabel("Training flights (millions)", fontsize=8, color=SOFT)
+    a.set_title("(a) Training time (minutes)", fontsize=9, loc="left", color=INK)
+    a.legend(fontsize=7.5, frameon=False, loc="upper left")
+    sizes = ("10000", "100000", "1000000")
+    for key, color, mark, label in (("100", BLUE, "o", "Full Fusion"), ("50", MAGENTA, "D", "Selective Fusion"), ("0", ORANGE, "s", "XGBoost only")):
+        y = [r["predict"][n][key]["median"] for n in sizes]
+        b.plot([int(n) for n in sizes], y, marker=mark, color=color, lw=2, ms=5, label=label)
+        b.annotate(f"{y[-1]:.0f} s", (1e6, y[-1]), (6, 0), textcoords="offset points", va="center", fontsize=7.5, color=INK)
+    b.set(xscale="log", yscale="log", xlim=(8e3, 1.8e6))
+    b.set_xticks([1e4, 1e5, 1e6], ["10,000", "100,000", "1,000,000"])
+    b.set_yticks([.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    b.minorticks_off()
+    b.set_xlabel("Flights scored (log scale)", fontsize=8, color=SOFT)
+    b.set_title("(b) Scoring time (seconds, log scale)", fontsize=9, loc="left", color=INK)
+    b.legend(fontsize=7.5, frameon=False, loc="upper left")
+    for ax in (a, b):
+        style(ax, "y")
+    save(fig, "fig27_scalability_final")
+
+
+def final_results():
+    """All models on the final test, and the hybrid against XGBoost in every quarter of 2016."""
+    base, last, early = (load(RICHER / f"{f}.json") for f in ("simple_baselines", "october_december_2016", "january_september_2016"))
+    models = last["periods"]["2016_4"]["models"]
+    rows = [("Logistic Regression", base["models"]["logistic_regression"], GRAY), ("Random Forest", base["models"]["random_forest"], GRAY), ("XGBoost", models["plain_xgboost"], GRAY),
+            ("XGBoost half, all inputs", models["new_xgboost"], "#9cc4f3"), ("Transformer half, all inputs", models["new_transformer"], "#9cc4f3"), ("FlightFormer-Fusion", models["new_fusion"], BLUE)]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDE, 2.9), layout="constrained", width_ratios=[1.25, 1])
+    for i, (name, m, color) in enumerate(rows):
+        a.barh(i, 100 * m["ap"], height=.62, color=color)
+        a.annotate(f"{100 * m['ap']:.1f}", (100 * m["ap"], i), (3, 0), textcoords="offset points", va="center", fontsize=7.8, color=INK, fontweight="bold" if color == BLUE else "normal")
+    a.set_yticks(range(len(rows)), [n for n, _, _ in rows])
+    a.set_xlim(0, 74)
+    a.set_xlabel("Average precision (%)", fontsize=8, color=SOFT)
+    a.set_title("(a) Final test, October-December 2016", fontsize=9, loc="left", color=INK)
+    style(a)
+    for i, q in enumerate([*early["periods"].values(), *last["periods"].values()]):
+        for k, color in (("plain_xgboost", GRAY), ("new_fusion", BLUE)):
+            v = 100 * q["models"][k]["ap"]
+            b.plot([i - .3, i + .3], [v, v], color=color, lw=3, solid_capstyle="round")
+            b.annotate(f"{v:.1f}", (i, v), (0, 4), textcoords="offset points", ha="center", fontsize=7.5, color=INK, fontweight="bold" if color == BLUE else "normal")
+    b.set_xticks(range(4), ["Jan-Mar", "Apr-Jun", "Jul-Sep", "Oct-Dec"])
+    b.margins(y=.14)
+    b.set_title("(b) Every quarter of 2016 (%)", fontsize=9, loc="left", color=INK)
+    b.legend(handles=[plt.Line2D([], [], color=c, lw=3, label=l) for c, l in ((GRAY, "XGBoost"), (BLUE, "FlightFormer-Fusion"))], loc="upper left", frameon=False, fontsize=7.5, handlelength=1.2)
+    style(b, "y")
+    save(fig, "fig28_results_final")
+
+
+def final_ablation():
+    """What the hybrid loses without each group of the inputs added last."""
+    names = {"current inputs only": "All of these groups", "without weather and forecasts": "Weather and forecasts", "without delay history": "Longer delay history", "without airport load": "Airport load", "without aircraft timing": "Aircraft timing"}
+    tests = sorted(load(RICHER / "ablation.json")["tests"]["last"]["ap"], key=lambda t: t["difference"])
+    fig, ax = plt.subplots(figsize=(5.2, 2.7), layout="constrained")
+    for i, t in enumerate(tests):
+        low, mid, high = (100 * v for v in (t["ci95"][0], t["difference"], t["ci95"][1]))
+        ax.plot([low, high], [i, i], color=BLUE, lw=2, solid_capstyle="round")
+        ax.scatter(mid, i, s=38, color=BLUE, zorder=3)
+        ax.annotate(f"{mid:.2f}", (mid, i), (0, 6), textcoords="offset points", ha="center", fontsize=7.8, color=INK)
+    ax.set_yticks(range(len(tests)), [names[t["comparison"].split(" - ")[1]] for t in tests])
+    ax.set_ylim(-.5, len(tests) - .4)
+    ax.axvline(0, color=SOFT, lw=.8)
+    ax.set_xlabel("Average precision points lost without the group (95% interval)", fontsize=8, color=SOFT)
+    style(ax)
+    save(fig, "fig29_ablation_final")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Inter", "Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "text.color": INK})
@@ -637,6 +760,12 @@ def main():
     architecture(final=True)
     pipeline(final=True)
     ablation_and_speed()
+    swarm(final=True)
+    final_sensitivity()
+    confusion(new, final=True)
+    final_scalability()
+    final_results()
+    final_ablation()
     print("figures written to", OUT)
 
 

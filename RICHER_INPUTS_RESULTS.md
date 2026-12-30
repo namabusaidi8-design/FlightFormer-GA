@@ -21,8 +21,12 @@ The architecture is the same: a 50-50 average of a temporal FT-Transformer and X
 | New XGBoost | 64.85% | 84.45% | 55.96% | 59.95% | 57.89% | 85.77% | 0.3095 | 0.0914 |
 | New FT-Transformer | 65.06% | 84.47% | 54.89% | 61.53% | 58.02% | 85.47% | 0.3085 | 0.0909 |
 | **New Fusion** | 65.37% | 84.70% | 55.10% | 61.73% | 58.23% | 85.55% | 0.3074 | 0.0907 |
+| Random Forest* | 60.75% | 81.83% | 49.69% | 59.56% | 54.18% | 83.56% | 0.3293 | 0.0971 |
+| Logistic Regression* | 58.77% | 81.48% | 49.17% | 57.92% | 53.19% | 83.36% | 0.3331 | 0.0985 |
 | Published Fusion, unchanged | 64.34% | - | 56.90% | 58.06% | 57.48% | 85.98% | - | - |
 | Published XGBoost, unchanged | 63.24% | - | 55.24% | 58.00% | 56.59% | 85.48% | - | - |
+
+*Added after the main test, with the same 102 inputs as XGBoost (Logistic Regression without route, airline-route and flight number, which have thousands of values each), settings from the earlier study, and thresholds from October 2015. Trained on a random 500,000 flights because of memory.
 
 Always predicting "on time" gives 83.68% accuracy. Accuracy does not improve: the new Fusion catches more delays (138,120 against 133,719) with about as many errors overall.
 
